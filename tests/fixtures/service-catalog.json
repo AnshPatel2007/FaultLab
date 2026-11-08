@@ -1,0 +1,30 @@
+[
+  {
+    "id": "increment-v1",
+    "title": "Increment service",
+    "launchable": true,
+    "minimum": 1,
+    "maximum": 20,
+    "request_unit": "unsigned integer",
+    "reply_meaning": "request plus one",
+    "requests": [
+      "41"
+    ],
+    "detail": "Inputs (unsigned integer): 41. Expected replies: request plus one."
+  },
+  {
+    "id": "temperature-alarm-v1",
+    "title": "Temperature alarm",
+    "launchable": true,
+    "minimum": 3,
+    "maximum": 20,
+    "request_unit": "milli-degrees Celsius",
+    "reply_meaning": "0 = below 80 C; 1 = at or above 80 C",
+    "requests": [
+      "79000",
+      "80000",
+      "81000"
+    ],
+    "detail": "Inputs (milli-degrees Celsius): 79000, 80000, 81000. Expected replies: 0 = below 80 C; 1 = at or above 80 C."
+  }
+]

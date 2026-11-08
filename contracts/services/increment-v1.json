@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "increment-v1",
+  "title": "Increment service",
+  "request_unit": "unsigned integer",
+  "reply_meaning": "request plus one",
+  "vectors": [{"request": "41", "reply": "42"}]
+}

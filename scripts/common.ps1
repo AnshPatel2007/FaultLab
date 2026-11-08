@@ -1,0 +1,68 @@
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$ProjectRoot = Split-Path $PSScriptRoot -Parent
+
+function Publish-LiveStatus([string]$Directory, [string[]]$Lines) {
+    # Preview publication must not terminate the authoritative final collector.
+    # A reader can temporarily prevent replacing the Windows destination file.
+    $temporary = Join-Path $Directory 'live-status.tmp'
+    $destination = Join-Path $Directory 'live-status.json'
+    $encoding = New-Object System.Text.UTF8Encoding($false)
+    for ($attempt = 0; $attempt -lt 4; $attempt++) {
+        try {
+            [IO.File]::WriteAllLines($temporary, $Lines, $encoding)
+            if ([IO.File]::Exists($destination)) {
+                [IO.File]::Replace($temporary, $destination, [NullString]::Value)
+            } else {
+                [IO.File]::Move($temporary, $destination)
+            }
+            return $true
+        } catch [IO.IOException], [UnauthorizedAccessException] {
+            if ($attempt -lt 3) { Start-Sleep -Milliseconds 25 }
+        }
+    }
+    return $false
+}
+
+function Import-QnxEnvironment([string]$SdpPath) {
+    $environmentScript = Join-Path $SdpPath 'qnxsdp-env.bat'
+    if (-not (Test-Path -LiteralPath $environmentScript)) {
+        throw "QNX environment script not found: $environmentScript"
+    }
+    if ($environmentScript.Contains('"')) { throw 'Invalid SDK path' }
+    $environmentLines = & cmd.exe /d /s /c ('call "' + $environmentScript + '" >nul && set')
+    if ($LASTEXITCODE -ne 0) { throw 'QNX environment initialization failed' }
+    foreach ($line in $environmentLines) {
+        if ($line -match '^(QNX_HOST|QNX_TARGET|PATH)=(.*)$') {
+            [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+        }
+    }
+}
+
+function Get-QnxAddress([string]$TargetDirectory) {
+    if (-not (Test-Path -LiteralPath $TargetDirectory)) { throw "Missing target directory: $TargetDirectory" }
+    Push-Location $TargetDirectory
+    try {
+        $lines = & cmd.exe /d /c 'mkqnximage --getip'
+        if ($LASTEXITCODE -ne 0) { throw 'Could not discover the VM address; make sure it is running.' }
+        $addresses = @($lines | Where-Object { $_ -match '^\d{1,3}(\.\d{1,3}){3}$' })
+        if ($addresses.Count -ne 1) { throw 'VM discovery did not return one IPv4 address.' }
+        return $addresses[0]
+    } finally { Pop-Location }
+}
+
+function Get-SshOptions([string]$Address, [string]$KeyPath, [string]$KnownHostsPath) {
+    $parsedAddress = $null
+    if (-not [System.Net.IPAddress]::TryParse($Address, [ref]$parsedAddress) -or
+        $parsedAddress.AddressFamily -ne [System.Net.Sockets.AddressFamily]::InterNetwork) {
+        throw 'TargetAddress must be an IPv4 address.'
+    }
+    foreach ($path in @($KeyPath, $KnownHostsPath)) {
+        if (-not (Test-Path -LiteralPath $path)) { throw "Missing SSH file: $path" }
+    }
+    return @('-o', 'MACs=hmac-sha2-256-etm@openssh.com', '-o', 'BatchMode=yes',
+             '-o', 'ConnectTimeout=8', '-o', 'ConnectionAttempts=1',
+             '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=2',
+             '-o', 'StrictHostKeyChecking=yes', '-o', "UserKnownHostsFile=$KnownHostsPath",
+             '-o', 'IdentitiesOnly=yes', '-i', $KeyPath)
+}

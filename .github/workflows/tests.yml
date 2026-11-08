@@ -1,0 +1,27 @@
+name: tests
+
+# Host-side checks only. Native QNX experiments need an SDK and a target and are
+# recorded separately (see docs/MILESTONE_8.md and docs/OPERATOR_GUIDE.md).
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-and-ui:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Evaluator, packaging and workbench tests
+        run: python -m unittest discover -s tests -v
+      - name: Browser model tests
+        run: node --test "tests/ui-*.test.cjs"

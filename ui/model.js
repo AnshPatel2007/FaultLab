@@ -1,0 +1,241 @@
+(function (root) {
+  'use strict';
+  const label = value => String(value || '').replaceAll('_', ' ');
+  const nsMs = value => value == null ? null : Number(BigInt(value)) / 1e6;
+  function relativeMs(event, start) { return Number(BigInt(event.time_ns) - BigInt(start)) / 1e6; }
+  const LIVE_BUFFER_MS = 2000;
+  const MAX_INTERPOLATION_GAP_MS = 40;
+  const JOURNEY_UM = 7500000; // 0.5 m/s for 15 s; identical scale for every run.
+  function prepare(events) {
+    const sorted = [...events].sort((a,b) => BigInt(a.time_ns) < BigInt(b.time_ns) ? -1 : BigInt(a.time_ns) > BigInt(b.time_ns) ? 1 : a.receive_sequence-b.receive_sequence);
+    const start = sorted.find(e => e.event === 'run_start')?.time_ns ?? null;
+    const end = sorted.find(e => e.event === 'measurement_end');
+    const endMs = start != null && end ? Math.max(0,Math.min(15000,relativeMs(end,start))) : 15000;
+    const timed = start == null ? [] : sorted.map(event=>({event,ms:relativeMs(event,start)}));
+    const motion=timed.filter(p=>p.event.role==='plant'&&['plant_state','brake_applied','stationary'].includes(p.event.event)&&p.ms<=endMs).map(p=>{
+      const e=p.event;
+      // Brake/stationary records carry exact measured positions between periodic samples.
+      if(e.event==='stationary')return {...p,position:Number(e.a),speed:0,braking:1,epoch:e.b};
+      if(e.event==='brake_applied')return {...p,position:Number(e.c),speed:Number(e.b),braking:1,epoch:e.d};
+      return {...p,position:Number(e.b),speed:Number(e.a),braking:Number(e.c),epoch:e.d};
+    });
+    // Sparse presentation evidence. Cleanup cannot masquerade as a scenario failure.
+    const cleanup=timed.find(p=>p.event.event==='cleanup')?.ms??Infinity;
+    const story=timed.filter(p=>p.ms<=endMs&&p.ms<cleanup&&
+      !['tick','sample','plant_state','final'].includes(p.event.event));
+    return {sorted,start,endMs,motion,story,ended:!!end,
+      plants:timed.filter(p=>p.event.role==='plant'&&p.event.event==='plant_state'&&p.ms<=endMs),
+      controllers:timed.filter(p=>p.event.role==='controller'&&p.event.event==='state'),
+      sensors:timed.filter(p=>p.event.role==='sensor'&&p.event.event==='ready'),
+      barriers:timed.filter(p=>['brake_applied','stationary','discontinuity','armed'].includes(p.event.event))};
+  }
+  // Upper bound: measurements are discrete facts; a future state never takes effect early.
+  function upperBound(points, ms) {
+    let lo=0,hi=points.length;
+    while(lo<hi){const mid=(lo+hi)>>>1;if(points[mid].ms<=ms)lo=mid+1;else hi=mid;}
+    return lo;
+  }
+  function frame(index, positionMs) {
+    const atMs=Math.max(0,Math.min(index.endMs,positionMs));
+    const i=upperBound(index.motion,atMs),left=index.motion[i-1],right=index.motion[i];
+    let positionUm=left?.position??null,interpolated=false;
+    const gap=!!(left&&right&&atMs>left.ms&&right.ms-left.ms>MAX_INTERPOLATION_GAP_MS);
+    const barrier=left&&index.barriers[upperBound(index.barriers,left.ms)];
+    if(left&&right&&atMs>left.ms&&!gap&&right.ms>left.ms&&
+       left.event.generation===right.event.generation&&left.braking===right.braking&&left.epoch===right.epoch&&
+       left.speed>0&&right.position>=positionUm&&(!barrier||barrier.ms>right.ms)){
+      positionUm+=(right.position-positionUm)*(atMs-left.ms)/(right.ms-left.ms);
+      interpolated=true;
+    }
+    return {atMs,sample:left?.event,positionUm,measuredPositionUm:left?.position??null,speedUmS:left?.speed??null,interpolated,gap,
+      controller:index.controllers[upperBound(index.controllers,atMs)-1]?.event,
+      sensor:index.sensors[upperBound(index.sensors,atMs)-1]?.event};
+  }
+  function journey(index, positionMs, discrete=false) {
+    const origin=frame(index,0), current=frame(index,positionMs);
+    if(!origin.sample||!current.sample||index.start==null)return null;
+    const right=index.motion[upperBound(index.motion,0)];
+    const exact=relativeMs(origin.sample,index.start)===0;
+    const stationaryOrigin=right&&right.position===origin.positionUm&&right.ms-relativeMs(origin.sample,index.start)<=MAX_INTERPOLATION_GAP_MS;
+    // Wait for a bounded origin at guest time zero. Late/missing start evidence
+    // must not silently redefine the journey or stretch a fault run to the finish.
+    if(!exact&&!origin.interpolated&&!stationaryOrigin)return null;
+    const distanceUm=Math.max(0,(discrete?current.measuredPositionUm:current.positionUm)-origin.positionUm);
+    const progress=Math.max(0,Math.min(1,distanceUm/JOURNEY_UM));
+    const travelPx=distanceUm*528/JOURNEY_UM;
+    return {originUm:origin.positionUm,distanceUm,progress,x:42+528*progress,beltOffset:travelPx%28};
+  }
+  class LivePlayback {
+    constructor(){this.position=null;this.latest=null;this.lastNow=null;this.dataAt=null;this.ready=false;}
+    ingest(latest,now){
+      if(latest==null||latest<0)return;
+      if(this.latest==null||latest>this.latest){this.latest=latest;this.dataAt=now;}
+      if(this.position==null)this.position=Math.max(0,latest-LIVE_BUFFER_MS);
+    }
+    stale(now){return this.dataAt==null||now-this.dataAt>3000;}
+    advance(now,paused=false,ended=false){
+      const delta=this.lastNow==null?0:Math.max(0,Math.min(100,now-this.lastNow));this.lastNow=now;
+      if(paused||(!ended&&this.stale(now))||this.position==null)return this.position;
+      if(!this.ready){if(!ended&&this.latest-this.position<LIVE_BUFFER_MS)return this.position;this.ready=true;}
+      this.position=Math.min(this.latest,this.position+delta);
+      return this.position;
+    }
+  }
+  function observation(events, positionMs = null) {
+    const {sorted,start}=Array.isArray(events)?prepare(events):events;
+    const chosen = start == null || positionMs == null ? sorted : sorted.filter(e => relativeMs(e,start) <= positionMs);
+    const last = (role, event) => chosen.filter(e => e.role === role && e.event === event).at(-1);
+    const plant = last('plant','plant_state');
+    const controller = last('controller','state');
+    const sensor = last('sensor','ready');
+    const processes = new Map();
+    const numbers = {1:'sensor',2:'controller',3:'plant',4:'load_0',5:'load_1',6:'load_2',7:'load_3'};
+    for (const e of chosen) {
+      if (e.event === 'ready') processes.set(e.role,{role:e.role,pid:e.a,generation:e.generation,priority:e.c,state:'ready'});
+      if (e.event === 'fault_stopped') { const p=processes.get(numbers[e.a]); if(p && p.pid===e.b)p.state='stopped'; }
+      if (e.event === 'fault_released') { const p=processes.get('sensor'); if(p && p.pid===e.a)p.state='resumed'; }
+      if (e.event === 'child_exit') { const p=processes.get(numbers[e.a]); if(p && p.pid===e.b)p.state='exited'; }
+    }
+    const names = new Set(['fault_requested','fault_stopped','crash_killed','brake_applied','stationary','restart_attempt','restart_exhausted','sensor_validated','rearm_requested','rearm_rejected','armed','load_begin','load_end','aborted','measurement_end']);
+    return {start, plant, controller, sensor, processes:[...processes.values()],
+      elapsed: start == null || !chosen.length ? null : Math.max(0,relativeMs(chosen.at(-1),start)),
+      timeline:chosen.filter(e=>names.has(e.event)), ticks:chosen.filter(e=>e.event==='tick' && start!=null && relativeMs(e,start)>=0 && relativeMs(e,start)<=15000)};
+  }
+  function metricText(value) { return value == null ? '—' : `${nsMs(value).toFixed(1)} ms`; }
+  function faultAnchor(index) {
+    return index.story.find(p=>p.event.event==='fault_requested')??
+      index.story.find(p=>p.event.event==='load_begin')??null;
+  }
+  function scenario(index, positionMs) {
+    const atMs=Math.max(0,Math.min(index.endMs,positionMs));
+    const points=index.story.slice(0,upperBound(index.story,atMs));
+    const last=(name,role)=>points.findLast(p=>p.event.event===name&&(!role||p.event.role===role));
+    const first=(name,after=-Infinity)=>points.find(p=>p.event.event===name&&p.ms>=after);
+    const fault=first('fault_requested'), anchor=fault?.ms??0;
+    const hook=points.findLast(p=>['hook_before','hook_after','hook_crash'].includes(p.event.event));
+    const killed=last('crash_killed'), released=last('fault_released');
+    const ready=last('ready','sensor'), initial=points.find(p=>p.event.event==='ready'&&p.event.role==='sensor');
+    const attempt=last('restart_attempt'), exhausted=last('restart_exhausted');
+    const exit=points.findLast(p=>p.event.event==='child_exit'&&Number(p.event.a)===1);
+    const replaced=!!(ready&&initial&&ready.event.generation>initial.event.generation);
+    const validation=points.findLast(p=>p.event.event==='sensor_validated'&&p.ms>=anchor);
+    const recovered=points.findLast(p=>p.event.role==='controller'&&p.event.event==='state'&&Number(p.event.a)===3&&p.ms>=anchor);
+    const controller=last('state','controller'), detected=first('fault_detected',anchor);
+    const brake=first('brake_applied',anchor), stopped=first('stationary',anchor);
+    const rearmed=points.findLast(p=>p.event.role==='controller'&&p.event.event==='armed'&&Number(p.event.b)===7&&p.ms>=anchor);
+    const rearmRequest=last('rearm_requested'), rejected=last('rearm_rejected'), aborted=last('aborted');
+    const frameValue=frame(index,atMs);
+    const gone=!!(ready&&exit&&exit.ms>=ready.ms&&String(exit.event.b)===String(ready.event.a));
+    const stalled=!!(hook&&!killed&&(!released||released.ms<hook.ms));
+    let sensorState=!ready?'unmeasured':gone||killed&&!replaced?'crashed':stalled?'stalled':replaced?'replacement':released?'released':'ready';
+    let sensorTitle=({unmeasured:'Awaiting sensor',crashed:'Sensor lost',stalled:'Sensor suspended',replacement:'Replacement sensor',released:'Same sensor released',ready:'Sensor ready'})[sensorState];
+    const identity=ready?`PID ${ready.event.a} · generation ${ready.event.generation}`:'No readiness record';
+    let request='Request → sensor',reply='Reply → controller',requestTone='idle',replyTone='idle';
+    if(hook?.event.event==='hook_before') {request='× Held before receive';requestTone='blocked';reply='No reply available';}
+    if(hook&&['hook_after','hook_crash'].includes(hook.event.event)) {request='✓ Request received';requestTone='ok';reply='× Reply withheld';replyTone='blocked';}
+    if(released||replaced) {request=replaced?'New sensor endpoint':'Sensor released';reply=recovered||validation?'✓ Fresh samples validated':'Awaiting validation';requestTone=replyTone=recovered||validation?'ok':'idle';}
+    if(sensorState==='crashed') {reply='× Sensor connection lost';replyTone='blocked';}
+    let controllerTitle=controller?['Disarmed','Control loop running','Stop latched','Recovered · rearm required'][Number(controller.event.a)]:'Awaiting controller';
+    if(stalled&&!detected)controllerTitle='Sensor held · no response yet';
+    const boundary=hook?.event.event==='hook_before'?'SEND boundary':hook?'REPLY boundary':null;
+    // QNX errno.h: ETIMEDOUT = 260. Only a preceding recorded stall hook
+    // identifies this timeout as the injected test's expected response.
+    const injectedTimeout=detected&&Number(detected.event.a)===1&&Number(detected.event.b)===260&&
+      hook&&['hook_before','hook_after'].includes(hook.event.event)&&hook.ms<=detected.ms&&
+      (!released||released.ms>=detected.ms);
+    const response=injectedTimeout?' · expected request timeout after the injected stall (ETIMEDOUT / 260)':
+      detected&&Number(detected.event.a)===1?` · sensor request failed (QNX error ${detected.event.b})`:'';
+    const ipcDetail=detected?`Controller detected fault at ${(detected.ms/1000).toFixed(3)} s${response}.`:
+      stalled?`${boundary}: the sensor hook is recorded; no controller fault response has been recorded yet.`:
+      fault&&!hook?'Fault requested; awaiting sensor hook evidence.':'Protocol diagram; states change only when QNX records arrive.';
+    const workers=[];
+    for(const p of points.filter(p=>p.event.event==='load_begin')) {
+      if(workers.some(w=>w.role===p.event.role))continue;
+      const end=points.findLast(q=>q.event.role===p.event.role&&q.event.event==='load_end');
+      const sample=points.findLast(q=>q.event.role===p.event.role&&q.event.event==='load_sample');
+      const measured=end??sample;
+      workers.push({role:p.event.role,cpu:Number(p.event.a),active:!end&&!aborted&&atMs<index.endMs,
+        state:end?(Number(end.event.d)===0?'Finished':'Interrupted'):aborted?'Aborted':index.ended&&atMs>=index.endMs?'End unrecorded':'Executing',
+        cpuMs:measured&&!(end&&Number(end.event.d)!==0&&Number(end.event.b)===0)?nsMs(measured.event.b):null,
+        iterations:sample?.event.d??null,atMs:measured?.ms??p.ms});
+    }
+    let phase=frameValue.sample?(frameValue.speedUmS>0?'Conveyor moving':'Conveyor stopped'):'Awaiting plant evidence';
+    let tone='normal',detail='The conveyor follows measured plant positions.';
+    if(workers.length){phase=workers.some(w=>w.active)?'CPU pressure active':workers.some(w=>w.state==='End unrecorded')?'CPU completion unconfirmed':'CPU pressure ended';detail='Worker CPU time is measured separately. Continued conveyor motion is the expected result.';}
+    if(fault){phase='Fault requested';tone='warning';detail='Waiting for the recorded control and plant response.';}
+    if(brake){phase='Braking';tone='warning';detail=Number(brake.event.a)===6?'The plant lease expired; the independent plant applied its brake.':'The plant recorded a brake command.';}
+    if(stopped){phase='Stopped · waiting for recovery';tone='warning';detail='The plant has recorded zero speed. Recovery does not automatically rearm it.';}
+    if(recovered&&Number(controller?.event.a)===3){phase='Recovered · awaiting rearm';tone='recovered';detail='Fresh sensor samples are validated. An explicit accepted rearm is required to move again.';}
+    if(rearmed&&Number(controller?.event.a)===1){phase='Rearmed · conveyor running';tone='normal';detail='QNX accepted the rearm request. Motion follows subsequent plant measurements.';}
+    if(exhausted){phase='Recovery exhausted · stop held';tone='fault';detail='The supervisor recorded that its restart budget was exhausted.';}
+    if(aborted){phase='Experiment aborted';tone='fault';detail='An abort was recorded. Only received plant measurements are shown.';}
+    if(rejected&&(!rearmed||rejected.ms>rearmed.ms))detail+=' The last rearm request was rejected.';
+    const stages=fault||brake||detected?[
+      [fault?'Fault':'Fault detected',fault??detected],['Brake',brake],['Stationary',stopped],['Recovered',recovered],['Rearmed',rearmed]
+    ]:workers.length?[
+      ['Load starts',first('load_begin')],['Load ends',workers.every(w=>!w.active)&&points.filter(p=>p.event.event==='load_end').length===workers.length?last('load_end'):null]
+    ]:[['Running',points.find(p=>p.event.event==='armed')]];
+    return {atMs,phase,tone,detail,sensorState,sensorTitle,identity,initial,generation:ready?.event.generation,replaced,attempt,exhausted,
+      request,reply,requestTone,replyTone,controllerTitle,ipcDetail,workers,stages,fault,brake,stopped,recovered,rearmed,rearmRequest,
+      hook,detected,injectedTimeout:!!injectedTimeout,
+      recoveryDetail:attempt?`Restart attempt ${attempt.event.a} · new PID ${attempt.event.c} · generation ${attempt.event.b}`:released?`Original PID ${released.event.a} resumed; no replacement process.`:'No replacement has been recorded.'};
+  }
+  function comparisonWindow(indices) {
+    if(indices.length!==2) return null;
+    const anchors=indices.map(faultAnchor);
+    if(indices.some((index,i)=>!index.ended||!anchors[i]||anchors[i].event.event!=='fault_requested'||
+      !frame(index,anchors[i].ms).sample))return null;
+    const start=Math.max(-250,...anchors.map(p=>-p.ms));
+    const end=Math.min(1000,...indices.map((index,i)=>index.endMs-anchors[i].ms));
+    if(end<=0)return null;
+    return {anchors:anchors.map(p=>p.ms),start,end};
+  }
+  // Brake-deadline race for one run at a time relative to its own fault request.
+  // `view` is M.scenario() at that same time, so only already-recorded brake and
+  // stationary events can appear; the limit is the run's declared contract.
+  function deadlineState(view, anchorMs, relativeMs, limitMs) {
+    const brakeMs=view?.brake?view.brake.ms-anchorMs:null;
+    const stopMs=view?.stopped?view.stopped.ms-anchorMs:null;
+    const base={brakeMs,stopMs,limitMs};
+    if(brakeMs!=null)return {...base,state:brakeMs<=limitMs?'met':'late',elapsedMs:brakeMs};
+    if(relativeMs<0)return {...base,state:'before',elapsedMs:0};
+    return {...base,state:relativeMs>limitMs?'missed':'waiting',elapsedMs:relativeMs};
+  }
+  // How many times sooner the faster lane braked; null until both brakes are recorded.
+  function raceSummary(states, titles) {
+    if(states.length!==2||states.some(s=>s.brakeMs==null))return null;
+    const order=[0,1].sort((a,b)=>states[a].brakeMs-states[b].brakeMs);
+    const fast=states[order[0]], slow=states[order[1]];
+    const ratio=fast.brakeMs>0?slow.brakeMs/fast.brakeMs:null;
+    return {faster:titles[order[0]],slower:titles[order[1]],ratio,
+      text:ratio&&ratio>=1.05?`${titles[order[0]]} braked ${ratio.toFixed(1)}× sooner`:
+        `Both braked within ${Math.abs(slow.brakeMs-fast.brakeMs).toFixed(1)} ms of each other`};
+  }
+  // Recorded parcel position at the fault request and, once recorded, at standstill.
+  function stoppingDistance(index, anchorMs, view) {
+    const atFault=frame(index,anchorMs);
+    if(!atFault.sample||!view?.stopped)return null;
+    const atStop=frame(index,view.stopped.ms);
+    if(!atStop.sample)return null;
+    return {faultUm:atFault.positionUm,stopUm:atStop.positionUm,
+      distanceUm:atStop.positionUm-atFault.positionUm,afterMs:view.stopped.ms-anchorMs};
+  }
+  // Schematic message token for the controller↔sensor diagram. It shows the recorded
+  // IPC state (one representative message), not individual 10 ms requests.
+  function ipcToken(view) {
+    if(!view||view.sensorState==='unmeasured')return {mode:'hidden',tone:'idle',label:''};
+    if(view.sensorState==='crashed')return {mode:'lost',tone:'fault',label:'Sensor process gone · requests fail'};
+    if(view.sensorState==='stalled'){
+      const send=view.hook?.event.event==='hook_before';
+      if(view.detected)return {mode:'timeout',tone:'fault',label:view.injectedTimeout?
+        `${send?'SEND':'REPLY'}-blocked requests time out · ETIMEDOUT`:'Sensor requests fail · stop latched'};
+      return send?{mode:'send-blocked',tone:'warning',label:'SEND-blocked · sensor is not receiving'}:
+        {mode:'reply-blocked',tone:'warning',label:'REPLY-blocked · received, no reply'};
+    }
+    if(view.sensorState==='replacement')return {mode:'loop',tone:'ok',label:`Requests to replacement · generation ${view.generation}`};
+    return {mode:'loop',tone:'ok',label:'Request → reply'};
+  }
+  const api={label,nsMs,relativeMs,prepare,frame,journey,JOURNEY_UM,LivePlayback,LIVE_BUFFER_MS,observation,metricText,scenario,faultAnchor,comparisonWindow,
+    deadlineState,raceSummary,stoppingDistance,ipcToken};
+  if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabModel=api;
+})(globalThis);

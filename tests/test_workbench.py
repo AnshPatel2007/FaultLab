@@ -1,0 +1,286 @@
+"""Boundary tests for local control, saved evidence, and portable reports."""
+import http.client
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).parents[1]/"host"))
+from workbench import Workbench, Server, RequestError, validate_start, host_lock
+from reporting import html_report, junit_report
+from test_evaluate import fixture, evaluator
+
+
+class WorkbenchTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.app = Workbench(root=self.root, launch_threads=False)
+        self.directory = self.root/"artifacts/fixture"
+        self.directory.mkdir()
+        self.config, self.status, self.events = fixture()
+        for name, data in (("config.json", self.config), ("status.json", self.status)):
+            (self.directory/name).write_text(json.dumps(data))
+        (self.directory/"events.jsonl").write_text("\n".join(map(json.dumps, self.events))+"\n")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_scenarios_reject_shell_and_unbounded_options(self):
+        for body in ({"scenario":"crash;id","profile":"hardened"},
+                     {"scenario":"cpu-pressure","profile":"hardened","scheduled_rearm":True},
+                     {"scenario":"normal","profile":"hardened","command":"anything"},
+                     {"scenario":"sensor-crash","profile":"hardened","scheduled_rearm":"yes"}):
+            with self.assertRaises(RequestError): validate_start(body)
+
+    def test_old_saved_run_uses_shared_evaluator(self):
+        self.assertEqual(self.app.report("fixture"), evaluator.evaluate(self.config,self.status,self.events))
+        detail=self.app.run_detail("fixture")
+        self.assertEqual(detail["mode"], "replay")
+        self.assertFalse(detail["controls_available"])
+
+    def test_service_history_is_identified_as_a_separate_fixture(self):
+        service = self.root/'artifacts/service-fixture'
+        service.mkdir()
+        (service/'config.json').write_text(json.dumps({'fixture':'ipc-service-v1'}))
+        self.assertIn('service-fixture', self.app.directories())
+        self.assertEqual(self.app.run_detail('service-fixture')['fixture'], 'ipc-service-v1')
+        self.assertFalse(self.app.run_detail('service-fixture')['controls_available'])
+        self.assertIn('fixture', self.app.directories())
+
+    def test_live_run_never_claims_final_pass(self):
+        self.app.active="fixture"
+        self.assertIsNone(self.app.report("fixture"))
+        self.assertEqual(self.app.run_detail("fixture")["mode"], "live")
+
+    def test_diagnostic_history_and_reproduction_are_explicit(self):
+        self.config['diagnostic_trace']=True
+        (self.directory/'config.json').write_text(json.dumps(self.config))
+        (self.directory/'trace-report.json').write_text('{"verdict":"PASS"}')
+        detail=self.app.run_detail('fixture')
+        self.assertTrue(detail['trace_available'])
+        self.assertIn('-DiagnosticTrace',detail['reproduce'])
+        self.assertTrue(next(r for r in self.app.history() if r['run_id']=='fixture')['diagnostic_trace'])
+
+    def test_selected_run_reads_do_not_scan_the_entire_archive(self):
+        with patch.object(self.app, 'directories', side_effect=AssertionError('unnecessary archive scan')):
+            self.assertEqual(self.app.run_detail('fixture')['mode'], 'replay')
+            self.assertEqual(len(self.app.events('fixture')[0]), len(self.events))
+
+    def test_legacy_grouped_directory_is_discovered_once_and_revalidated(self):
+        grouped = self.app.artifacts/'comparison'/'legacy'
+        grouped.mkdir(parents=True)
+        (grouped/'config.json').write_text('{}')
+        self.assertEqual(self.app.directory('legacy'), grouped)
+        with patch.object(self.app, 'directories', side_effect=AssertionError('unnecessary archive scan')):
+            self.assertEqual(self.app.directory('legacy'), grouped)
+        (grouped/'config.json').write_text('{"fixture":"unsupported"}')
+        with self.assertRaises(RequestError): self.app.directory('legacy')
+
+    def test_cached_directory_outside_artifacts_is_refused(self):
+        outside = self.root/'outside'
+        outside.mkdir()
+        (outside/'config.json').write_text('{}')
+        self.app.directory_cache['outside'] = outside
+        with self.assertRaises(RequestError): self.app.directory('outside')
+
+    def test_original_directory_takes_precedence_over_cached_retained_copy(self):
+        retained = self.app.artifacts/'retained'/'duplicate'
+        retained.mkdir(parents=True)
+        (retained/'config.json').write_text('{}')
+        self.assertEqual(self.app.directory('duplicate'), retained)
+        original = self.app.artifacts/'duplicate'
+        original.mkdir()
+        (original/'config.json').write_text('{}')
+        self.assertEqual(self.app.directory('duplicate'), original)
+
+    def test_missing_evidence_is_inconclusive(self):
+        (self.directory/"events.jsonl").unlink()
+        self.assertEqual(self.app.report("fixture")["verdict"], "INCONCLUSIVE")
+
+    def test_traversal_and_arbitrary_controls_refused(self):
+        for run_id in ("../fixture", "fixture;id", "/tmp/fixture", "a"*81):
+            with self.assertRaises(RequestError): self.app.directory(run_id)
+        with self.assertRaises(RequestError): self.app.control("fixture", "rearm")
+        with self.assertRaises(RequestError): self.app.control("fixture", "kill")
+
+    def test_malformed_payload_is_not_displayed_as_a_measurement(self):
+        bad=dict(self.events[0], time_ns='not-a-timestamp')
+        (self.directory/'events.jsonl').write_text(json.dumps(bad)+'\n')
+        events,error=self.app.events('fixture')
+        self.assertEqual(events,[])
+        self.assertIsNotNone(error)
+        report=self.app.report('fixture')
+        self.assertEqual(report['verdict'],'INCONCLUSIVE')
+        self.assertIn(b'INCONCLUSIVE',html_report('fixture',self.config,report,[bad]))
+
+    def test_live_partial_line_retried_without_false_record(self):
+        self.app.active="fixture"
+        path=self.directory/"live-events.jsonl"
+        path.write_text(json.dumps(self.events[0])+"\n"+'{"partial"')
+        events,error=self.app.events("fixture")
+        self.assertEqual(len(events),1)
+        self.assertIsNone(error)
+        path.write_text(json.dumps(self.events[0])+"\n"+json.dumps(self.events[1])+"\n")
+        self.assertEqual(len(self.app.events("fixture")[0]),2)
+
+    def test_overlapping_start_is_refused_before_spawn(self):
+        self.app.active="fixture"
+        with patch("workbench.subprocess.Popen") as spawn:
+            with self.assertRaises(RequestError): self.app.start({"scenario":"normal","profile":"hardened"})
+            spawn.assert_not_called()
+
+    def test_only_one_workbench_can_own_a_project(self):
+        with host_lock(self.root):
+            with self.assertRaises(RuntimeError):
+                with host_lock(self.root): pass
+        with host_lock(self.root): pass
+
+    def test_restarted_host_marks_unfinished_run_recoverable(self):
+        (self.directory/"web-job.json").write_text(json.dumps({"run_id":"fixture","state":"RUNNING"}))
+        restarted=Workbench(root=self.root, launch_threads=False)
+        self.assertEqual(restarted.jobs["fixture"]["state"], "RECOVERABLE")
+        with self.assertRaises(RequestError): restarted.start({"scenario":"normal","profile":"hardened"})
+
+    def test_comparison_requires_real_matching_manifests(self):
+        other=self.root/"artifacts/other"
+        other.mkdir()
+        config=dict(self.config, profile="baseline")
+        (other/"config.json").write_text(json.dumps(config))
+        self.assertFalse(self.app.comparison("fixture","other")["compatible"])
+        manifest={"binaries":[{"file":"runner","sha256":"abc"}]}
+        for p in (self.directory,other): (p/"manifest.json").write_text(json.dumps(manifest))
+        self.assertTrue(self.app.comparison("fixture","other")["compatible"])
+        (other/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":"different"}]}))
+        self.assertFalse(self.app.comparison("fixture","other")["compatible"])
+
+    def test_exports_escape_untrusted_evidence_and_keep_failures(self):
+        report=evaluator.evaluate(*fixture(profile="baseline"))
+        report["checks"][0]["detail"]='<script>alert("x")</script>'
+        html=html_report("fixture",self.config,report,self.events).decode()
+        self.assertNotIn('<script>',html)
+        self.assertIn('&lt;script&gt;',html)
+        self.assertIn('OFFLINE REPORT',html)
+        suite=ET.fromstring(junit_report("fixture",report))
+        self.assertGreater(int(suite.attrib["failures"]),0)
+        report["checks"][0]["verdict"]="INCONCLUSIVE"
+        self.assertEqual(len(ET.fromstring(junit_report("fixture",report)).findall('.//error')),1)
+
+
+class HttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp=tempfile.TemporaryDirectory()
+        cls.app=Workbench(root=cls.temp.name, launch_threads=False)
+        cls.server=Server(("127.0.0.1",0),cls.app)
+        cls.port=cls.server.server_address[1]
+        cls.thread=threading.Thread(target=cls.server.serve_forever,daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown(); cls.server.server_close(); cls.thread.join(); cls.temp.cleanup()
+
+    def request(self,path,body=None,headers=None):
+        connection=http.client.HTTPConnection("127.0.0.1",self.port,timeout=3)
+        connection.request("POST" if body is not None else "GET",path,
+                           json.dumps(body) if body is not None else None,headers or {})
+        response=connection.getresponse()
+        result=(response.status,json.loads(response.read()))
+        connection.close()
+        return result
+
+    def test_host_header_blocks_nonloopback_name(self):
+        self.assertEqual(self.request('/api/health',headers={"Host":"attacker.invalid"})[0],403)
+
+    def test_post_requires_origin_and_session_token(self):
+        body={"scenario":"normal","profile":"hardened"}
+        headers={"Content-Type":"application/json"}
+        self.assertEqual(self.request('/api/runs',body,headers)[0],403)
+        headers["Origin"]=f"http://127.0.0.1:{self.port}"
+        self.assertEqual(self.request('/api/runs',body,headers)[0],403)
+        headers["X-FaultLab-Token"]=self.app.token
+        self.assertEqual(self.request('/api/runs',body,headers)[0],409)  # target offline
+
+    def test_target_and_scenario_metadata_available_offline(self):
+        self.assertEqual(self.request('/api/target')[0],200)
+        self.assertEqual(len(self.request('/api/scenarios')[1]),5)
+        self.assertEqual([f['id'] for f in self.request('/api/fixtures')[1]], ['conveyor','ipc-service-v1'])
+        ui = Path(self.temp.name)/'ui'; ui.mkdir(exist_ok=True)
+        (ui/'favicon.svg').write_bytes((Path(__file__).resolve().parents[1]/'ui/favicon.svg').read_bytes())
+        for icon in ('/favicon.svg', '/favicon.ico'):
+            connection = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
+            connection.request('GET', icon, headers={'Host': f'127.0.0.1:{self.port}'})
+            response = connection.getresponse(); body = response.read(); connection.close()
+            self.assertEqual((response.status, response.getheader('Content-Type')), (200, 'image/svg+xml; charset=utf-8'))
+            self.assertTrue(body.startswith(b'<svg'))
+        status, services = self.request('/api/services')
+        self.assertEqual(status, 200)
+        self.assertTrue({'increment-v1','temperature-alarm-v1'} <= {s['id'] for s in services if s['launchable']})
+
+    def test_no_filesystem_or_arbitrary_command_route(self):
+        for path in ('/api/run-command','/.ssh/key','/../host/workbench.py'):
+            self.assertEqual(self.request(path)[0],404)
+
+    def test_trace_routes_require_saved_diagnostic_config_and_escape_html(self):
+        directory=self.app.artifacts/'trace-http';directory.mkdir()
+        config=directory/'config.json';config.write_text('{}')
+        self.assertEqual(self.request('/api/runs/trace-http/trace-report.json')[0],404)
+        config.write_text('{"diagnostic_trace":true}')
+        report=dict(verdict='INCONCLUSIVE',run_id='<script>bad</script>',checks=[])
+        (directory/'trace-report.json').write_text(json.dumps(report))
+        (directory/'diagnostic.txt').write_text('kernel text')
+        self.assertEqual(self.request('/api/runs/trace-http/trace-report.json')[1],report)
+        connection=http.client.HTTPConnection('127.0.0.1',self.port,timeout=3)
+        connection.request('GET','/api/runs/trace-http/trace-report.html')
+        response=connection.getresponse();page=response.read().decode();connection.close()
+        self.assertEqual(response.status,200);self.assertNotIn('<script>',page)
+        self.assertIn('href="/trace.css"',page);self.assertNotIn('<style>',page)
+        self.app.active='trace-http'
+        try: self.assertEqual(self.request('/api/runs/trace-http/trace-report.json')[0],404)
+        finally: self.app.active=None
+
+    def test_service_event_response_carries_its_own_lifecycle_snapshot(self):
+        from test_service import fixture as service_fixture
+        config,status,events=service_fixture()
+        run_id=config['run_id'];directory=self.app.artifacts/run_id;directory.mkdir()
+        for name,data in [('config.json',config),('status.json',status),('transport.json',{'complete':True})]:
+            (directory/name).write_text(json.dumps(data))
+        (directory/'events.jsonl').write_text('\n'.join(map(json.dumps,events))+'\n')
+        try:
+            self.app.active=run_id
+            code,page=self.request(f'/api/runs/{run_id}/events')
+            self.assertEqual(code,200);self.assertEqual(page['mode'],'live');self.assertEqual(page['events'],[])
+            self.assertEqual(page['fixture'],'ipc-service-v1')
+            self.assertEqual(self.request(f'/api/runs/{run_id}/report')[0],409)
+            self.app.active=None
+            code,page=self.request(f'/api/runs/{run_id}/events')
+            self.assertEqual(code,200);self.assertEqual(page['mode'],'replay');self.assertEqual(len(page['events']),8)
+            self.assertEqual(self.request(f'/api/runs/{run_id}/report')[1]['verdict'],'PASS')
+        finally:
+            self.app.active=None
+
+    def test_event_page_carries_freshness_of_its_own_transfer(self):
+        run_id='live-freshness'
+        directory=self.app.artifacts/run_id
+        directory.mkdir()
+        (directory/'config.json').write_text('{}')
+        (directory/'live-events.jsonl').write_text('')
+        try:
+            self.app.active=run_id
+            code,page=self.request(f'/api/runs/{run_id}/events')
+            self.assertEqual(code,200)
+            self.assertEqual(page['mode'],'live')
+            self.assertIsInstance(page['telemetry_age_seconds'],float)
+            self.assertLess(page['telemetry_age_seconds'],2)
+            self.app.active=None
+            self.assertIsNone(self.request(f'/api/runs/{run_id}/events')[1]['telemetry_age_seconds'])
+        finally:
+            self.app.active=None
+
+
+if __name__=='__main__': unittest.main()

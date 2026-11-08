@@ -1,0 +1,8 @@
+body { font:16px system-ui; max-width:1100px; margin:40px auto; padding:0 24px; background:#f2f5ef; color:#213e32; }
+table { border-collapse:collapse; width:100%; background:white; margin:24px 0; }
+td, th { padding:10px; border-bottom:1px solid #d4ddd4; text-align:left; }
+p { line-height:1.6; }
+li { margin:12px 0; }
+small { overflow-wrap:anywhere; }
+details { overflow-x:auto; }
+a { color:#25634a; }

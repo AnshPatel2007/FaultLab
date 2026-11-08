@@ -1,0 +1,9 @@
+/build/
+/artifacts/
+/.local/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.kev
+*.core

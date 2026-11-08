@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "creator": "Ansh Patel",
+  "entry_type": "solo",
+  "project": "FaultLab for QNX",
+  "category": "Developer Tooling & Host Tools",
+  "runs": [
+    {"key":"normal","run_id":"trace-normal-regression-20261108T1608Z","title":"Normal motion, tracing disabled","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"none"},
+    {"key":"baseline","run_id":"web-20261107T013603Z-3f656828","title":"Unbounded reply stall: intentional baseline failure","expected_verdict":"FAIL","expected_failures":["controller_cycle_budget","fault_to_brake","fault_to_stationary"],"profile":"baseline","hook":"after"},
+    {"key":"hardened","run_id":"web-20261107T013347Z-8bcad8ae","title":"Bounded reply stall: matched hardened run","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"after"},
+    {"key":"crash-rearm","run_id":"web-20261107T013516Z-d458af47","title":"Crash, replacement sensor and explicit rearm","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"crash","rearm_ms":11000},
+    {"key":"temperature","run_id":"adapter-temperature-20261108T020606Z","title":"Correct temperature adapter: 15 cases","expected_verdict":"PASS","expected_failures":[],"fixture":"ipc-service-v1"},
+    {"key":"temperature-bug","run_id":"adapter-boundary-bug-20261108T020606Z","title":"Deliberate 80 C boundary defect: two failures","expected_verdict":"FAIL","expected_failures":["iteration_2/normal_reply/reply","iteration_2/fresh_server_after_crash/reply"],"fixture":"ipc-service-v1","validation_fixture":"temperature-boundary-bug"},
+    {"key":"trace-before","run_id":"trace-before-20261108T1601Z","title":"Kernel diagnostic: SEND blocking","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"before","diagnostic_trace":true},
+    {"key":"trace-after","run_id":"trace-after-20261108T1551Z","title":"Kernel diagnostic: REPLY blocking","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"after","diagnostic_trace":true}
+  ],
+  "qualification": "reliability-20261107T013301Z",
+  "historical_context": ["reliability-20261106T033704Z", "reliability-20261106T195806Z"],
+  "open_items": ["human browser review","record and review demonstration video","independent-machine reproduction","public repository URL","public YouTube URL","eligibility and registration confirmation","Devpost submission"]
+}
