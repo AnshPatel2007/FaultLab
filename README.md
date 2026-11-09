@@ -8,7 +8,9 @@ target's monotonic clock, and turns every run into a PASS / FAIL / INCONCLUSIVE 
 you can replay, compare side by side, and export to CI.
 
 Solo entry by **Ansh Patel** · Category: **Developer Tooling & Host Tools** · MIT licensed ·
-Reviewers: start with the [five-minute judge guide](docs/JUDGE_GUIDE.md).
+Reviewers: start with the [five-minute judge guide](docs/JUDGE_GUIDE.md), then the
+[architecture](docs/ARCHITECTURE.md). Also included: a QNX resource manager (`/dev/faultlab`), an
+AI explainer that cannot change a result, and a [QNX codelab](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md).
 
 ![Baseline and hardened runs replayed side by side from the same recorded fault](docs/images/matched-comparison.png)
 
@@ -160,6 +162,9 @@ packet offline and how to serve saved runs in the workbench without a target.
 .\scripts\compare-stall.ps1 -Hook delay -DelayMs 60   # slow-reply pair: late brake vs bounded timeout
 ```
 
+To build for a Raspberry Pi 4/5 (aarch64le), run `.\scripts\build.ps1 -Architecture aarch64le`.
+Every target compiles; the run scripts are tested only against the x86_64 VM.
+
 Every command, option and evidence format is documented in the
 [operator guide](docs/OPERATOR_GUIDE.md).
 
@@ -194,13 +199,14 @@ Every command, option and evidence format is documented in the
 | If you want to… | Read |
 | --- | --- |
 | Review the project in five minutes | [Judge guide](docs/JUDGE_GUIDE.md) |
+| See how the pieces fit, with diagrams | [Architecture](docs/ARCHITECTURE.md) |
 | Set up a new Windows host and QNX VM | [Fresh setup](docs/FRESH_SETUP.md) |
 | Test your own C service | [Service integration tutorial](docs/SERVICE_INTEGRATION.md) |
 | Learn bounded QNX message passing from scratch (codelab) | [Bound QNX Message Passing with TimerTimeout](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md) |
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
 | Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
-| Follow the development history | [Milestones 1–15](docs/MILESTONE_1.md), latest: [`/dev/faultlab` resource manager](docs/MILESTONE_15.md) |
+| Follow the development history | [Milestones 1–16](docs/MILESTONE_1.md), latest: [`/dev/faultlab`](docs/MILESTONE_15.md) and [explainer, codelab, Arm build](docs/MILESTONE_16.md) |
 
 <img src="docs/images/kernel-trace.png" width="70%" alt="Kernel trace report: application events joined to tracelogger records; controller observed in THREPLY state">
 

@@ -87,13 +87,19 @@ to the 5 ms pair (`comparison-20261109T001127197Z-…`) at +250 ms.
 
 ### 1:26–1:46 — Recovery is a policy
 
-Screen: select `web-20261107T013516Z-d458af47` and Replay at 1×. Show the sensor
-crash around 5 seconds, replacement generation, stopped interval, then the recorded
-rearm at 11 seconds and resumed travel. This is a scheduled request in saved evidence.
+Screen: select `conveyor-resmgr-rearm-20261109T014603Z` and Replay at 1×. Show the
+sensor crash at 5 seconds, the replacement generation and the stopped interval. Cut for
+two seconds to a QNX terminal running `cat /dev/faultlab/status`, showing
+`controller RECOVERING` and `sensor_generation 2`. Then run `echo rearm >
+/dev/faultlab/control`, and show the resumed travel with the detail line "rearm request
+written to /dev/faultlab/control". Record the terminal during a live crash run without
+a scheduled rearm (OPERATOR_GUIDE, `/dev/faultlab`), or show the captured Milestone 15
+output, labelled as recorded.
 
 > A crash is different from a stall. FaultLab tracks the replacement sensor
-> generation, validates fresh samples and holds the conveyor stopped. Only the
-> explicit rearm request restarts it.
+> generation, validates fresh samples and holds the conveyor stopped. Only an
+> explicit rearm restarts it, here written from a QNX shell to FaultLab's own
+> resource manager.
 
 ### 1:46–2:06 — A reusable application test
 
@@ -120,13 +126,15 @@ diagnostic-only label; do not present diagnostic timings as the uninstrumented p
 
 ### 2:26–2:45 — Evidence, scope and next use
 
-Screen: the packet's qualification summary, then service adapter signature and
-fresh-setup guide. End on the actual public repository URL only after it exists.
+Screen: the packet's qualification summary. If you generated an explanation with your
+own Anthropic key, show the **AI explanation** panel for two seconds, with its
+highlighted values. Otherwise skip that shot and its sentence. End on the actual public
+repository URL only after it exists.
 
 > One mostly idle host session accepted all 90 expected outcomes, including nine
-> intentional baseline failures. Earlier failures remain documented. This is a
-> simulated plant and measured VM timing, not a safety guarantee. FaultLab gives
-> developers a repeatable path from an injected failure to a reviewable result.
+> intentional baseline failures. An optional Claude summary explains a run, but every
+> number in it is inserted by FaultLab, and it cannot change a verdict. This is a
+> simulated plant and measured VM timing, not a safety guarantee.
 
 ## Verify the finished recording
 
