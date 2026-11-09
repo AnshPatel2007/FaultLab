@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "temperature-alarm-v2",
+  "title": "Temperature alarm",
+  "request_unit": "milli-degrees Celsius",
+  "reply_meaning": "0 = below 80 C; 1 = at or above 80 C; inputs above 150 C are rejected with ERANGE",
+  "vectors": [
+    {"request": "79000", "reply": "0"},
+    {"request": "80000", "reply": "1"},
+    {"request": "81000", "reply": "1"},
+    {"request": "151000", "error": "ERANGE"}
+  ]
+}

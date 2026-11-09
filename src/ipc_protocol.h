@@ -47,15 +47,22 @@ static inline uint64_t fl_now_ns(void)
     return (uint64_t)now.tv_sec * UINT64_C(1000000000) + (uint64_t)now.tv_nsec;
 }
 
-static inline int fl_emit(uint32_t kind, int chid, int error, int priority)
+/* detail travels in the reserved field: for FL_DONE it is the application's errno
+ * (0 when it answered), while error is the delivery result of MsgReply/MsgError. */
+static inline int fl_emit_detail(uint32_t kind, int chid, int error, int priority, int detail)
 {
     const struct fl_event event = {
-        FL_MAGIC, FL_VERSION, kind, (int32_t)getpid(), chid, error, priority, 0
+        FL_MAGIC, FL_VERSION, kind, (int32_t)getpid(), chid, error, priority, detail
     };
     ssize_t count;
     do {
         count = write(STDOUT_FILENO, &event, sizeof(event));
     } while (count == -1 && errno == EINTR);
     return count == (ssize_t)sizeof(event) ? 0 : -1;
+}
+
+static inline int fl_emit(uint32_t kind, int chid, int error, int priority)
+{
+    return fl_emit_detail(kind, chid, error, priority, 0);
 }
 #endif

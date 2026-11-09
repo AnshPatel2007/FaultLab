@@ -21,6 +21,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'host'))
 from evaluate import evaluate_directory
+from service import SERVICE_CONTRACTS
 
 
 def main():
@@ -75,7 +76,8 @@ def main():
         check('idle_target_with_storage',state['address']==target and state.get('start_allowed') is True, target=state)
         check('warnings_as_errors_build',powershell('build.ps1','build.log','-IncludeTestFixtures')==0)
 
-        for name, service, count in [('increment','increment-v1',1), ('temperature','temperature-alarm-v1',3)]:
+        # temperature-alarm-v2 adds the 151 C -> ERANGE rejection vector to the three boundary inputs.
+        for name, service, count in [('increment','increment-v1',1), ('temperature','temperature-alarm-v2',4)]:
             idle()
             run_id = 'adapter-'+name+'-'+stamp
             result['runs'][name] = run_id; save()
@@ -93,7 +95,9 @@ def main():
         directory = ROOT/'artifacts'/run_id; directory.mkdir()
         good = ROOT/'artifacts'/result['runs']['temperature']
         config = json.loads((good/'config.json').read_text(encoding='utf-8-sig'))
-        config.update(run_id=run_id, validation_fixture='temperature-boundary-bug')
+        # The boundary defect is validated against the unchanged v1 contract it was written for.
+        config.update(run_id=run_id, validation_fixture='temperature-boundary-bug', iterations=3,
+                      service_contract=SERVICE_CONTRACTS['temperature-alarm-v1'])
         (directory/'config.json').write_text(json.dumps(config,indent=2)+'\n',encoding='utf-8')
         (directory/'target.txt').write_bytes((good/'target.txt').read_bytes())
         root = '/data/home/root/faultlab'
@@ -133,7 +137,7 @@ def main():
               b'target-service-adapter.py' in (directory/'report.html').read_bytes())
 
         idle()
-        run_id = api('/api/runs',dict(fixture='ipc-service-v1',service_id='temperature-alarm-v1',iterations=3))['run_id']
+        run_id = api('/api/runs',dict(fixture='ipc-service-v1',service_id='temperature-alarm-v2',iterations=4))['run_id']
         result['runs']['web_temperature'] = run_id; save()
         deadline = time.monotonic()+90
         while time.monotonic()<deadline:
@@ -142,10 +146,10 @@ def main():
             time.sleep(.25)
         else: raise TimeoutError('Service workbench collection did not finish')
         check('workbench_launches_selected_service',detail['report']['verdict']=='PASS' and
-              detail['config']['service_contract']['id']=='temperature-alarm-v1' and
-              detail['report']['metrics']['case_count']==15,run_id=run_id)
+              detail['config']['service_contract']['id']=='temperature-alarm-v2' and
+              detail['report']['metrics']['case_count']==20,run_id=run_id)
         rows = api('/api/runs')
-        check('history_distinguishes_service',next(r for r in rows if r['run_id']==run_id)['service_id']=='temperature-alarm-v1')
+        check('history_distinguishes_service',next(r for r in rows if r['run_id']==run_id)['service_id']=='temperature-alarm-v2')
         # Exercise ordinary saved detail/reproduction for the negative native run.
         negative = api('/api/runs/'+result['runs']['boundary_bug'])
         check('saved_negative_remains_fail',negative['report']['verdict']=='FAIL' and 'target-service-adapter.py' in negative['reproduce'])

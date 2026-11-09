@@ -3,9 +3,9 @@
     python host/new_service.py pressure-limit --title "Pressure limit"
 
 creates examples/pressure-limit/service.c and contracts/services/pressure-limit-v1.json.
-The stub rejects every request with ENOSYS, so its first run FAILs every case that
-reaches your function (normal reply, the late reply after the REPLY-blocked timeout,
-and the fresh endpoint) until you write the real vectors and implement it.
+The stub rejects every request with ENOSYS, so its first run FAILs the two cases whose
+answer is delivered (normal reply and fresh endpoint) until you write the real vectors
+and implement it. A vector may also expect a rejection: {"request": "...", "error": "EINVAL"}.
 Nothing else needs registering: CMake, the host evaluator, run-service.ps1 and the
 workbench all discover the pair. Existing files are never overwritten.
 """

@@ -1,6 +1,7 @@
 #ifndef FAULTLAB_SERVICE_VECTORS_H
 #define FAULTLAB_SERVICE_VECTORS_H
 
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -9,7 +10,8 @@
  * cmake/faultlab_services.cmake. The host independently re-checks every recorded
  * input and reply against the same versioned JSON, so a native PASS is never trusted.
  * Contract changes require a new version, not weaker expectations under an old one. */
-struct fl_service_vector { uint64_t request, reply; };
+/* error: the QNX errno the application must reject the request with (0: it must reply). */
+struct fl_service_vector { uint64_t request, reply; int error; };
 struct fl_service_contract {
     const char *id;
     unsigned count;

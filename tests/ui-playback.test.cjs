@@ -45,14 +45,14 @@ function harness(){
 test('service selection sets the required vector coverage without changing conveyor options',()=>{
   const h=harness();
   h.elements.get('fixture').value=S.fixture;
-  h.elements.get('service-implementation').value='temperature-alarm-v1';
-  h.elements.get('service-iterations').value='2';
+  h.elements.get('service-implementation').value='temperature-alarm-v2';
+  h.elements.get('service-iterations').value='3';
   h.run('fixtureChanged()');
-  assert.equal(h.elements.get('service-iterations').min,3);
+  assert.equal(h.elements.get('service-iterations').min,4);
   assert.equal(h.elements.get('conveyor-options').hidden,true);
-  assert.match(h.elements.get('service-run-spec').textContent,/Choose 3 through 20/);
-  h.elements.get('service-iterations').value='3';h.run('serviceIterationsChanged()');
-  assert.match(h.elements.get('service-run-spec').textContent,/15 cases/);
+  assert.match(h.elements.get('service-run-spec').textContent,/Choose 4 through 20/);
+  h.elements.get('service-iterations').value='4';h.run('serviceIterationsChanged()');
+  assert.match(h.elements.get('service-run-spec').textContent,/20 cases/);
   h.elements.get('fixture').value='conveyor';h.run('fixtureChanged()');
   assert.equal(h.elements.get('service-implementation').disabled,true);
   assert.equal(h.elements.get('service-iterations').disabled,true);

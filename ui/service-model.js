@@ -27,6 +27,9 @@
     ['server_crash', 'Server crash', 4],
     ['fresh_server_after_crash', 'Fresh endpoint', 5],
   ];
+  // QNX errno names (SDP errno.h). Harness outcomes plus the errors a contract may expect;
+  // tests/test_service_errors.py keeps this equal to host/service.py QNX_ERRNO.
+  const ERRNO_NAMES={1:'EPERM',3:'ESRCH',5:'EIO',11:'EAGAIN',13:'EACCES',16:'EBUSY',22:'EINVAL',33:'EDOM',34:'ERANGE',47:'ECANCELED',48:'ENOTSUP',61:'ENODATA',71:'EPROTO',77:'EBADMSG',79:'EOVERFLOW',89:'ENOSYS',103:'EOPNOTSUPP',260:'ETIMEDOUT'};
   const isService = run => (run?.fixture ?? run?.config?.fixture) === fixture;
   function startRequest(selected, iterations, scenario, profile, scheduledRearm, service='increment-v1', plan=null) {
     if (selected === fixture) {
@@ -73,7 +76,8 @@
     const rows = records.map(e => ({...e, title:cases.find(c => c[0]===e.case)?.[1] || e.case,
       measured_verdict:caseVerdict(e, report),
       relative_ms:start == null ? null : Number(BigInt(e.finish_ns)-BigInt(start))/1e6,
-      response:e.rpc_result === 0 ? `reply ${e.reply_value}` : ({260:'ETIMEDOUT',3:'ESRCH'}[e.errno] || `errno ${e.errno}`),
+      response:e.rpc_result === 0 ? `reply ${e.reply_value}` : `${ERRNO_NAMES[e.errno] || `errno ${e.errno}`}`+
+        (e.vector_errno && e.errno === e.vector_errno && ['normal_reply','fresh_server_after_crash'].includes(e.case) ? ' · expected rejection' : ''),
       request:e.request_value == null ? 'Request 41 (legacy fixture)'
         : formatRequest(e.request_value, config?.service_contract?.request_unit ?? services[serviceId(config)]?.request_unit),
       exit:e.reaped === 1 && e.clean_wait === 1 ? (e.exit_signal === 9 ? 'SIGKILL observed' : e.exit_code === 0 ? 'Clean exit' : `Exit ${e.exit_code}`) : 'Unverified exit',

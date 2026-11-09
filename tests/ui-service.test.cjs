@@ -15,10 +15,11 @@ test('incomplete evidence never yields a passing case',()=>{const e=record(),r=r
 test('relative timestamps subtract with BigInt before conversion',()=>{const e=record(),view=S.projection([e],report(e),{iterations:1});assert.equal(view.rows[0].relative_ms,.01);assert.equal(view.max_ns,'10000');assert.equal(view.rows[0].response,'reply 42');});
 test('missing service data stays unmeasured',()=>{const v=S.projection([],null,{iterations:5});assert.equal(v.max_ns,null);assert.equal(v.client_pid,null);assert.equal(v.guard,'Unmeasured');assert.equal(v.rows.length,0);assert.equal(v.expected,25);});
 
-test('temperature selection requires all three boundary inputs',()=>{
-  assert.throws(()=>S.startRequest(S.fixture,2,null,null,false,'temperature-alarm-v1'));
+test('temperature selection requires every boundary input and the rejection input',()=>{
+  assert.throws(()=>S.startRequest(S.fixture,3,null,null,false,'temperature-alarm-v2'));
+  assert.throws(()=>S.startRequest(S.fixture,4,null,null,false,'temperature-alarm-v1'),/supported service/,'superseded version');
   assert.throws(()=>S.startRequest(S.fixture,5,null,null,false,'unknown'));
-  assert.deepEqual(S.startRequest(S.fixture,3,null,null,false,'temperature-alarm-v1'),{fixture:S.fixture,iterations:3,service_id:'temperature-alarm-v1'});
+  assert.deepEqual(S.startRequest(S.fixture,4,null,null,false,'temperature-alarm-v2'),{fixture:S.fixture,iterations:4,service_id:'temperature-alarm-v2'});
 });
 
 test('temperature rows show recorded input independently from reply and verdict',()=>{
@@ -33,7 +34,7 @@ test('host catalog decides which services can launch',()=>{
   try {
     S.setServices([...catalog,{id:'pressure-limit-v1',title:'Pressure limit',minimum:2,detail:'x',launchable:true,request_unit:'kPa'},
       {id:'pressure-limit-v0',title:'Old pressure',minimum:1,detail:'x',launchable:false},{id:'broken'}]);
-    assert.deepEqual(S.launchable().map(s=>s.id),['increment-v1','temperature-alarm-v1','pressure-limit-v1']);
+    assert.deepEqual(S.launchable().map(s=>s.id),['increment-v1','temperature-alarm-v2','pressure-limit-v1']);
     assert.deepEqual(S.startRequest(S.fixture,2,null,null,false,'pressure-limit-v1'),{fixture:S.fixture,iterations:2,service_id:'pressure-limit-v1'});
     assert.throws(()=>S.startRequest(S.fixture,5,null,null,false,'pressure-limit-v0'),/supported service/);
     assert.throws(()=>S.startRequest(S.fixture,5,null,null,false,'broken'),/supported service/);
@@ -70,4 +71,10 @@ test('conveyor launch request carries the fault plan only when one is given',()=
   assert.deepEqual(S.startRequest('conveyor',5,'slow-reply','baseline',false,undefined,{fault_ms:3000,fault_duration_ms:1000,delay_ms:60}),
     {fixture:'conveyor',scenario:'slow-reply',profile:'baseline',scheduled_rearm:false,fault_ms:3000,fault_duration_ms:1000,delay_ms:60});
   assert.deepEqual(S.startRequest('conveyor',5,'normal','hardened',false,undefined,null),{fixture:'conveyor',scenario:'normal',profile:'hardened',scheduled_rearm:false});
+});
+test('rejections are shown by QNX errno name and marked when the contract expected them',()=>{
+  const rejected={...record(),rpc_result:-1,errno:34,reply_value:'0',request_value:'151000',vector_errno:34};
+  assert.equal(S.projection([rejected],null,{iterations:4,service_contract:{id:'temperature-alarm-v2'}}).rows[0].response,'ERANGE · expected rejection');
+  assert.equal(S.projection([{...rejected,vector_errno:0}],null,{iterations:4}).rows[0].response,'ERANGE');
+  assert.equal(S.projection([{...rejected,errno:999}],null,{iterations:4}).rows[0].response,'errno 999');
 });

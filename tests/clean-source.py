@@ -84,7 +84,7 @@ def main():
         check('fresh_host_tests',execute('host-tests',[sys.executable,'-m','unittest','discover','-s','tests','-p','test_*.py'])==0)
         check('fresh_frontend_tests',execute('frontend-tests',[args.node,'--test',*sorted((fresh/'tests').glob('ui-*.test.cjs'))])==0)
         if args.target:
-            for label,script,extra in [('temperature','run-service.ps1',['-Service','temperature-alarm-v1','-Iterations','3']),
+            for label,script,extra in [('temperature','run-service.ps1',['-Service','temperature-alarm-v2','-Iterations','4']),
                                        ('conveyor','run-conveyor.ps1',['-Hook','after','-Profile','hardened'])]:
                 main_idle()
                 run_id='clean-'+label+'-'+stamp;result['runs'][label]=run_id;save()

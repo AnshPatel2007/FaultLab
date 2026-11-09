@@ -63,18 +63,20 @@ int main(int argc, char **argv)
 
     uint64_t value = 0;
     const int application_error = faultlab_service_handle(request.value, &value);
+    int result;
     if (application_error != 0) {
-        (void)MsgError(rcvid, application_error);
-        (void)fl_emit(FL_DONE, chid, application_error, actual.sched_priority);
-        (void)ChannelDestroy(chid);
-        return 2;
+        /* The application rejected the request: deliver its errno as the QNX error reply. */
+        result = MsgError(rcvid, application_error);
+    } else {
+        const struct fl_message reply = {
+            FL_MAGIC, FL_VERSION, sizeof(reply), FL_REPLY, request.sequence, value
+        };
+        result = MsgReply(rcvid, 0, &reply, sizeof(reply));
     }
-    const struct fl_message reply = {
-        FL_MAGIC, FL_VERSION, sizeof(reply), FL_REPLY, request.sequence, value
-    };
-    const int result = MsgReply(rcvid, 0, &reply, sizeof(reply));
+    /* error: how the response was delivered (0, or ESRCH for a client that already
+     * timed out). detail: what the application answered (0 = a reply, else its errno). */
     const int error = result == -1 ? errno : 0;
-    if (fl_emit(FL_DONE, chid, error, actual.sched_priority) == -1 ||
+    if (fl_emit_detail(FL_DONE, chid, error, actual.sched_priority, application_error) == -1 ||
         ChannelDestroy(chid) == -1) {
         return 2;
     }

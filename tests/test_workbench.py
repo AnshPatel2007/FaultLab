@@ -221,7 +221,7 @@ class HttpTests(unittest.TestCase):
             self.assertTrue(body.startswith(b'<svg'))
         status, services = self.request('/api/services')
         self.assertEqual(status, 200)
-        self.assertTrue({'increment-v1','temperature-alarm-v1'} <= {s['id'] for s in services if s['launchable']})
+        self.assertTrue({'increment-v1','temperature-alarm-v2'} <= {s['id'] for s in services if s['launchable']})
 
     def test_no_filesystem_or_arbitrary_command_route(self):
         for path in ('/api/run-command','/.ssh/key','/../host/workbench.py'):

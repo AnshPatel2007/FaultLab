@@ -11,6 +11,11 @@ CONTRACT = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 CASES = CONTRACT["cases"]
 SERVICE_ID = re.compile(r"(?P<base>[a-z][a-z0-9]*(?:-[a-z0-9]+)*)-v(?P<version>[1-9][0-9]*)\Z")
 MAX_SERVICE_VECTORS = 20  # The browser offers at most 20 iterations; each vector needs one.
+# Errors a contract may expect, with their QNX values (SDP errno.h). ESRCH, ETIMEDOUT and EINTR
+# are excluded: they are the harness's own IPC outcomes and must never be faked by an adapter.
+QNX_ERRNO = {"EPERM": 1, "EIO": 5, "EAGAIN": 11, "EACCES": 13, "EBUSY": 16, "EINVAL": 22, "EDOM": 33,
+             "ERANGE": 34, "ECANCELED": 47, "ENOTSUP": 48, "ENODATA": 61, "EPROTO": 71, "EBADMSG": 77,
+             "EOVERFLOW": 79, "ENOSYS": 89, "EOPNOTSUPP": 103}
 
 
 def validate_service_contract(contract, stem):
@@ -28,9 +33,11 @@ def validate_service_contract(contract, stem):
     if not isinstance(vectors, list) or not 1 <= len(vectors) <= MAX_SERVICE_VECTORS:
         raise ValueError(f'"vectors" must list 1 to {MAX_SERVICE_VECTORS} request/reply pairs')
     for index, vector in enumerate(vectors):
-        if not isinstance(vector, dict) or set(vector) != {"request", "reply"}:
-            raise ValueError(f"vectors[{index}] must contain exactly request and reply")
-        for field in ("request", "reply"):
+        if not isinstance(vector, dict) or set(vector) not in ({"request", "reply"}, {"request", "error"}):
+            raise ValueError(f"vectors[{index}] must contain request and exactly one of reply or error")
+        if "error" in vector and vector["error"] not in QNX_ERRNO:
+            raise ValueError(f"vectors[{index}].error must be one of {', '.join(QNX_ERRNO)}")
+        for field in ("request", "reply") if "reply" in vector else ("request",):
             value = vector[field]
             if not isinstance(value, str) or not re.fullmatch(r"0|[1-9][0-9]{0,19}", value) or int(value) >= 2**64:
                 raise ValueError(f"vectors[{index}].{field} must be a canonical unsigned 64-bit decimal string")
@@ -75,7 +82,9 @@ def service_catalog(contracts, binaries):
                         "minimum": len(requests), "maximum": MAX_SERVICE_VECTORS,
                         "request_unit": contract["request_unit"], "reply_meaning": contract["reply_meaning"],
                         "requests": requests,
-                        "detail": f"Inputs ({contract['request_unit']}): {', '.join(requests)}. "
+                        "errors": {v["request"]: v["error"] for v in contract["vectors"] if "error" in v},
+                        "detail": f"Inputs ({contract['request_unit']}): "
+                                  f"{', '.join(v['request'] + (' → ' + v['error'] if 'error' in v else '') for v in contract['vectors'])}. "
                                   f"Expected replies: {contract['reply_meaning']}."})
     return sorted(catalog, key=lambda s: (s["title"].casefold(), s["id"]))
 
@@ -178,8 +187,19 @@ def evaluate(config, status, events, *, transport_complete=True):
             if "service_contract" in config or "request_value" in raw:
                 if duration(raw.get("request_value")) != int(vector["request"]):
                     raise ValueError(f"Wrong or missing application request vector in case {index}")
-            e["expected_value"] = int(vector["reply"])
+            e["expected_value"] = int(vector["reply"]) if "reply" in vector else None
+            e["expected_app_errno"] = QNX_ERRNO[vector["error"]] if "error" in vector else 0
+            e["expected_error"] = vector.get("error")
             e["request_value"] = int(vector["request"])
+            # Rejection vectors need the native record of the application's answer (app_errno);
+            # legacy records without it can only have run reply vectors.
+            if "app_errno" in raw or "vector_errno" in raw:
+                if any(type(raw.get(f)) is not int for f in ("app_errno", "vector_errno")):
+                    raise ValueError(f"Invalid application errno record in case {index}")
+                if raw["vector_errno"] != e["expected_app_errno"]:
+                    raise ValueError(f"Native oracle disagrees with the contract's expected error in case {index}")
+            elif "error" in vector:
+                raise ValueError(f"Missing application errno evidence for a rejection vector in case {index}")
             label = CASES[(index-1) % len(CASES)]
             if (e["case"] != label or e["ordinal"] != index or e["iteration"] != (index-1)//len(CASES)+1 or
                     e["server_pid"] <= 0 or e["server_pid"] in pids or e["server_pid"] == start["client_pid"] or
@@ -214,11 +234,16 @@ def evaluate(config, status, events, *, transport_complete=True):
         crash = label == "server_crash"
         send = label == "send_blocked_timeout"
         reply_stall = label == "reply_blocked_timeout"
-        expected_errno = start["timeout_errno"] if timeout else start["dead_errno"] if crash else 0
+        expected_errno = start["timeout_errno"] if timeout else start["dead_errno"] if crash else e["expected_app_errno"]
         rpc_ok = e["errno"] == expected_errno and e["rpc_result"] == (-1 if expected_errno else 0)
         boundary_ok = (e["stop_signal"] == (start["stop_signal"] if timeout else 0) and
                        e["received"] == (0 if send else 1) and e["done"] == (0 if send or crash else 1) and
                        e["done_errno"] == (-1 if send or crash else start["dead_errno"] if reply_stall else 0))
+        # The application's own answer is judged where it is delivered; after a REPLY-blocked
+        # timeout the late answer never reaches the client. Legacy records lack it (reply vectors only).
+        if "app_errno" in e:
+            boundary_ok = boundary_ok and (e["app_errno"] == -1 if send or crash else
+                                           reply_stall or e["app_errno"] == e["expected_app_errno"])
         cleanup_ok = (e["exit_signal"] == (start["kill_signal"] if send or crash else 0) and
                       e["exit_code"] == (-1 if send or crash else 0))
         valid_reply = all(e[field] == value for field, value in
@@ -229,10 +254,16 @@ def evaluate(config, status, events, *, transport_complete=True):
             ("fault_boundary", boundary_ok, "Native readiness, receive, stop and late-reply facts match the case"),
             ("owned_exit", cleanup_ok, "The owned service exited with the expected status or SIGKILL")):
             checks(prefix+"/"+name, ("PASS" if complete else "INCONCLUSIVE") if valid else "FAIL", detail)
-        if not timeout and not crash:
+        if not timeout and not crash and e["expected_error"] is None:
             checks(prefix+"/reply", ("PASS" if complete else "INCONCLUSIVE") if valid_reply else "FAIL",
                    f"Wire fields and application reply: request {e['request_value']}, "
                    f"expected {e['expected_value']}, observed {e['reply_value']} ({application['id']})")
+        elif not timeout and not crash:
+            rejected = (e["rpc_result"] == -1 and e["errno"] == e["expected_app_errno"] and
+                        e.get("app_errno") == e["expected_app_errno"])
+            checks(prefix+"/rejection", ("PASS" if complete else "INCONCLUSIVE") if rejected else "FAIL",
+                   f"Application rejection: request {e['request_value']}, expected {e['expected_error']} "
+                   f"({e['expected_app_errno']}), observed errno {e['errno']} ({application['id']})")
         checks.bound(prefix+"/rpc_deadline", e["elapsed_ns"], int(CONTRACT["max_elapsed_ns"]),
                      "Guest monotonic duration across TimerTimeout and MsgSend", complete=complete)
         if timeout:

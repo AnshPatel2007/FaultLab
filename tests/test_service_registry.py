@@ -43,12 +43,15 @@ class RegistryTests(unittest.TestCase):
     def test_shipped_services_are_discovered_from_files(self):
         self.assertTrue({'increment-v1', 'temperature-alarm-v1'} <= set(SERVICE_CONTRACTS))
         self.assertEqual(SERVICE_BINARIES['increment-v1'], 'service_increment')
-        self.assertEqual(SERVICE_BINARIES['temperature-alarm-v1'], 'service_temperature_alarm')
-        self.assertEqual(SERVICE_SOURCES['temperature-alarm-v1'], ['examples/temperature-alarm/service.c'])
-        self.assertEqual(describe('temperature-alarm-v1'),
-                         {'id': 'temperature-alarm-v1', 'binary': 'faultlab_service_temperature_alarm',
-                          'contract': 'contracts/services/temperature-alarm-v1.json',
+        self.assertEqual(SERVICE_BINARIES['temperature-alarm-v2'], 'service_temperature_alarm')
+        self.assertEqual(SERVICE_SOURCES['temperature-alarm-v2'], ['examples/temperature-alarm/service.c'])
+        self.assertEqual(describe('temperature-alarm-v2'),
+                         {'id': 'temperature-alarm-v2', 'binary': 'faultlab_service_temperature_alarm',
+                          'contract': 'contracts/services/temperature-alarm-v2.json',
                           'sources': ['examples/temperature-alarm/service.c']})
+        # The superseded version stays registered for saved runs but cannot be launched.
+        self.assertIn('temperature-alarm-v1', SERVICE_CONTRACTS)
+        self.assertNotIn('temperature-alarm-v1', SERVICE_BINARIES)
         with self.assertRaisesRegex(ValueError, 'not a launchable service'):
             describe('missing-v1')
 

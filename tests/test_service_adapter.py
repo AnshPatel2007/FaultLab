@@ -81,9 +81,10 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(evaluate(config, status, events)['verdict'], 'PASS')
 
     def test_web_selection_requires_supported_service_and_input_coverage(self):
-        for n in (3, 5, 20):
-            self.assertEqual(validate_start(dict(fixture=SERVICE, service_id='temperature-alarm-v1', iterations=n))[0]['fixture'], SERVICE)
-        for name, n in [('temperature-alarm-v1',2), ('unknown',5), ([],5), ('temperature-alarm-v1',True)]:
+        for n in (4, 5, 20):
+            self.assertEqual(validate_start(dict(fixture=SERVICE, service_id='temperature-alarm-v2', iterations=n))[0]['fixture'], SERVICE)
+        # v1 stays evaluable for saved runs but is superseded by v2 for new launches.
+        for name, n in [('temperature-alarm-v2',3), ('temperature-alarm-v1',4), ('unknown',5), ([],5), ('temperature-alarm-v2',True)]:
             with self.assertRaises(RequestError):
                 validate_start(dict(fixture=SERVICE, service_id=name, iterations=n))
 

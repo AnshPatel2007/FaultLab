@@ -10,6 +10,9 @@
 # rules on the host; scripts/run-service.ps1 refuses a missing build output.
 
 set(FAULTLAB_MAX_SERVICE_VECTORS 20)
+# Errors a contract may expect. ESRCH, ETIMEDOUT and EINTR are excluded on purpose: they
+# are the harness's own IPC outcomes, so an application must never be able to fake them.
+set(FAULTLAB_SERVICE_ERRNO "EPERM|EIO|EAGAIN|EACCES|EBUSY|EINVAL|EDOM|ERANGE|ECANCELED|ENOTSUP|ENODATA|EPROTO|EBADMSG|EOVERFLOW|ENOSYS|EOPNOTSUPP")
 set(FAULTLAB_GENERATED_DIR "${PROJECT_BINARY_DIR}/generated")
 
 function(faultlab_service_error file message)
@@ -65,14 +68,28 @@ foreach(contract_file IN LISTS faultlab_contract_files)
     set(requests "")
     foreach(i RANGE ${last})
         faultlab_require_u64("${contract_file}" "${json}" "vectors[${i}].request" vectors ${i} request)
-        faultlab_require_u64("${contract_file}" "${json}" "vectors[${i}].reply" vectors ${i} reply)
         string(JSON request GET "${json}" vectors ${i} request)
-        string(JSON reply GET "${json}" vectors ${i} reply)
+        string(JSON reply_type ERROR_VARIABLE no_reply TYPE "${json}" vectors ${i} reply)
+        string(JSON error_type ERROR_VARIABLE no_error TYPE "${json}" vectors ${i} error)
+        if(no_reply AND NOT no_error)
+            # Rejection vector: the application must answer with this QNX errno.
+            string(JSON error GET "${json}" vectors ${i} error)
+            if(NOT error_type STREQUAL "STRING" OR NOT error MATCHES "^(${FAULTLAB_SERVICE_ERRNO})$")
+                faultlab_service_error("${contract_file}" "vectors[${i}].error must be one of ${FAULTLAB_SERVICE_ERRNO}")
+            endif()
+            set(row "{UINT64_C(${request}), UINT64_C(0), ${error}}")
+        elseif(NOT no_reply AND no_error)
+            faultlab_require_u64("${contract_file}" "${json}" "vectors[${i}].reply" vectors ${i} reply)
+            string(JSON reply GET "${json}" vectors ${i} reply)
+            set(row "{UINT64_C(${request}), UINT64_C(${reply}), 0}")
+        else()
+            faultlab_service_error("${contract_file}" "vectors[${i}] needs exactly one of \"reply\" or \"error\"")
+        endif()
         if(request IN_LIST requests)
             faultlab_service_error("${contract_file}" "request ${request} appears more than once")
         endif()
         list(APPEND requests "${request}")
-        string(APPEND rows "    {UINT64_C(${request}), UINT64_C(${reply})},\n")
+        string(APPEND rows "    ${row},\n")
     endforeach()
     string(APPEND faultlab_tables
         "static const struct fl_service_vector fl_vectors_${faultlab_index}[] = {\n${rows}};\n")

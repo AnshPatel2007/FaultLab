@@ -74,7 +74,7 @@ static int run_case(const char *server_path, const char *mode, const char *label
     alarm(10);
     int connection = -1, passed = 0, reaped = 0, status = 0;
     int ready = 0, received = 0, done = 0, stopped = 0, rpc_error = 0, rpc_result = -2;
-    int reply_valid = 0, done_error = -1, chid = -1, ready_priority = -1;
+    int reply_valid = 0, done_error = -1, done_app = -1, chid = -1, ready_priority = -1;
     int exit_code = -1, exit_signal = 0, clean_wait = 0;
     uint64_t start = 0, finish = 0, elapsed = 0;
     struct fl_message reply = {0};
@@ -82,7 +82,9 @@ static int run_case(const char *server_path, const char *mode, const char *label
     const int send_stall = strcmp(mode, "send_stall") == 0;
     const int reply_stall = strcmp(mode, "reply_stall") == 0;
     const int crash = strcmp(mode, "crash") == 0;
-    const int expected_error = send_stall || reply_stall ? ETIMEDOUT : crash ? ESRCH : 0;
+    /* Normal and fresh-endpoint cases expect the application's answer: a reply, or the
+     * contract's errno when the vector specifies a rejection. */
+    const int expected_error = send_stall || reply_stall ? ETIMEDOUT : crash ? ESRCH : vector->error;
 
     if (read_event(pipe_fd[0], child, FL_READY, &event) == -1) { goto cleanup; }
     ready = 1; chid = event.chid; ready_priority = event.priority;
@@ -111,7 +113,7 @@ static int run_case(const char *server_path, const char *mode, const char *label
         if (reply_stall && (expect_stopped(child, &reaped, &stopped) == -1 || kill(child, SIGCONT) == -1)) { goto cleanup; }
         if (!crash) {
             if (read_event(pipe_fd[0], child, FL_DONE, &event) == -1) { goto cleanup; }
-            done = 1; done_error = event.error;
+            done = 1; done_error = event.error; done_app = event.reserved;
         }
     }
     if (waitpid(child, &status, 0) != child) { goto cleanup; }
@@ -121,8 +123,10 @@ static int run_case(const char *server_path, const char *mode, const char *label
     passed = rpc_error == expected_error && rpc_result == (expected_error ? -1 : 0) &&
              elapsed <= MAX_ELAPSED_NS && (!(send_stall || reply_stall) || elapsed >= RPC_TIMEOUT_NS) &&
              ((send_stall || crash) ? exit_signal == SIGKILL : exit_code == 0) &&
-             ((send_stall || reply_stall || crash) || reply_valid) &&
-             (!done || done_error == (reply_stall ? ESRCH : 0));
+             ((send_stall || reply_stall || crash || vector->error) || reply_valid) &&
+             (!done || done_error == (reply_stall ? ESRCH : 0)) &&
+             /* The application's answer matters where it is delivered, not after a timeout. */
+             (!done || reply_stall || done_app == vector->error);
 cleanup:
     if (connection != -1) { (void)ConnectDetach(connection); }
     if (!reaped) {
@@ -140,12 +144,12 @@ cleanup:
            "\"start_ns\":\"%" PRIu64 "\",\"finish_ns\":\"%" PRIu64 "\",\"elapsed_ns\":\"%" PRIu64 "\","
            "\"timeout_ns\":\"%" PRIu64 "\",\"max_elapsed_ns\":\"%" PRIu64 "\","
            "\"client_priority\":40,\"server_priority\":%d,\"reaped\":%d,\"clean_wait\":%d,"
-           "\"exit_code\":%d,\"exit_signal\":%d}\n",
+           "\"exit_code\":%d,\"exit_signal\":%d,\"vector_errno\":%d,\"app_errno\":%d}\n",
            run_id, ordinal, label, iteration, passed ? "PASS" : "FAIL", (long)child, chid,
            ready, received, done, stopped, done_error, rpc_error, rpc_result, reply_valid,
            reply.magic, reply.version, reply.bytes, reply.kind, reply.sequence, reply.value, vector->request,
            start, finish, elapsed, RPC_TIMEOUT_NS, MAX_ELAPSED_NS, ready_priority, reaped,
-           clean_wait, exit_code, exit_signal);
+           clean_wait, exit_code, exit_signal, vector->error, done_app);
     fflush(stdout);
     return passed ? 0 : -1;
 }
