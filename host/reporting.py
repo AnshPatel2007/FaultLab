@@ -20,16 +20,24 @@ def reproduce(config):
         except ValueError:
             pass
         return 'A supported service configuration is required to reproduce this run.'
+    fault_ms, release_ms, delay = config.get('fault_ms', 5000), config.get('release_ms', 8000), config.get('delay_ns', '0')
     if (config.get('profile') not in {'baseline','hardened'} or
-        config.get('hook') not in {'none','before','after','crash','cpu'} or
+        config.get('hook') not in {'none','before','after','crash','cpu','delay'} or
         type(config.get('rearm_ms',0)) is not int or not 0 <= config.get('rearm_ms',0) < 15000 or
         type(config.get('restart_failures',0)) is not int or not 0 <= config.get('restart_failures',0) <= 3 or
-        config.get('restart_failure_mode','exit') not in {'exit','hang'}):
+        config.get('restart_failure_mode','exit') not in {'exit','hang'} or
+        type(fault_ms) is not int or type(release_ms) is not int or not 1000 <= fault_ms <= 12000 or
+        not fault_ms + 100 <= release_ms <= 14000 or not isinstance(delay, str) or not delay.isdigit() or
+        int(delay) % 1_000_000 or int(delay) > 1_000_000_000):
         return 'A supported configuration is required to generate a reproduction command.'
     command = f".\\scripts\\run-conveyor.ps1 -Profile {config.get('profile', 'hardened')} -Hook {config.get('hook', 'none')}"
     for key, option in (("rearm_ms", "RearmAtMs"), ("restart_failures", "RestartFailures")):
         if config.get(key):
             command += f" -{option} {config[key]}"
+    if (fault_ms, release_ms) != (5000, 8000):
+        command += f" -FaultAtMs {fault_ms} -FaultDurationMs {release_ms - fault_ms}"
+    if int(delay):
+        command += f" -DelayMs {int(delay) // 1_000_000}"
     if config.get("restart_failure_mode") == "hang":
         command += " -RestartFailureMode hang"
     if config.get('diagnostic_trace') is True:

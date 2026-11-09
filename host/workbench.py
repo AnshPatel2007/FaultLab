@@ -32,12 +32,14 @@ FIXTURES = [
      "detail": "Five native IPC cases per iteration. Final measurements appear after retrieval; no live motion or rearm."},
 ]
 SCENARIOS = [
-    {"id": "stall-after", "hook": "after", "title": "Stall · reply withheld", "family": "Sensor stall",
-     "detail": "At 5 s, suspend the sensor service after it receives a software request, before it replies. Release at 8 s. Parcel position does not trigger this test."},
-    {"id": "stall-before", "hook": "before", "title": "Stall · request not received", "family": "Sensor stall",
-     "detail": "At 5 s, suspend the sensor service before it receives a software request. Release at 8 s. Parcel position does not trigger this test."},
-    {"id": "sensor-crash", "hook": "crash", "title": "Sensor crash & recovery", "family": "Sensor crash",
-     "detail": "Kill the owned sensor, reconnect a new generation, and hold stopped until explicit rearm."},
+    {"id": "stall-after", "hook": "after", "title": "Stall · reply withheld", "family": "Sensor stall", "timed": True,
+     "detail": "At the fault time, suspend the sensor service after it receives a software request, before it replies; release it when the fault ends. Parcel position does not trigger this test."},
+    {"id": "stall-before", "hook": "before", "title": "Stall · request not received", "family": "Sensor stall", "timed": True,
+     "detail": "At the fault time, suspend the sensor service before it receives a software request; release it when the fault ends. Parcel position does not trigger this test."},
+    {"id": "slow-reply", "hook": "delay", "title": "Slow reply · delayed answers", "family": "Sensor delay", "timed": True,
+     "detail": "From the fault time until it ends, the sensor holds every request for the chosen delay before replying. A strict timeout may stop the line; an unbounded wait may overrun the control cycle."},
+    {"id": "sensor-crash", "hook": "crash", "title": "Sensor crash & recovery", "family": "Sensor crash", "timed": True,
+     "detail": "At the fault time, kill the owned sensor, reconnect a new generation, and hold stopped until explicit rearm."},
     {"id": "cpu-pressure", "hook": "cpu", "title": "CPU pressure", "family": "CPU pressure",
      "detail": "Run one priority-5 worker per online vCPU from 5–10 s. Verify CPU time and cycle gaps."},
     {"id": "normal", "hook": "none", "title": "No-fault control", "family": "Control",
@@ -92,7 +94,8 @@ def validate_start(body):
         if set(body) - {"fixture", "iterations", "service_id"} or type(iterations) is not int or not minimum <= iterations <= 20:
             raise RequestError(f"This service requires {minimum} through 20 iterations and no conveyor controls.")
         return {"id": "ipc-service", "hook": "service", "fixture": SERVICE}, None, 0
-    if fixture != "conveyor" or set(body) - {"fixture", "scenario", "profile", "scheduled_rearm"}:
+    if fixture != "conveyor" or set(body) - {"fixture", "scenario", "profile", "scheduled_rearm",
+                                              "fault_ms", "fault_duration_ms", "delay_ms"}:
         raise RequestError("Choose a supported scenario and profile.")
     scenario = next((s for s in SCENARIOS if s["id"] == body.get("scenario")), None)
     if not scenario or body.get("profile") not in ("hardened", "baseline"):
@@ -100,7 +103,21 @@ def validate_start(body):
     rearm = body.get("scheduled_rearm", False)
     if type(rearm) is not bool or (rearm and scenario["hook"] in {"none", "cpu"}):
         raise RequestError("Scheduled rearm is available only for sensor faults.")
-    return scenario, body["profile"], 11000 if rearm else 0
+    # Fault plan; the same bounds are enforced by run-conveyor.ps1, the QNX runner and the evaluator.
+    hook = scenario["hook"]
+    fault_ms, duration = body.get("fault_ms", 5000), body.get("fault_duration_ms", 3000)
+    delay_ms = body.get("delay_ms", 5 if hook == "delay" else 0)
+    if any(type(v) is not int for v in (fault_ms, duration, delay_ms)):
+        raise RequestError("Fault time, duration and delay must be whole milliseconds.")
+    if not 1000 <= fault_ms <= 12000 or not 100 <= duration <= 9000 or fault_ms + duration > 14000:
+        raise RequestError("Start the fault between 1 and 12 s, last 0.1–9 s, and end by 14 s.")
+    if hook in {"none", "cpu"} and (fault_ms, duration) != (5000, 3000):
+        raise RequestError("No-fault and CPU runs use the fixed 5 s schedule.")
+    if (hook == "delay") != (delay_ms != 0) or not 0 <= delay_ms <= 1000:
+        raise RequestError("Choose a reply delay of 1–1000 ms for the slow-reply scenario only.")
+    release_ms = fault_ms + duration
+    rearm_ms = (min(14500, fault_ms + 6000) if hook == "crash" else min(14500, release_ms + 3000)) if rearm else 0
+    return dict(scenario, plan={"fault_ms": fault_ms, "release_ms": release_ms, "delay_ms": delay_ms}), body["profile"], rearm_ms
 
 
 @contextmanager
@@ -454,7 +471,8 @@ class Workbench:
             job = {"run_id": run_id, "state": "STARTING", "scenario": scenario["id"], "hook": scenario["hook"],
                    "fixture": fixture, "iterations": body.get("iterations", 5) if fixture == SERVICE else None,
                    "service_id": service_id,
-                   "profile": profile, "rearm_ms": rearm, "created_utc": datetime.now(timezone.utc).isoformat(), "error": None}
+                   "profile": profile, "rearm_ms": rearm, "created_utc": datetime.now(timezone.utc).isoformat(), "error": None,
+                   **(scenario.get("plan") or {})}
             job["workbench_sources"] = [{"file": name, "sha256": hashlib.sha256((self.root/name).read_bytes()).hexdigest()}
                 for name in ("host/workbench.py", "host/reporting.py", "ui/index.html", "ui/style.css", "ui/model.js", "ui/service-model.js", "ui/app.js")]
             (self.artifacts/run_id).mkdir()
@@ -496,7 +514,9 @@ class Workbench:
         elif service:
             arguments += ["-RunId", run_id, "-Iterations", job["iterations"], "-Service", job.get("service_id") or "increment-v1"]
         else:
-            arguments += ["-RunId", run_id, "-Hook", job["hook"], "-Profile", job["profile"], "-RearmAtMs", job["rearm_ms"]]
+            arguments += ["-RunId", run_id, "-Hook", job["hook"], "-Profile", job["profile"], "-RearmAtMs", job["rearm_ms"],
+                          "-FaultAtMs", job.get("fault_ms", 5000), "-FaultDurationMs", job.get("release_ms", 8000) - job.get("fault_ms", 5000),
+                          "-DelayMs", job.get("delay_ms", 0)]
         try:
             if fetch and (self.known_storage_rejection(job) or self.known_runner_not_started(job)):
                 return
@@ -576,7 +596,7 @@ class Workbench:
         normalized = [{k: v for k, v in c.items() if k != "profile"} for c in configs]
         compatible = (first != second and normalized[0] == normalized[1] and
                       {c.get("profile") for c in configs} == {"baseline", "hardened"} and
-                      configs[0].get("hook") in {"before", "after"} and
+                      configs[0].get("hook") in {"before", "after", "delay"} and
                       bool(manifests[0].get("binaries")) and
                       sorted(manifests[0].get("binaries", []), key=lambda x:x["file"]) ==
                       sorted(manifests[1].get("binaries", []), key=lambda x:x["file"]))

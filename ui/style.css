@@ -127,3 +127,17 @@ body.focus .race-status{font-size:30px}
 body.focus .comparison-lane h4{font-size:13px}
 body.focus .comparison-stage{font-size:17px}
 body.focus .comparison-measure{font-size:13px}
+/* Fault plan inputs (conveyor form) */
+.fault-plan{border:1px solid #cfd9cd;border-radius:7px;padding:10px 12px 4px;margin:14px 0 4px}
+.fault-plan[hidden]{display:none}
+.fault-plan legend{font:10px/1.5 monospace;letter-spacing:1px;color:#6e7f74;padding:0 4px;text-transform:uppercase}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.plan-grid label{font-size:11px;margin:0;color:#4d6858}
+.plan-grid label[hidden]{display:none}
+.plan-grid input{width:100%;margin-top:4px}
+.hint.plan-error{color:var(--red)}
+/* Slow-reply sensor and message token: out, held inside the sensor, back late */
+.ipc-node.slow{border:2px dashed #b07327;background:#fff7e9;padding:15px}
+.ipc-track.slow .ipc-token{fill:#b07327;transform:translateX(268px);animation:ipc-slow 2s ease-in-out infinite}
+@keyframes ipc-slow{0%,6%{transform:translateX(0);fill:#177452}30%{transform:translateX(268px);fill:#177452}36%,74%{transform:translateX(268px);fill:#b07327}96%,100%{transform:translateX(0);fill:#b07327}}
+.race-status.running{color:#4d6858}

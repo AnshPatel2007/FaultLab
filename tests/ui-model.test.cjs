@@ -78,3 +78,44 @@ test('scenario exposes the recorded hook and the injected timeout for the IPC vi
   const after=M.scenario(index,5004);
   assert.equal(after.injectedTimeout,true);assert.equal(M.ipcToken(after).mode,'timeout');
 });
+function slowRun(detect=false){
+  const ev=(role,event,ms,a='0',b='0',c='0',d='0')=>({...e(role,event,ms,a,b,c),d});
+  const events=[ev('runner','run_start',0),ev('sensor','ready',0,'100','5','30'),ev('controller','state',0,'1'),
+    ev('plant','plant_state',0,'500000','0'),ev('runner','fault_requested',5000,'5','100'),ev('sensor','hook_delay',5001,'5000000'),
+    ev('sensor','sample',5010,'501','0','1','5100000'),ev('sensor','sample',5020,'502','0','1','5300000'),
+    ev('runner','fault_released',8000,'100'),ev('sensor','delay_end',8001,'300'),ev('sensor','sample',8010,'800','0','1','0'),
+    ev('runner','measurement_end',15000)];
+  if(detect)events.push(ev('controller','fault_detected',5012,'1','260'),ev('plant','brake_applied',5013,'5','500000','2500000'));
+  return M.prepare(events);
+}
+test('slow reply shows the measured hold and a tolerated outcome',()=>{
+  const index=slowRun();
+  assert.equal(index.delays.length,2);
+  const during=M.scenario(index,6000);
+  assert.equal(during.sensorState,'slow');assert.equal(during.measuredDelayMs,5.3);assert.equal(during.requestedDelayMs,5);
+  assert.equal(during.phase,'Slow replies · conveyor moving');assert.equal(during.reply,'⏱ Reply held 5.3 ms');
+  assert.equal(during.stages[0][0],'Slow replies start');
+  assert.deepEqual(M.ipcToken(during),{mode:'slow',tone:'warning',label:'Reply held 5.3 ms · answer arrives late'});
+  const before=M.scenario(index,5015);
+  assert.equal(before.measuredDelayMs,5.1,'only holds recorded up to this time are shown');
+  const after=M.scenario(index,9000);
+  assert.equal(after.sensorState,'ready');assert.equal(after.sensorTitle,'Sensor replying promptly again');
+  assert.equal(after.phase,'Slow replies ended · no stop needed');assert.equal(after.reply,'✓ Replies on time');
+  assert.equal(M.ipcToken(after).mode,'loop');
+});
+test('slow reply that trips the timeout is labelled as an injected timeout',()=>{
+  const view=M.scenario(slowRun(true),5100);
+  assert.equal(view.injectedTimeout,true);assert.match(view.ipcDetail,/injected slow reply \(ETIMEDOUT \/ 260\)/);
+  assert.equal(view.phase,'Braking');
+  assert.deepEqual(M.ipcToken(view),{mode:'timeout',tone:'fault',label:'Slow replies exceed the timeout · ETIMEDOUT'});
+});
+test('slow-reply lanes may keep moving: no recorded stop is not a missed deadline',()=>{
+  const at=brake=>({brake:brake==null?null:{ms:5000+brake},stopped:null});
+  assert.equal(M.deadlineState(at(),5000,120,50,true).state,'running');
+  assert.equal(M.deadlineState(at(),5000,120,50,false).state,'missed');
+  assert.equal(M.deadlineState(at(71.5),5000,120,50,true).state,'late','a recorded late brake still fails the limit');
+  assert.equal(M.deadlineState(at(8.2),5000,120,50,true).state,'met');
+  const one=M.raceSummary([{brakeMs:null,state:'running'},{brakeMs:8.2,state:'met'}],['Baseline','Hardened']);
+  assert.equal(one.text,'Hardened stopped at +8.2 ms · Baseline still moving');
+  assert.equal(M.raceSummary([{brakeMs:null,state:'missed'},{brakeMs:8.2,state:'met'}],['Baseline','Hardened']),null);
+});

@@ -208,7 +208,8 @@ class HttpTests(unittest.TestCase):
 
     def test_target_and_scenario_metadata_available_offline(self):
         self.assertEqual(self.request('/api/target')[0],200)
-        self.assertEqual(len(self.request('/api/scenarios')[1]),5)
+        scenarios=self.request('/api/scenarios')[1]
+        self.assertEqual([s['hook'] for s in scenarios],['after','before','delay','crash','cpu','none'])
         self.assertEqual([f['id'] for f in self.request('/api/fixtures')[1]], ['conveyor','ipc-service-v1'])
         ui = Path(self.temp.name)/'ui'; ui.mkdir(exist_ok=True)
         (ui/'favicon.svg').write_bytes((Path(__file__).resolve().parents[1]/'ui/favicon.svg').read_bytes())

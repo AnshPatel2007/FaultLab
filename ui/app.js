@@ -6,7 +6,7 @@ const state = {token:'',active:null,target:null,scenarios:[],history:[],selected
 Object.assign(state,{index:M.prepare([]),indexedEvents:null,indexedLength:-1,livePlayback:null,detailAt:0,animation:null,lastPanels:-Infinity,lastChart:-Infinity,replayRate:1,inspectEnd:null});
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const ROLLER_X=[61,154,247,340,433,526,619];  // roller centres in the conveyor SVG
-const titles={before:'Request not received',after:'Reply withheld',crash:'Crash & recovery',cpu:'CPU pressure',none:'No-fault control'};
+const titles={before:'Request not received',after:'Reply withheld',delay:'Slow reply',crash:'Crash & recovery',cpu:'CPU pressure',none:'No-fault control'};
 const text=(id,value)=>{$(id).textContent=value;};
 const node=(tag,content,className)=>{const e=document.createElement(tag);if(content!=null)e.textContent=content;if(className)e.className=className;return e;};
 function notice(message,kind=''){$('notice').hidden=!message;$('notice').className=`notice ${kind}`;text('notice',message||'');}
@@ -14,10 +14,17 @@ async function api(path,body){const options={cache:'no-store'};if(body!==undefin
 function setView(comparison){$('experiment-view').hidden=comparison;$('comparison-view').hidden=!comparison;if(!comparison)stopComparison();for(const [id,active] of [['experiment-tab',!comparison],['comparison-tab',comparison]]){$(id).classList.toggle('active',active);$(id).setAttribute('aria-selected',String(active));}}
 function fixtureChanged(){const service=$('fixture').value===S.fixture;$('conveyor-options').hidden=service;$('service-options').hidden=!service;$('service-iterations').disabled=!service;$('service-implementation').disabled=!service;scenarioChanged();serviceIterationsChanged();}
 function serviceIterationsChanged(){const service=S.services[$('service-implementation').value];if(!service){text('service-description','No launchable service is registered.');return;}$('service-iterations').min=service.minimum;text('service-description',service.detail);const count=Number($('service-iterations').value);text('service-run-spec',Number.isInteger(count)&&count>=service.minimum&&count<=20?`${count*5} cases. Independent watchdog: ${2+2*count} seconds. Results arrive after retrieval.`:`Choose ${service.minimum} through 20 iterations to cover every input.`);}
-function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value);text('scenario-detail',scenario?.detail||'');const supported=scenario&&!['none','cpu'].includes(scenario.hook);$('scheduled-rearm').disabled=!supported;if(!supported)$('scheduled-rearm').checked=false;}
+function conveyorPlan(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value);if(!scenario?.timed)return null;return S.faultPlan(scenario.hook,$('fault-at').value,scenario.hook==='crash'?3:$('fault-duration').value,$('reply-delay').value);}
+function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value),hook=scenario?.hook;text('scenario-detail',scenario?.detail||'');const supported=scenario&&!['none','cpu'].includes(hook);$('scheduled-rearm').disabled=!supported;if(!supported)$('scheduled-rearm').checked=false;
+  $('fault-plan').hidden=!scenario?.timed;$('fault-duration-label').hidden=hook==='crash';$('reply-delay-label').hidden=hook!=='delay';
+  let plan=null,error='';try{plan=conveyorPlan();}catch(e){error=e.message;}
+  const s=ms=>(ms/1000).toFixed(1);
+  text('fault-plan-hint',error||(!plan?'':hook==='crash'?`Sensor killed at ${s(plan.fault_ms)} s.`:`Fault ${s(plan.fault_ms)}–${s(plan.fault_ms+plan.fault_duration_ms)} s${hook==='delay'?` · each reply held ${plan.delay_ms} ms`:''}.`));
+  $('fault-plan-hint').className=`hint${error?' plan-error':''}`;
+  text('rearm-label',plan?`Request rearm at ${s(S.rearmAt(hook,plan))} seconds`:'Request rearm at 11 seconds');}
 function renderHistory(){const filter=$('history-filter').value.toLowerCase();const list=$('history');list.replaceChildren();for(const item of state.history.filter(r=>`${r.run_id} ${r.hook} ${r.profile} ${r.fixture} ${r.service_id||''} ${S.isService(r)?S.serviceTitle(r):titles[r.hook]}`.toLowerCase().includes(filter)).slice(0,100)){const button=node('button',null,'history-item'+(state.selected===item.run_id?' selected':''));const title=node('div',null,'history-title');title.append(node('span',S.isService(item)?S.serviceTitle(item):titles[item.hook]||item.hook),node('span',item.state==='NOT_STARTED'?'NOT STARTED':item.state==='RECOVERABLE'?'FETCH NEEDED':['STARTING','RUNNING','FETCHING'].includes(item.state)?item.state:item.verdict==='UNREVIEWED'?'SAVED':item.verdict,`history-verdict ${item.verdict}`));button.append(title,node('small',`${item.diagnostic_trace?'Diagnostic / ':''}${S.isService(item)?`${item.iterations??'?'} iterations`:item.profile} / ${item.run_id}`));button.addEventListener('click',()=>selectRun(item.run_id));list.append(button);}if(!list.childElementCount)list.append(node('p','No saved runs match.','hint'));}
 function comparisonOptions(){
-  const runs=state.history.filter(r=>!r.diagnostic_trace&&!S.isService(r)&&['before','after'].includes(r.hook)&&!['STARTING','RUNNING','FETCHING','RECOVERABLE','NOT_STARTED'].includes(r.state));
+  const runs=state.history.filter(r=>!r.diagnostic_trace&&!S.isService(r)&&['before','after','delay'].includes(r.hook)&&!['STARTING','RUNNING','FETCHING','RECOVERABLE','NOT_STARTED'].includes(r.state));
   for(const id of ['compare-first','compare-second']){
     const prior=$(id).value;$(id).replaceChildren();
     for(const r of runs){const option=node('option',`${r.profile} · ${titles[r.hook]} · ${r.run_id}`);option.value=r.run_id;$(id).append(option);}
@@ -50,7 +57,9 @@ function renderRun(){
   $('run-view').hidden=false;$('conveyor-view').hidden=service;$('service-view').hidden=!service;
   $('mode-badge').className=`mode ${live?(stale?'stale':'live'):''}`;
   text('mode-badge',service?(live?'QNX SERVICE / COLLECTING':'SAVED SERVICE EVIDENCE'):live?(stale?'LIVE / WAITING FOR DATA':'LIVE QNX TELEMETRY'):'SAVED RUN / REPLAY');
-  text('hook-label',service?`${S.serviceTitle(d.config)} / ${d.config.iterations??'?'} iterations`:`${titles[d.config.hook]||'Preparing experiment'} / ${d.config.profile||''}`);
+  const delayNs=/^\d+$/.test(d.config.delay_ns??'')?Number(BigInt(d.config.delay_ns))/1e6:0;
+  const planText=`${delayNs?` ${delayNs} ms`:''}${Number.isInteger(d.config.fault_ms)&&(d.config.fault_ms!==5000||d.config.release_ms!==8000)?` · fault ${d.config.fault_ms/1000}–${d.config.release_ms/1000} s`:''}`;
+  text('hook-label',service?`${S.serviceTitle(d.config)} / ${d.config.iterations??'?'} iterations`:`${titles[d.config.hook]||'Preparing experiment'}${planText} / ${d.config.profile||''}`);
   if(d.config.diagnostic_trace)text('mode-badge','KERNEL TRACE / DIAGNOSTIC');
   text('run-id',d.run_id);verdictBadge($('verdict'),d.state==='NOT_STARTED'?'NOT STARTED':d.report?.verdict||(d.state==='STARTING'?'PREPARING':'COLLECTING EVIDENCE'));
   $('live-warning').hidden=!stale&&!d.error;
@@ -137,8 +146,10 @@ function renderScene(now=performance.now()){
     // Rollers turn with the same measured displacement as the belt (radius 13 px), so a stop is visible.
     const angle=((journey.distanceUm*528/M.JOURNEY_UM)/(2*Math.PI*13)*360)%360;
     ROLLER_X.forEach((cx,i)=>$(`roller-${i}`).setAttribute('transform',`rotate(${angle.toFixed(2)} ${cx} 129)`));
-    const left=journey.x>=200;
-    $('brake-callout').setAttribute('transform',`translate(${left?journey.x-12:journey.x+80} 0)`);
+    // Left of the parcel when the text fits (~165 px); otherwise below the belt, right of the
+    // FAULT label, so an early stop never runs the callout into the sensor post.
+    const left=journey.x>=177;
+    $('brake-callout').setAttribute('transform',left?`translate(${journey.x-12} 0)`:`translate(${journey.x+96} 98)`);
     for(const id of ['brake-callout-1','brake-callout-2'])$(id).setAttribute('text-anchor',left?'end':'start');
   }
   const braking=!!frame.sample&&frame.speedUmS>0&&(frame.sample.event==='brake_applied'||frame.sample.event==='plant_state'&&Number(frame.sample.c)===1);
@@ -200,8 +211,8 @@ function animationFrame(now){
 }
 async function refresh(){if(state.refreshing)return;state.refreshing=true;try{const [health,target]=await Promise.all([api('/api/health'),api('/api/target')]);if(state.connectionLost){state.connectionLost=false;notice('Workbench connection restored.');}state.token=health.session_token;state.active=health.active_run;state.target=target;text('target-state',`${target.state==='connected'?'QNX connected':target.state==='checking'?'Checking target':target.state==='busy'?'QNX job active':'QNX '+target.state} · ${target.address}`);text('target-detail',target.detail);$('target-dot').className=`dot ${target.state}`;const pending=health.recoverable_runs?.length;const disabled=state.busy||!!state.active||!!pending||target.state!=='connected'||target.start_allowed===false;$('run-button').disabled=disabled;text('run-help',state.active?'QNX owns the active run. Closing this page does not stop it.':pending?'Select the unfinished run and fetch its final evidence.':target.storage_warning?target.storage_warning:target.start_allowed===false&&target.state==='connected'?'Waiting for verified guest storage.':target.state==='connected'?'Ready. One experiment at a time.':'Start the QNX VM. Saved evidence remains available.');if(state.selected)await loadSelected();if(!state.selected&&state.active)await selectRun(state.active);}catch(e){state.connectionLost=true;notice(`Workbench connection unavailable: ${e.message}. Any guest experiment keeps its independent deadline.`,'warning');$('run-button').disabled=true;$('rearm').disabled=true;$('abort').disabled=true;if(state.detail?.mode==='live'){$('mode-badge').className='mode stale';text('mode-badge','CONNECTION LOST · LAST EVIDENCE');document.querySelector('.conveyor-scene').classList.add('stale');}}finally{state.refreshing=false;}}
 async function act(action){if(!state.selected||state.busy)return;state.busy=true;renderRun();try{const result=await api(`/api/runs/${state.selected}/${action}`,{});notice(result.detail||'Fetching final guest evidence.');if(action==='fetch'){state.selection++;state.events=[];state.cursor=0;state.detail=null;$('run-view').hidden=true;}await refresh();}catch(e){notice(e.message,'error');}finally{state.busy=false;renderRun();}}
-$('run-form').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;state.busy=true;$('run-button').disabled=true;stopReplay();notice('Launching a finite experiment on QNX…');try{const run=await api('/api/runs',S.startRequest($('fixture').value,$('service-iterations').value,$('scenario').value,$('profile').value,$('scheduled-rearm').checked,$('service-implementation').value));await refreshHistory();await selectRun(run.run_id);}catch(e){notice(e.message,'error');}finally{state.busy=false;await refresh();}});
-for(const action of ['abort','rearm','fetch'])$(action).addEventListener('click',()=>act(action));$('fixture').addEventListener('change',fixtureChanged);$('service-iterations').addEventListener('input',serviceIterationsChanged);$('service-implementation').addEventListener('change',serviceIterationsChanged);$('service-case-filter').addEventListener('change',renderService);$('scenario').addEventListener('change',scenarioChanged);$('history-filter').addEventListener('input',renderHistory);$('refresh-history').addEventListener('click',()=>refreshHistory().catch(e=>notice(e.message,'error')));$('experiment-tab').addEventListener('click',()=>setView(false));$('comparison-tab').addEventListener('click',()=>{stopReplay();setView(true);});$('replay-position').addEventListener('input',e=>{stopReplay();state.inspectEnd=null;state.position=Number(e.target.value);renderObservation();});$('play-replay').addEventListener('click',()=>{if(state.playing){stopReplay();return;}if(state.position>=state.index.endMs)state.position=0;state.playing=true;lastFrame=performance.now();text('play-replay','Ⅱ Pause');renderObservation();scheduleAnimation();});
+$('run-form').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;state.busy=true;$('run-button').disabled=true;stopReplay();notice('Launching a finite experiment on QNX…');try{const run=await api('/api/runs',S.startRequest($('fixture').value,$('service-iterations').value,$('scenario').value,$('profile').value,$('scheduled-rearm').checked,$('service-implementation').value,$('fixture').value==='conveyor'?conveyorPlan():null));await refreshHistory();await selectRun(run.run_id);}catch(e){notice(e.message,'error');}finally{state.busy=false;await refresh();}});
+for(const action of ['abort','rearm','fetch'])$(action).addEventListener('click',()=>act(action));$('fixture').addEventListener('change',fixtureChanged);$('service-iterations').addEventListener('input',serviceIterationsChanged);$('service-implementation').addEventListener('change',serviceIterationsChanged);$('service-case-filter').addEventListener('change',renderService);$('scenario').addEventListener('change',scenarioChanged);for(const id of ['fault-at','fault-duration','reply-delay'])$(id).addEventListener('input',scenarioChanged);$('history-filter').addEventListener('input',renderHistory);$('refresh-history').addEventListener('click',()=>refreshHistory().catch(e=>notice(e.message,'error')));$('experiment-tab').addEventListener('click',()=>setView(false));$('comparison-tab').addEventListener('click',()=>{stopReplay();setView(true);});$('replay-position').addEventListener('input',e=>{stopReplay();state.inspectEnd=null;state.position=Number(e.target.value);renderObservation();});$('play-replay').addEventListener('click',()=>{if(state.playing){stopReplay();return;}if(state.position>=state.index.endMs)state.position=0;state.playing=true;lastFrame=performance.now();text('play-replay','Ⅱ Pause');renderObservation();scheduleAnimation();});
 $('compare-button').addEventListener('click',loadComparison);
 
 function renderScenario(position){
@@ -210,10 +221,13 @@ function renderScenario(position){
   const complete=state.index.ended&&position>=state.index.endMs;
   const sceneTitle=state.detail.state==='NOT_STARTED'?'Experiment not started':complete?'Observation complete':view.phase;
   const stall=['before','after'].includes(config.hook);
+  const faultAt=`${+((config.fault_ms??5000)/1000).toFixed(1)} s`,planDelay=/^\d+$/.test(config.delay_ns??'')?Number(BigInt(config.delay_ns))/1e6:null;
   const explanation=stall?(view.sensorState==='stalled'?
     (config.hook==='before'?'Injected test fault: the sensor service is suspended before receiving the software request.':'Injected test fault: the sensor service received the software request and is suspended before replying.'):
     faulted?view.detail:
-    (config.hook==='before'?'Test plan: at 5 s, suspend the sensor service before it receives a software request.':'Test plan: at 5 s, suspend the sensor service after it receives a software request, before it replies.')):
+    (config.hook==='before'?`Test plan: at ${faultAt}, suspend the sensor service before it receives a software request.`:`Test plan: at ${faultAt}, suspend the sensor service after it receives a software request, before it replies.`)):
+    config.hook==='delay'?(view.sensorState==='slow'?`Injected test fault: the sensor receives each request and holds it ${planDelay??view.requestedDelayMs} ms before replying.`:
+      faulted?view.detail:`Test plan: at ${faultAt}, the sensor starts holding every request ${planDelay??'?'} ms before replying.`):
     config.hook==='crash'? (view.replaced?'A replacement sensor is ready. The belt stays stopped until QNX accepts rearm.':'The sensor process is killed during the experiment; its replacement must be validated before rearm.') :
     config.hook==='cpu'?'CPU pressure tests whether control continues under load. Keeping the belt moving is the expected behavior.' :
     'No fault is injected. The belt should keep moving throughout the 15-second observation.';
@@ -234,12 +248,12 @@ function renderScenario(position){
   }
   text('ipc-detail',view.ipcDetail);text('sensor-title',view.sensorTitle);text('sensor-identity',view.identity);
   $('sensor-node').className=`ipc-node ${view.sensorState}`;
-  const color=view.sensorState==='crashed'?'#b63d37':view.sensorState==='stalled'?'#b07327':view.sensorState==='unmeasured'?'#82917e':'#178258';
+  const color=view.sensorState==='crashed'?'#b63d37':['stalled','slow'].includes(view.sensorState)?'#b07327':view.sensorState==='unmeasured'?'#82917e':'#178258';
   $('sensor-light').setAttribute('fill',color);
   $('sensor-beam').setAttribute('stroke',color);
   $('sensor-beam').setAttribute('visibility',['stalled','crashed','unmeasured'].includes(view.sensorState)?'hidden':'visible');
   $('sensor-cross').setAttribute('visibility',view.sensorState==='crashed'?'visible':'hidden');
-  text('sensor-label',view.sensorState==='stalled'?'SERVICE PAUSED':view.sensorState==='crashed'?'SERVICE LOST':view.replaced?`NEW SERVICE · GEN ${view.generation}`:'SENSOR SERVICE');
+  text('sensor-label',view.sensorState==='stalled'?'SERVICE PAUSED':view.sensorState==='slow'?`SERVICE SLOW · +${(view.measuredDelayMs??view.requestedDelayMs).toFixed(1)} ms`:view.sensorState==='crashed'?'SERVICE LOST':view.replaced?`NEW SERVICE · GEN ${view.generation}`:'SENSOR SERVICE');
   // Schematic message token: parked at the channel (SEND-blocked) or inside the sensor
   // (REPLY-blocked); it animates only while replay is playing or the run is live.
   const token=M.ipcToken(view),moving=state.detail.mode==='live'||state.playing;
@@ -247,9 +261,9 @@ function renderScenario(position){
   $('ipc-track').setAttribute('class',`ipc-track ${token.mode} ${token.tone}${moving&&!reducedMotion.matches?'':' still'}`);
   $('ipc-track').setAttribute('visibility',token.mode==='hidden'?'hidden':'visible');
   // Pulsing ring: a suspended sensor, or a replacement not yet validated by fresh samples.
-  const ring=$('sensor-ring'),pulsing=view.sensorState==='stalled'||view.sensorState==='replacement'&&!view.recovered;
+  const ring=$('sensor-ring'),pulsing=['stalled','slow'].includes(view.sensorState)||view.sensorState==='replacement'&&!view.recovered;
   ring.setAttribute('visibility',pulsing?'visible':'hidden');
-  ring.setAttribute('stroke',view.sensorState==='stalled'?'#b07327':'#178258');
+  ring.setAttribute('stroke',['stalled','slow'].includes(view.sensorState)?'#b07327':'#178258');
   ring.setAttribute('class',pulsing&&!reducedMotion.matches?'pulse':'');
   // Recorded fault position on the belt, and the measured brake/standstill beside the parcel.
   const journey=M.journey(state.index,position,reducedMotion.matches),faultFrame=view.fault?M.frame(state.index,view.fault.ms):null;
@@ -382,7 +396,8 @@ async function loadComparison(){
       bar.append(fill,limitLine);race.append(raceLabel,bar,status);race.hidden=!(limitMs>0);
       lane.append(title,race,stage,chart,measure,ipc);$('comparison-lanes').append(lane);
       return {index,anchor:window.anchors[i],originUm:M.frame(index,window.anchors[i]).positionUm,stage,measure,ipc,parcel,origin,originText,
-        lane,fill,limitLine,status,limitMs,stopLine,stopSpan,stopText,title:run.config.profile==='baseline'?'Baseline':'Hardened'};
+        lane,fill,limitLine,status,limitMs,stopLine,stopSpan,stopText,title:run.config.profile==='baseline'?'Baseline':'Hardened',
+        tolerant:run.config.hook==='delay'};
     });
     // Bar scale: room for the slower final brake (from saved reports) and twice the contract.
     const finals=result.runs.map(r=>Number(r.report?.metrics?.fault_to_brake_ns)/1e6).filter(Number.isFinite);
@@ -411,7 +426,7 @@ function renderComparison(){
     lane.measure.textContent=frame.sample?`${((position-lane.originUm)/1000).toFixed(1)} mm from fault position · ${(frame.speedUmS/1e6).toFixed(2)} m/s${frame.gap?' · measurement gap: held':''}`:'Plant position unmeasured';
     const observed=[['Brake',view.brake],['Stationary',view.stopped]].map(([name,p])=>`${name}: ${p?`+${(p.ms-lane.anchor).toFixed(3)} ms`:'not yet recorded'}`).join(' · ');
     lane.ipc.textContent=`${view.controllerTitle}. ${observed}`;
-    const race=M.deadlineState(view,lane.anchor,relative,lane.limitMs);lane.race=race;
+    const race=M.deadlineState(view,lane.anchor,relative,lane.limitMs,lane.tolerant);lane.race=race;
     const scale=comparison.raceScaleMs||250;
     lane.fill.style.width=`${Math.min(100,race.elapsedMs/scale*100)}%`;
     lane.fill.className=`race-fill ${race.state==='met'?'met':['missed','late'].includes(race.state)?'missed':''}`;
@@ -419,6 +434,7 @@ function renderComparison(){
     lane.status.className=`race-status ${race.state}`;
     lane.status.textContent=({before:'Fault not yet requested',
       waiting:`No brake yet · ${Math.max(0,relative).toFixed(1)} ms`,
+      running:'No stop · control loop running',
       missed:`✗ ${lane.limitMs} ms deadline missed · still moving`,
       met:`✓ Braked at +${race.brakeMs?.toFixed(1)} ms`,
       late:`✗ Braked late at +${race.brakeMs?.toFixed(1)} ms`})[race.state];
@@ -437,7 +453,7 @@ function renderComparison(){
   const limit=Math.max(...comparison.lanes.map(l=>l.limitMs));
   text('race-clock',`${relative>=0?'+':'−'}${Math.abs(relative).toFixed(1)} ms`);
   text('race-summary',relative<0?`Fault requested in ${Math.abs(relative).toFixed(0)} ms in both runs`:
-    summary?summary.text:races.some(r=>r.state==='missed')?`Still moving after the ${limit} ms brake deadline`:`Racing to brake within ${limit} ms`);
+    summary?summary.text:races.every(r=>r.state==='running')?'Both lines still moving under slow replies':races.some(r=>r.state==='missed')?`Still moving after the ${limit} ms brake deadline`:`Racing to brake within ${limit} ms`);
   $('race-summary').className=`race-summary ${summary&&summary.ratio>=1.05?'won':races.some(r=>['missed','late'].includes(r.state))?'missed':''}`;
 }
 function scheduleComparison(){

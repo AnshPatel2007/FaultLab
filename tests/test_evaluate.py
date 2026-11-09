@@ -10,18 +10,18 @@ SPEC.loader.exec_module(evaluator)
 MS = 1_000_000
 
 
-def fixture(profile="hardened", hook="after", rearm=0):
+def fixture(profile="hardened", hook="after", rearm=0, fault_ms=5000, release_ms=8000):
     config = dict(schema_version=1, timing_profile="qnx-vm-v2", profile=profile, hook=hook, duration_ms=15000,
-                  fault_ms=5000, release_ms=8000, rearm_ms=rearm, speed_um_s=500000,
+                  fault_ms=fault_ms, release_ms=release_ms, rearm_ms=rearm, speed_um_s=500000,
                   valid_samples=10, period_ns=str(10*MS), rpc_timeout_ns=str(2*MS),
                   freshness_ns=str(50*MS), lease_ns=str(200*MS), cycle_limit_ns=str(40*MS),
                   discontinuity_ns=str(100*MS), brake_limit_ns=str(50*MS), stationary_limit_ns=str(250*MS))
     events = []
     start = 1200*MS
-    fault, release, finish = start+5000*MS, start+8000*MS, start+15000*MS
+    fault, release, finish = start+fault_ms*MS, start+release_ms*MS, start+15000*MS
     brake = fault+(200 if profile == "baseline" else 10)*MS
     stationary = brake+100*MS
-    armed = start+rearm*MS+10*MS if rearm > 8000 else None
+    armed = start+rearm*MS+10*MS if rearm > release_ms else None
 
     def emit(role, name, t, a=0, b=0, c=0, d=0):
         events.append(dict(schema_version=1, run_id="fixture", role=role, generation=1,
@@ -60,7 +60,7 @@ def fixture(profile="hardened", hook="after", rearm=0):
             speed, braking = 0, 1
         emit("plant","plant_state",t,speed,0,braking,1)
         if not (profile == "baseline" and hook != "none" and fault <= t < release):
-            gap = 3010*MS if profile == "baseline" and hook != "none" and t == release else 10*MS
+            gap = (release_ms-fault_ms+10)*MS if profile == "baseline" and hook != "none" and t == release else 10*MS
             emit("controller","tick",t,gap)
     emit("runner","measurement_end",finish)
     emit("runner","cleanup",finish+10*MS)

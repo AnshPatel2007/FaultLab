@@ -1,10 +1,14 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('before','after','both')][string]$Hook = 'both',
+    [ValidateSet('before','after','both','delay')][string]$Hook = 'both',
+    [ValidateRange(1000,12000)][int]$FaultAtMs = 5000,
+    [ValidateRange(100,9000)][int]$FaultDurationMs = 3000,
+    [ValidateRange(0,1000)][int]$DelayMs = 0,
     [string]$TargetAddress,
     [switch]$NoBuild
 )
 . "$PSScriptRoot\common.ps1"
+if (($Hook -eq 'delay') -ne ($DelayMs -gt 0)) { throw '-DelayMs (1-1000) is required with, and only with, -Hook delay' }
 if (-not $NoBuild) { & "$PSScriptRoot\build.ps1" }
 $comparisonId = 'comparison-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffZ')
 $directory = Join-Path $ProjectRoot "artifacts\$comparisonId"
@@ -15,7 +19,8 @@ foreach ($boundary in $hooks) {
     $pair = @{}
     foreach ($profile in @('baseline','hardened')) {
         $id = "$comparisonId-$boundary-$profile"
-        & "$PSScriptRoot\run-conveyor.ps1" -NoBuild -TargetAddress $TargetAddress -Profile $profile -Hook $boundary -RunId $id
+        & "$PSScriptRoot\run-conveyor.ps1" -NoBuild -TargetAddress $TargetAddress -Profile $profile -Hook $boundary -RunId $id `
+            -FaultAtMs $FaultAtMs -FaultDurationMs $FaultDurationMs -DelayMs $DelayMs
         $code = $LASTEXITCODE
         $runDirectory = Join-Path $ProjectRoot "artifacts\$id"
         $reportPath = Join-Path $runDirectory 'report.json'
@@ -32,10 +37,16 @@ foreach ($boundary in $hooks) {
     $hardenedBinaries = $pair.hardened.manifest.binaries | Sort-Object file | ConvertTo-Json -Compress
     $baselineFailures = @($pair.baseline.report.checks | Where-Object {$_.verdict -eq 'FAIL'} | ForEach-Object {$_.name})
     $baselineComplete = @($pair.baseline.report.checks | Where-Object {$_.name -eq 'evidence_complete' -and $_.verdict -eq 'PASS'}).Count -eq 1
-    $accepted = $baselineConfig -eq $hardenedConfig -and $baselineBinaries -eq $hardenedBinaries -and
-        $baselineComplete -and $pair.baseline.report.verdict -eq 'FAIL' -and
-        'fault_to_brake' -in $baselineFailures -and 'fault_to_stationary' -in $baselineFailures -and
-        $pair.hardened.report.verdict -eq 'PASS'
+    $hardenedComplete = @($pair.hardened.report.checks | Where-Object {$_.name -eq 'evidence_complete' -and $_.verdict -eq 'PASS'}).Count -eq 1
+    $matched = $baselineConfig -eq $hardenedConfig -and $baselineBinaries -eq $hardenedBinaries
+    if ($boundary -eq 'delay') {
+        # A slow reply may be tolerated or stopped by either profile; the pair records both measured responses.
+        $accepted = $matched -and $baselineComplete -and $hardenedComplete -and $pair.hardened.report.verdict -eq 'PASS'
+    } else {
+        $accepted = $matched -and $baselineComplete -and $pair.baseline.report.verdict -eq 'FAIL' -and
+            'fault_to_brake' -in $baselineFailures -and 'fault_to_stationary' -in $baselineFailures -and
+            $pair.hardened.report.verdict -eq 'PASS'
+    }
     $comparisons += [ordered]@{
         hook=$boundary; acceptance=$(if($accepted){'PASS'}else{'FAIL'});
         same_configuration_except_sensor_timeout=($baselineConfig -eq $hardenedConfig);

@@ -1,8 +1,12 @@
 [CmdletBinding()]
 param(
     [ValidateSet('baseline','hardened')][string]$Profile = 'hardened',
-    [ValidateSet('before','after','none','crash','cpu')][string]$Hook = 'after',
+    [ValidateSet('before','after','none','crash','cpu','delay')][string]$Hook = 'after',
     [ValidateRange(0,14999)][int]$RearmAtMs = 0,
+    # Fault plan: when the fault starts, how long a stall/delay lasts, and the slow-reply delay.
+    [ValidateRange(1000,12000)][int]$FaultAtMs = 5000,
+    [ValidateRange(100,9000)][int]$FaultDurationMs = 3000,
+    [ValidateRange(0,1000)][int]$DelayMs = 0,
     [ValidateRange(0,3)][int]$RestartFailures = 0,
     [ValidateSet('exit','hang')][string]$RestartFailureMode = 'exit',
     [string]$TargetAddress,
@@ -25,6 +29,13 @@ if ($DiagnosticTrace -and ($Profile -ne 'hardened' -or $Hook -notin @('before','
 if ($Hook -eq 'cpu' -and $RearmAtMs -ne 0) { throw 'CPU scenario does not schedule rearm' }
 if (-not $FetchRunId -and $RestartFailures -gt 0 -and $Hook -ne 'crash') { throw 'RestartFailures requires -Hook crash' }
 if (-not $FetchRunId -and $RestartFailureMode -eq 'hang' -and $Hook -ne 'crash') { throw 'RestartFailureMode hang requires -Hook crash' }
+$releaseMs = $FaultAtMs + $FaultDurationMs
+$delayNs = [long]$DelayMs * 1000000
+if (-not $FetchRunId) {
+    if (($Hook -eq 'delay') -ne ($DelayMs -gt 0)) { throw '-DelayMs (1-1000) is required with, and only with, -Hook delay' }
+    if ($releaseMs -gt 14000) { throw 'The fault must end by 14 s so recovery is observable (FaultAtMs + FaultDurationMs <= 14000)' }
+    if ($Hook -in @('none','cpu') -and ($FaultAtMs -ne 5000 -or $FaultDurationMs -ne 3000)) { throw "$Hook runs use the fixed 5 s schedule" }
+}
 if (-not (Test-Path -LiteralPath $PythonPath)) { throw "Python executable missing: $PythonPath" }
 if (-not $NoBuild -and -not $FetchRunId) { & "$PSScriptRoot\build.ps1" -SdpPath $SdpPath -DiagnosticTrace:$DiagnosticTrace }
 Import-QnxEnvironment $SdpPath
@@ -86,9 +97,10 @@ if (-not $FetchRunId) {
     [ordered]@{schema_version=1; run_id=$runId; milestone='cpu-diagnostics'; target=$TargetAddress;
         created_utc=(Get-Date).ToUniversalTime().ToString('o'); profile=$Profile; hook=$Hook; rearm_ms=$RearmAtMs;
         restart_failures=$RestartFailures; restart_failure_mode=$RestartFailureMode; live_evidence=[bool]$LiveEvidence;
+        fault_ms=$FaultAtMs; release_ms=$releaseMs; delay_ns=[string]$delayNs;
         diagnostic_trace=[bool]$DiagnosticTrace; guest_directory=$remote; deployment_directory=$deployment; binaries=$binaryHashes; sources=$sourceHashes
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $artifactDirectory 'manifest.json') -Encoding UTF8
-    $launch = & $ssh @sshOptions $destination "chmod 700 $deployment/faultlab_* && cd $deployment && ./faultlab_runner start $remote $Profile $Hook $RearmAtMs $RestartFailures $RestartFailureMode"
+    $launch = & $ssh @sshOptions $destination "chmod 700 $deployment/faultlab_* && cd $deployment && ./faultlab_runner start $remote $Profile $Hook $RearmAtMs $RestartFailures $RestartFailureMode $FaultAtMs $releaseMs $delayNs"
     if ($LASTEXITCODE -ne 0) { throw 'Guest launch failed' }
     $launch | Set-Content -LiteralPath (Join-Path $artifactDirectory 'launch.json') -Encoding UTF8
     Write-Host "Started $runId ($Profile / $Hook); guest owns timing and cleanup."

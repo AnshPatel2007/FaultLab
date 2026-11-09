@@ -51,3 +51,23 @@ test('saved runs keep their recorded contract title and unit without a catalog e
 test('case grouping cannot pass missing iterations',()=>{const e=record();assert.equal(S.projection([e],report(e),{iterations:2}).summary[0].verdict,'INCONCLUSIVE');});
 test('measured errno and owned exit are displayed without simulated motion',()=>{const e={...record('server_crash'),rpc_result:-1,errno:3,exit_signal:9,exit_code:-1};const v=S.projection([e],null,{iterations:1});assert.equal(v.rows[0].response,'ESRCH');assert.equal(v.rows[0].exit,'SIGKILL observed');assert.equal(v.plant,undefined);});
 test('expired supervisor is distinct from confirmed complete cleanup',()=>{const e=record(),r=report(e);assert.equal(S.projection([e,{type:'supervisor',expired:1}],r,{iterations:1}).guard,'Watchdog expired');assert.equal(S.projection([e,{type:'supervisor',expired:0}],r,{iterations:1}).guard,'Cleanup confirmed');});
+test('fault plan form values become host fault-plan fields with the same bounds',()=>{
+  assert.deepEqual(S.faultPlan('after','5','3','5'),{fault_ms:5000,fault_duration_ms:3000});
+  assert.deepEqual(S.faultPlan('delay','3','1.5','60'),{fault_ms:3000,fault_duration_ms:1500,delay_ms:60});
+  assert.deepEqual(S.faultPlan('crash','4','3'),{fault_ms:4000,fault_duration_ms:3000});
+  for(const hook of ['none','cpu'])assert.deepEqual(S.faultPlan(hook,'9','9','9'),{});
+  for(const [hook,f,d,delay] of [['after','0.5','3'],['after','12.5','1'],['after','5','0.05'],['after','12','2.5'],
+    ['after','x','3'],['delay','5','3','0'],['delay','5','3','1.5'],['delay','5','3','1001']])
+    assert.throws(()=>S.faultPlan(hook,f,d,delay),undefined,`${hook} ${f} ${d} ${delay}`);
+});
+test('scheduled rearm time matches the host rule and the original 11 s default',()=>{
+  assert.equal(S.rearmAt('after',{fault_ms:5000,fault_duration_ms:3000}),11000);
+  assert.equal(S.rearmAt('crash',{fault_ms:5000,fault_duration_ms:3000}),11000);
+  assert.equal(S.rearmAt('delay',{fault_ms:3000,fault_duration_ms:1000}),7000);
+  assert.equal(S.rearmAt('after',{fault_ms:12000,fault_duration_ms:2000}),14500);
+});
+test('conveyor launch request carries the fault plan only when one is given',()=>{
+  assert.deepEqual(S.startRequest('conveyor',5,'slow-reply','baseline',false,undefined,{fault_ms:3000,fault_duration_ms:1000,delay_ms:60}),
+    {fixture:'conveyor',scenario:'slow-reply',profile:'baseline',scheduled_rearm:false,fault_ms:3000,fault_duration_ms:1000,delay_ms:60});
+  assert.deepEqual(S.startRequest('conveyor',5,'normal','hardened',false,undefined,null),{fixture:'conveyor',scenario:'normal',profile:'hardened',scheduled_rearm:false});
+});

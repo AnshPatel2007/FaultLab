@@ -28,7 +28,7 @@
     ['fresh_server_after_crash', 'Fresh endpoint', 5],
   ];
   const isService = run => (run?.fixture ?? run?.config?.fixture) === fixture;
-  function startRequest(selected, iterations, scenario, profile, scheduledRearm, service='increment-v1') {
+  function startRequest(selected, iterations, scenario, profile, scheduledRearm, service='increment-v1', plan=null) {
     if (selected === fixture) {
       const count = Number(iterations);
       if (!Object.hasOwn(services,service) || !services[service].launchable) throw new Error('Choose a supported service.');
@@ -37,8 +37,26 @@
       return {fixture, iterations:count,...(service==='increment-v1'?{}:{service_id:service})};
     }
     if (selected !== 'conveyor') throw new Error('Choose a supported application.');
-    return {fixture:'conveyor', scenario, profile, scheduled_rearm:scheduledRearm};
+    return {fixture:'conveyor', scenario, profile, scheduled_rearm:scheduledRearm, ...(plan||{})};
   }
+  // Fault plan from the form (seconds/ms as typed). Only fields the scenario uses are sent;
+  // the host, runner and evaluator enforce the same bounds.
+  function faultPlan(hook, faultSeconds, durationSeconds, delayMs) {
+    if (!['before','after','delay','crash'].includes(hook)) return {};
+    const fault_ms=Math.round(Number(faultSeconds)*1000), fault_duration_ms=Math.round(Number(durationSeconds)*1000);
+    if (!Number.isInteger(fault_ms) || fault_ms<1000 || fault_ms>12000) throw new Error('Start the fault between 1 and 12 seconds.');
+    if (!Number.isInteger(fault_duration_ms) || fault_duration_ms<100 || fault_duration_ms>9000 || fault_ms+fault_duration_ms>14000)
+      throw new Error('The fault must last 0.1–9 s and end by 14 s.');
+    const plan={fault_ms, fault_duration_ms};
+    if (hook==='delay') {
+      const delay=Number(delayMs);
+      if (!Number.isInteger(delay) || delay<1 || delay>1000) throw new Error('Choose a whole reply delay of 1–1000 ms.');
+      plan.delay_ms=delay;
+    }
+    return plan;
+  }
+  // Scheduled rearm time the host will use for this plan (matches workbench.validate_start).
+  const rearmAt = (hook, plan) => hook==='crash' ? Math.min(14500,plan.fault_ms+6000) : Math.min(14500,plan.fault_ms+plan.fault_duration_ms+3000);
   function caseVerdict(record, report) {
     if (!report) return 'AWAITING EVIDENCE';
     const prefix = `iteration_${record.iteration}/${record.case}/`;
@@ -73,6 +91,6 @@
       guard:!guard ? 'Unmeasured' : guard.expired === 1 ? 'Watchdog expired'
         : report?.checks?.some(c=>c.name==='evidence_complete'&&c.verdict==='PASS') ? 'Cleanup confirmed' : 'Evidence incomplete'};
   }
-  const api={fixture,services,setServices,launchable,serviceId,serviceTitle,formatRequest,cases,isService,startRequest,caseVerdict,projection};
+  const api={fixture,services,setServices,launchable,serviceId,serviceTitle,formatRequest,cases,isService,startRequest,faultPlan,rearmAt,caseVerdict,projection};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabService=api;
 })(globalThis);

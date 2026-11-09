@@ -23,7 +23,46 @@ EVENTS = {
     "restart_failed", "restart_exhausted", "sensor_endpoint", "sensor_connected",
     "sensor_disconnected", "sensor_validated", "start_failed", "endpoint_rejected",
     "start_blocked", "sensor_connect_failed", "load_requested", "load_begin", "load_sample", "load_end",
+    "hook_delay", "delay_end",
 }
+MS = 1_000_000
+DEFAULT_FAULT_MS, DEFAULT_RELEASE_MS = 5000, 8000
+
+
+def fault_plan(config):
+    """Validated fault time, release time and reply delay; defaults match the original fixed plan."""
+    fault_ms, release_ms = config.get("fault_ms", DEFAULT_FAULT_MS), config.get("release_ms", DEFAULT_RELEASE_MS)
+    delay = config.get("delay_ns", "0")
+    if (type(fault_ms) is not int or type(release_ms) is not int or not 1000 <= fault_ms <= 12000 or
+            not fault_ms + 100 <= release_ms <= 14000 or not isinstance(delay, str) or not delay.isdigit()):
+        raise ValueError("Unsupported fault plan")
+    delay_ns = int(delay)
+    if (config["hook"] == "delay") != (delay_ns != 0) or (delay_ns and not MS <= delay_ns <= 1000 * MS):
+        raise ValueError("Unsupported reply delay")
+    if config["hook"] in {"none", "cpu"} and (fault_ms, release_ms) != (DEFAULT_FAULT_MS, DEFAULT_RELEASE_MS):
+        raise ValueError("No-fault and CPU runs use the fixed 5 s schedule")
+    return fault_ms, release_ms, delay_ns
+
+
+def delay_contract(config, select, check, metrics, complete, fault, faults, start, finish):
+    """Slow reply: the sensor held each request for the requested time, only inside the window."""
+    _, release_ms, requested = fault_plan(config)
+    hooks, ends = select("sensor", "hook_delay", start, finish), select("sensor", "delay_end", start, finish)
+    released, stopped = select("runner", "fault_released", start, finish), select("runner", "fault_stopped", start, finish)
+    delayed = [e for e in select("sensor", "sample", start, finish) if e["d"] != 0]
+    injected = (fault is not None and len(faults) == 1 and faults[0]["a"] == 5 and len(hooks) == len(ends) == len(released) == 1
+                and not stopped and fault <= hooks[0]["t"] <= fault + 100 * MS and hooks[0]["a"] == requested
+                and released[0]["t"] >= start + release_ms * MS and released[0]["a"] == faults[0]["b"]
+                and released[0]["t"] <= ends[0]["t"] <= released[0]["t"] + requested + 100 * MS
+                and bool(delayed) and ends[0]["a"] == len(delayed)
+                and all(hooks[0]["t"] < e["t"] <= ends[0]["t"] and e["d"] >= requested for e in delayed))
+    measured = sorted(e["d"] for e in delayed)
+    metrics["injected_delay"] = {"requested_ns": str(requested), "replies": len(measured),
+                                 **({"min_ns": str(measured[0]), "p50_ns": str(measured[(len(measured) + 1) // 2 - 1]),
+                                     "max_ns": str(measured[-1])} if measured else {})}
+    check("deterministic_fault", "PASS" if injected and complete else "INCONCLUSIVE",
+          "Requested delay, sensor hook, every delayed reply held at least the requested time, release and delay end must agree")
+    return injected
 
 
 def timing_statistics(ticks, period):
@@ -280,8 +319,9 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
         events = [dict(event) for event in events]
         if config["schema_version"] != 1 or config["profile"] not in {"baseline", "hardened"}:
             raise ValueError("Invalid configuration version/profile")
-        if config["hook"] not in {"before", "after", "none", "crash", "cpu"} or config["duration_ms"] != 15000:
+        if config["hook"] not in {"before", "after", "none", "crash", "cpu", "delay"} or config["duration_ms"] != 15000:
             raise ValueError("Unsupported milestone scenario")
+        fault_ms, _, _ = fault_plan(config)
         crash = config["hook"] == "crash"
         loaded = config["hook"] == "cpu"
         if loaded and (type(config["configured_cpus"]) is not int or not 1 <= config["configured_cpus"] <= 4 or
@@ -325,6 +365,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
             role = event["role"]
             if event["event"] == "tick" and event["a"] <= 0:
                 problems.append("Invalid nonpositive cycle gap")
+            if event["event"] == "sample" and event["d"] != 0 and config["hook"] != "delay":
+                problems.append("Reply delay recorded outside a slow-reply run")
             producer = (role, generation)
             if event["sequence"] != sequences.get(producer, 0) + 1 or event["dropped"] != 0:
                 problems.append(f"Lost/duplicate {role} evidence at record {index}")
@@ -396,7 +438,7 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
           else "; ".join(dict.fromkeys(problems)))
     metrics: dict[str, Any] = {"event_count": len(events), "profile": config["profile"], "hook": config["hook"]}
     faults = select("runner", "fault_requested", start, finish)
-    has_fault = config["hook"] in {"before", "after", "crash"}
+    has_fault = config["hook"] in {"before", "after", "crash", "delay"}
     fault = faults[0]["t"] if len(faults) == 1 else None
     pre_end = fault if fault is not None else finish
     before = select("plant", "plant_state", start, pre_end - 1)
@@ -410,7 +452,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
 
     for role in ("controller", "plant"):
         ticks = select(role, "tick", start, finish)
-        phase_begin, phase_end = start + 5_000_000_000, start + 10_000_000_000
+        # Five-second window from the configured fault (5–10 s by default, as before).
+        phase_begin, phase_end = start + fault_ms * MS, start + min(15000, fault_ms + 5000) * MS
         phases = {"before": [], "during": [], "after": [], "boundary": []}
         for tick in ticks:
             begin, end = tick["t"] - tick["a"], tick["t"]
@@ -432,6 +475,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
         validated = []
         if crash:
             injected, validated = crash_contracts(config, select, check, metrics, complete, fault, start, finish)
+        elif config["hook"] == "delay":
+            injected = delay_contract(config, select, check, metrics, complete, fault, faults, start, finish)
         else:
             hooks = select("sensor", "hook_" + config["hook"], start, finish)
             stopped = select("runner", "fault_stopped", start, finish)
@@ -446,6 +491,20 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
         stops = select("plant", "stationary", fault or finish, finish)
         discontinuities = select("plant", "discontinuity", start, finish)
         metrics["plant_discontinuities"] = len(discontinuities)
+        if config["hook"] == "delay" and not brakes:
+            # A slow sensor may be tolerated: then motion must continue with no fault response.
+            window = select("plant", "plant_state", fault or finish, finish)
+            detections = select("controller", "fault_detected", fault or finish, finish)
+            moving = bool(window) and all(e["a"] == config["speed_um_s"] and e["c"] == 0 for e in window)
+            metrics["delay_outcome"] = "tolerated" if moving and not detections else "unresolved"
+            # Same report shape as a stopped run: no brake was recorded, so these stay unmeasured.
+            metrics["fault_to_brake_ns"] = metrics["fault_to_stationary_ns"] = None
+            check("delay_tolerated", ("PASS" if complete else "INCONCLUSIVE") if injected and stable and moving and not detections
+                  else ("FAIL" if injected and stable else "INCONCLUSIVE"),
+                  "No brake was recorded, so the conveyor must keep its declared speed with no controller fault response")
+            return check.report(run_id=events[0]["run_id"], metrics=metrics)
+        if config["hook"] == "delay":
+            metrics["delay_outcome"] = "stopped"
         for name, candidates, limit_key in (("fault_to_brake", brakes, "brake_limit_ns"),
                                              ("fault_to_stationary", stops, "stationary_limit_ns")):
             limit = int(config[limit_key])

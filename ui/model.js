@@ -27,6 +27,8 @@
       plants:timed.filter(p=>p.event.role==='plant'&&p.event.event==='plant_state'&&p.ms<=endMs),
       controllers:timed.filter(p=>p.event.role==='controller'&&p.event.event==='state'),
       sensors:timed.filter(p=>p.event.role==='sensor'&&p.event.event==='ready'),
+      // Slow-reply fault: only replies the sensor actually held (measured hold in field d).
+      delays:timed.filter(p=>p.event.role==='sensor'&&p.event.event==='sample'&&p.event.d!=null&&BigInt(p.event.d)>0n&&p.ms<=endMs),
       barriers:timed.filter(p=>['brake_applied','stationary','discontinuity','armed'].includes(p.event.event))};
   }
   // Upper bound: measurements are discrete facts; a future state never takes effect early.
@@ -127,26 +129,37 @@
     const frameValue=frame(index,atMs);
     const gone=!!(ready&&exit&&exit.ms>=ready.ms&&String(exit.event.b)===String(ready.event.a));
     const stalled=!!(hook&&!killed&&(!released||released.ms<hook.ms));
-    let sensorState=!ready?'unmeasured':gone||killed&&!replaced?'crashed':stalled?'stalled':replaced?'replacement':released?'released':'ready';
-    let sensorTitle=({unmeasured:'Awaiting sensor',crashed:'Sensor lost',stalled:'Sensor suspended',replacement:'Replacement sensor',released:'Same sensor released',ready:'Sensor ready'})[sensorState];
+    // Slow reply: recorded hold start/end, plus the latest measured hold at this time.
+    const delayOn=last('hook_delay','sensor'), delayOff=last('delay_end','sensor');
+    const slow=!!(delayOn&&(!delayOff||delayOff.ms<delayOn.ms));
+    const lastHeld=(index.delays||[])[upperBound(index.delays||[],atMs)-1];
+    const requestedDelayMs=delayOn?nsMs(delayOn.event.a):null, measuredDelayMs=lastHeld?nsMs(lastHeld.event.d):null;
+    let sensorState=!ready?'unmeasured':gone||killed&&!replaced?'crashed':stalled?'stalled':slow?'slow':replaced?'replacement':released&&!delayOn?'released':'ready';
+    let sensorTitle=({unmeasured:'Awaiting sensor',crashed:'Sensor lost',stalled:'Sensor suspended',slow:'Sensor replying slowly',replacement:'Replacement sensor',released:'Same sensor released',ready:delayOn?'Sensor replying promptly again':'Sensor ready'})[sensorState];
     const identity=ready?`PID ${ready.event.a} · generation ${ready.event.generation}`:'No readiness record';
     let request='Request → sensor',reply='Reply → controller',requestTone='idle',replyTone='idle';
     if(hook?.event.event==='hook_before') {request='× Held before receive';requestTone='blocked';reply='No reply available';}
     if(hook&&['hook_after','hook_crash'].includes(hook.event.event)) {request='✓ Request received';requestTone='ok';reply='× Reply withheld';replyTone='blocked';}
-    if(released||replaced) {request=replaced?'New sensor endpoint':'Sensor released';reply=recovered||validation?'✓ Fresh samples validated':'Awaiting validation';requestTone=replyTone=recovered||validation?'ok':'idle';}
+    if(slow) {request='✓ Request received';requestTone='ok';reply=`⏱ Reply held ${(measuredDelayMs??requestedDelayMs).toFixed(1)} ms`;replyTone='blocked';}
+    if((released||replaced)&&!slow) {request=replaced?'New sensor endpoint':delayOn?'Prompt replies resumed':'Sensor released';
+      reply=recovered||validation?'✓ Fresh samples validated':delayOn&&!detected?'✓ Replies on time':'Awaiting validation';
+      requestTone=replyTone=recovered||validation||delayOn&&!detected?'ok':'idle';}
     if(sensorState==='crashed') {reply='× Sensor connection lost';replyTone='blocked';}
     let controllerTitle=controller?['Disarmed','Control loop running','Stop latched','Recovered · rearm required'][Number(controller.event.a)]:'Awaiting controller';
     if(stalled&&!detected)controllerTitle='Sensor held · no response yet';
+    if(slow&&!detected)controllerTitle='Control loop running · replies arrive late';
     const boundary=hook?.event.event==='hook_before'?'SEND boundary':hook?'REPLY boundary':null;
     // QNX errno.h: ETIMEDOUT = 260. Only a preceding recorded stall hook
     // identifies this timeout as the injected test's expected response.
-    const injectedTimeout=detected&&Number(detected.event.a)===1&&Number(detected.event.b)===260&&
-      hook&&['hook_before','hook_after'].includes(hook.event.event)&&hook.ms<=detected.ms&&
-      (!released||released.ms>=detected.ms);
-    const response=injectedTimeout?' · expected request timeout after the injected stall (ETIMEDOUT / 260)':
-      detected&&Number(detected.event.a)===1?` · sensor request failed (QNX error ${detected.event.b})`:'';
+    const injectedTimeout=detected&&Number(detected.event.a)===1&&Number(detected.event.b)===260&&(
+      (hook&&['hook_before','hook_after'].includes(hook.event.event)&&hook.ms<=detected.ms&&(!released||released.ms>=detected.ms))||
+      (delayOn&&delayOn.ms<=detected.ms&&(!delayOff||delayOff.ms>=detected.ms)));
+    const response=injectedTimeout?` · expected request timeout after the injected ${delayOn?'slow reply':'stall'} (ETIMEDOUT / 260)`:
+      detected&&Number(detected.event.a)===1?` · sensor request failed (QNX error ${detected.event.b})`:
+      detected&&Number(detected.event.a)===3?' · control cycle overran its 40 ms budget':'';
     const ipcDetail=detected?`Controller detected fault at ${(detected.ms/1000).toFixed(3)} s${response}.`:
       stalled?`${boundary}: the sensor hook is recorded; no controller fault response has been recorded yet.`:
+      slow?`Slow reply: the sensor holds each request ${requestedDelayMs.toFixed(1)} ms before replying${measuredDelayMs!=null?` (last measured ${measuredDelayMs.toFixed(1)} ms)`:''}; no controller fault response has been recorded.`:
       fault&&!hook?'Fault requested; awaiting sensor hook evidence.':'Protocol diagram; states change only when QNX records arrive.';
     const workers=[];
     for(const p of points.filter(p=>p.event.event==='load_begin')) {
@@ -163,6 +176,8 @@
     let tone='normal',detail='The conveyor follows measured plant positions.';
     if(workers.length){phase=workers.some(w=>w.active)?'CPU pressure active':workers.some(w=>w.state==='End unrecorded')?'CPU completion unconfirmed':'CPU pressure ended';detail='Worker CPU time is measured separately. Continued conveyor motion is the expected result.';}
     if(fault){phase='Fault requested';tone='warning';detail='Waiting for the recorded control and plant response.';}
+    if(delayOn&&!brake){phase=slow?'Slow replies · conveyor moving':'Slow replies ended · no stop needed';tone=slow?'warning':'normal';
+      detail=slow?`The sensor holds each request ${requestedDelayMs.toFixed(1)} ms. No brake has been recorded.`:'The controller tolerated the slow replies; the conveyor never stopped.';}
     if(brake){phase='Braking';tone='warning';detail=Number(brake.event.a)===6?'The plant lease expired; the independent plant applied its brake.':'The plant recorded a brake command.';}
     if(stopped){phase='Stopped · waiting for recovery';tone='warning';detail='The plant has recorded zero speed. Recovery does not automatically rearm it.';}
     if(recovered&&Number(controller?.event.a)===3){phase='Recovered · awaiting rearm';tone='recovered';detail='Fresh sensor samples are validated. An explicit accepted rearm is required to move again.';}
@@ -170,14 +185,14 @@
     if(exhausted){phase='Recovery exhausted · stop held';tone='fault';detail='The supervisor recorded that its restart budget was exhausted.';}
     if(aborted){phase='Experiment aborted';tone='fault';detail='An abort was recorded. Only received plant measurements are shown.';}
     if(rejected&&(!rearmed||rejected.ms>rearmed.ms))detail+=' The last rearm request was rejected.';
-    const stages=fault||brake||detected?[
+    const stages=delayOn&&!brake?[['Slow replies start',delayOn],['Prompt replies again',delayOff]]:fault||brake||detected?[
       [fault?'Fault':'Fault detected',fault??detected],['Brake',brake],['Stationary',stopped],['Recovered',recovered],['Rearmed',rearmed]
     ]:workers.length?[
       ['Load starts',first('load_begin')],['Load ends',workers.every(w=>!w.active)&&points.filter(p=>p.event.event==='load_end').length===workers.length?last('load_end'):null]
     ]:[['Running',points.find(p=>p.event.event==='armed')]];
     return {atMs,phase,tone,detail,sensorState,sensorTitle,identity,initial,generation:ready?.event.generation,replaced,attempt,exhausted,
       request,reply,requestTone,replyTone,controllerTitle,ipcDetail,workers,stages,fault,brake,stopped,recovered,rearmed,rearmRequest,
-      hook,detected,injectedTimeout:!!injectedTimeout,
+      hook,detected,injectedTimeout:!!injectedTimeout,slow,delayRun:!!delayOn,requestedDelayMs,measuredDelayMs,
       recoveryDetail:attempt?`Restart attempt ${attempt.event.a} · new PID ${attempt.event.c} · generation ${attempt.event.b}`:released?`Original PID ${released.event.a} resumed; no replacement process.`:'No replacement has been recorded.'};
   }
   function comparisonWindow(indices) {
@@ -193,17 +208,26 @@
   // Brake-deadline race for one run at a time relative to its own fault request.
   // `view` is M.scenario() at that same time, so only already-recorded brake and
   // stationary events can appear; the limit is the run's declared contract.
-  function deadlineState(view, anchorMs, relativeMs, limitMs) {
+  // `tolerant`: a slow-reply run may legitimately keep moving (the evaluator's delay_tolerated
+  // outcome), so no recorded stop is "running", not a missed deadline. A recorded brake is
+  // still judged against the declared limit, exactly like the evaluator's fault_to_brake.
+  function deadlineState(view, anchorMs, relativeMs, limitMs, tolerant=false) {
     const brakeMs=view?.brake?view.brake.ms-anchorMs:null;
     const stopMs=view?.stopped?view.stopped.ms-anchorMs:null;
     const base={brakeMs,stopMs,limitMs};
     if(brakeMs!=null)return {...base,state:brakeMs<=limitMs?'met':'late',elapsedMs:brakeMs};
     if(relativeMs<0)return {...base,state:'before',elapsedMs:0};
+    if(tolerant)return {...base,state:'running',elapsedMs:relativeMs};
     return {...base,state:relativeMs>limitMs?'missed':'waiting',elapsedMs:relativeMs};
   }
   // How many times sooner the faster lane braked; null until both brakes are recorded.
   function raceSummary(states, titles) {
-    if(states.length!==2||states.some(s=>s.brakeMs==null))return null;
+    if(states.length!==2)return null;
+    const braked=states.findIndex(s=>s.brakeMs!=null);
+    if(braked>=0&&states[1-braked].brakeMs==null&&states[1-braked].state==='running')
+      return {faster:titles[braked],slower:titles[1-braked],ratio:null,
+        text:`${titles[braked]} stopped at +${states[braked].brakeMs.toFixed(1)} ms · ${titles[1-braked]} still moving`};
+    if(states.some(s=>s.brakeMs==null))return null;
     const order=[0,1].sort((a,b)=>states[a].brakeMs-states[b].brakeMs);
     const fast=states[order[0]], slow=states[order[1]];
     const ratio=fast.brakeMs>0?slow.brakeMs/fast.brakeMs:null;
@@ -225,6 +249,12 @@
   function ipcToken(view) {
     if(!view||view.sensorState==='unmeasured')return {mode:'hidden',tone:'idle',label:''};
     if(view.sensorState==='crashed')return {mode:'lost',tone:'fault',label:'Sensor process gone · requests fail'};
+    if(view.sensorState==='slow'){
+      const held=(view.measuredDelayMs??view.requestedDelayMs??0).toFixed(1);
+      if(!view.detected)return {mode:'slow',tone:'warning',label:`Reply held ${held} ms · answer arrives late`};
+      return {mode:'timeout',tone:'fault',label:view.injectedTimeout?'Slow replies exceed the timeout · ETIMEDOUT':
+        Number(view.detected.event?.a)===3?'Slow replies overran the control cycle · stop latched':'Slow replies · stop latched'};
+    }
     if(view.sensorState==='stalled'){
       const send=view.hook?.event.event==='hook_before';
       if(view.detected)return {mode:'timeout',tone:'fault',label:view.injectedTimeout?

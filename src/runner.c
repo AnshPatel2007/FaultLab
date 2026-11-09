@@ -15,6 +15,12 @@
 #include <time.h>
 #include <unistd.h>
 
+/* Declared experiment: profile, fault kind and timing. Validated once in main(). */
+struct plan {
+    int hardened, hook, rearm_ms;   /* hook: 0 none, 1 before, 2 after, 3 crash, 4 cpu, 5 delay */
+    unsigned restart_failures, restart_failure_mode, fault_ms, release_ms;
+    int64_t delay_ns;
+};
 struct child {
     pid_t pid;
     int events, commands, ready, reaped, stopped, final, eof, kill_reason, load_ended;
@@ -161,7 +167,7 @@ static void drain(struct run *run, int cleaning)
             if (size == -1 && (errno == EAGAIN || errno == EINTR)) { break; }
             if (size != (ssize_t)sizeof(event) || event.magic != CV_MAGIC || event.version != CV_VERSION ||
                 event.bytes != sizeof(event) || event.role != role || event.token != run->ctx.boot.token ||
-                event.generation != child->generation || event.type < CV_READY || event.type > CV_LOAD_END) {
+                event.generation != child->generation || event.type < CV_READY || event.type > CV_DELAY_END) {
                 run->failed = 1; emit(run, CV_ERROR, EPROTO, role, 0, 0); break;
             }
             if (event.sequence != child->sequence + 1 || event.dropped != 0) { run->failed = 1; }
@@ -327,12 +333,12 @@ static int consume_marker(const char *directory, const char *name)
     return unlink(path) == 0;
 }
 
-static int run_experiment(const char *directory, int hardened, int hook, int rearm_ms,
-                          unsigned restart_failures, unsigned restart_failure_mode)
+static int run_experiment(const char *directory, const struct plan *plan)
 {
+    const int hook = plan->hook, rearm_ms = plan->rearm_ms;
     struct run run = {.directory = directory, .hook = hook, .rearm_ms = rearm_ms,
-                      .restart_failures=restart_failures, .restart_failure_mode=restart_failure_mode};
-    run.ctx.boot = (struct cv_boot){.magic=CV_MAGIC, .version=CV_VERSION, .hardened=(unsigned)hardened,
+                      .restart_failures=plan->restart_failures, .restart_failure_mode=plan->restart_failure_mode};
+    run.ctx.boot = (struct cv_boot){.magic=CV_MAGIC, .version=CV_VERSION, .hardened=(unsigned)plan->hardened,
                                   .token=cv_now() ^ (uint64_t)getpid(), .generation=1};
     run.load_count = hook == 4 ? (unsigned)sysconf(_SC_NPROCESSORS_ONLN) : 0;
     if (run.load_count > CV_MAX_CPUS) { return 2; }
@@ -382,7 +388,7 @@ static int run_experiment(const char *directory, int hardened, int hook, int rea
         drain(&run, 0);
         const uint64_t elapsed = cv_now() - run.start;
 #ifdef FAULTLAB_DIAGNOSTIC_TRACE
-        if (!trace_started && elapsed >= (CV_FAULT_MS - 500) * CV_MS) {
+        if (!trace_started && elapsed >= (plan->fault_ms - 500) * CV_MS) {
             trace_logger = cv_trace_start(directory);
             trace_started = 1;
         }
@@ -390,15 +396,22 @@ static int run_experiment(const char *directory, int hardened, int hook, int rea
         if (consume_marker(directory, "abort.request")) {
             emit(&run, CV_ABORTED, 0, 0, 0, 0); run.aborted = 1; run.failed = 1; break;
         }
-        if (hook > 0 && hook < 4 && !fault_sent && elapsed >= CV_FAULT_MS * CV_MS) {
+        if ((hook == 1 || hook == 2 || hook == 3 || hook == 5) && !fault_sent && elapsed >= (uint64_t)plan->fault_ms * CV_MS) {
             run.fault_time = emit(&run, CV_FAULT_REQUESTED, hook, run.children[CV_SENSOR].pid, 0, 0);
-            if (send_command(&run, CV_SENSOR, CV_HOOK, hook) == -1) { break; }
+            const int sent = hook == 5 ? send_command(&run, CV_SENSOR, CV_DELAY, plan->delay_ns)
+                                       : send_command(&run, CV_SENSOR, CV_HOOK, hook);
+            if (sent == -1) { break; }
             fault_sent = 1;
         }
-        if (hook != 3 && fault_sent && !released && elapsed >= CV_RELEASE_MS * CV_MS) {
+        if ((hook == 1 || hook == 2 || hook == 5) && fault_sent && !released && elapsed >= (uint64_t)plan->release_ms * CV_MS) {
             struct child *sensor = &run.children[CV_SENSOR];
-            if (!sensor->stopped || sensor->reaped || kill(sensor->pid, SIGCONT) == -1) { run.failed = 1; break; }
-            sensor->stopped = 0;
+            if (hook == 5) {
+                /* Slow reply ends: the sensor answers promptly again (it records delay_end). */
+                if (send_command(&run, CV_SENSOR, CV_DELAY, 0) == -1) { run.failed = 1; break; }
+            } else {
+                if (!sensor->stopped || sensor->reaped || kill(sensor->pid, SIGCONT) == -1) { run.failed = 1; break; }
+                sensor->stopped = 0;
+            }
             emit(&run, CV_FAULT_RELEASED, sensor->pid, 0, 0, 0);
             released = 1;
         }
@@ -436,8 +449,7 @@ static int write_status(const char *directory, const char *state, int code, pid_
     return rename(temporary, final);
 }
 
-static int watchdog(const char *directory, int hardened, int hook, int rearm_ms,
-                    unsigned restart_failures, unsigned restart_failure_mode)
+static int watchdog(const char *directory, const struct plan *plan)
 {
     const int lock = open("/data/home/root/faultlab/active.lock", O_RDWR | O_CREAT, 0600);
     struct flock ownership = {.l_type=F_WRLCK, .l_whence=SEEK_SET, .l_start=0, .l_len=0};
@@ -450,7 +462,7 @@ static int watchdog(const char *directory, int hardened, int hook, int rearm_ms,
     if (runner == 0) {
         close(lock);
         if (setpgid(0, 0) == -1) { _exit(2); }
-        _exit(run_experiment(directory, hardened, hook, rearm_ms, restart_failures, restart_failure_mode));
+        _exit(run_experiment(directory, plan));
     }
     if (setpgid(runner, runner) == -1 && errno != EACCES) {
         (void)kill(runner, SIGKILL); (void)waitpid(runner, NULL, 0);
@@ -487,9 +499,10 @@ static int valid_directory(const char *path)
     return 1;
 }
 
-static int write_config(const char *directory, int hardened, int hook, int rearm_ms,
-                        unsigned restart_failures, unsigned restart_failure_mode)
+static int write_config(const char *directory, const struct plan *plan)
 {
+    const int hardened = plan->hardened, hook = plan->hook, rearm_ms = plan->rearm_ms;
+    const unsigned restart_failures = plan->restart_failures, restart_failure_mode = plan->restart_failure_mode;
     char path[PATH_MAX];
     if (make_path(path, sizeof(path), directory, "config.json") == -1) { return -1; }
     FILE *file = fopen(path, "w");
@@ -505,20 +518,34 @@ static int write_config(const char *directory, int hardened, int hook, int rearm
         "\"restart_limit\":%u,\"restart_deadline_ns\":\"%" PRIu64 "\",\"restart_ready_ns\":\"%" PRIu64 "\","
         "\"restart_backoff_ms\":[100,250,500],\"restart_failures\":%u,\"kill_signal\":%d,\"start_failure_code\":%d,"
         "\"restart_failure_mode\":\"%s\",\"configured_cpus\":%ld,\"load_workers\":%ld,"
-        "\"load_start_ms\":%d,\"load_end_ms\":%d,\"load_priority\":5,\"load_min_cpu_ns\":\"2500000000\"}\n",
-        hardened ? "hardened" : "baseline", hook == 1 ? "before" : (hook == 2 ? "after" : (hook == 3 ? "crash" : (hook == 4 ? "cpu" : "none"))),
-        CV_DURATION_MS, CV_FAULT_MS, CV_RELEASE_MS, rearm_ms, CV_PERIOD, CV_RPC_TIMEOUT,
+        "\"load_start_ms\":%d,\"load_end_ms\":%d,\"load_priority\":5,\"load_min_cpu_ns\":\"2500000000\","
+        "\"delay_ns\":\"%" PRId64 "\"}\n",
+        hardened ? "hardened" : "baseline",
+        hook == 1 ? "before" : (hook == 2 ? "after" : (hook == 3 ? "crash" : (hook == 4 ? "cpu" : (hook == 5 ? "delay" : "none")))),
+        CV_DURATION_MS, (int)plan->fault_ms, (int)plan->release_ms, rearm_ms, CV_PERIOD, CV_RPC_TIMEOUT,
         CV_FRESHNESS, CV_LEASE, CV_CYCLE_LIMIT, CV_DISCONTINUITY, CV_SPEED, CV_DECEL, CV_VALID_SAMPLES,
         CV_RESTART_LIMIT, CV_RESTART_DEADLINE, CV_RESTART_READY, restart_failures, SIGKILL, CV_START_FAILURE,
         restart_failure_mode == 2 ? "hang" : "exit", sysconf(_SC_NPROCESSORS_ONLN),
-        hook == 4 ? sysconf(_SC_NPROCESSORS_ONLN) : 0L, CV_FAULT_MS, CV_LOAD_END_MS) < 0;
+        hook == 4 ? sysconf(_SC_NPROCESSORS_ONLN) : 0L, CV_FAULT_MS, CV_LOAD_END_MS, plan->delay_ns) < 0;
     return fclose(file) != 0 || failed ? -1 : 0;
+}
+
+/* Strict decimal parse within [min, max]; -1 on any malformed or out-of-range input. */
+static int parse_bounded(const char *text, long long min, long long max, long long *out)
+{
+    char *end;
+    errno = 0;
+    const long long value = strtoll(text, &end, 10);
+    if (errno != 0 || end == text || *end != '\0' || value < min || value > max) { return -1; }
+    *out = value;
+    return 0;
 }
 
 int main(int argc, char **argv)
 {
     if (argc < 3 || !valid_directory(argv[2])) {
-        fprintf(stderr, "Usage: faultlab_runner start RUN_DIR baseline|hardened before|after|none|crash|cpu [rearm_ms [restart_failures [exit|hang]]]\n"
+        fprintf(stderr, "Usage: faultlab_runner start RUN_DIR baseline|hardened before|after|none|crash|cpu|delay\n"
+                        "         [rearm_ms [restart_failures [exit|hang [fault_ms [release_ms [delay_ns]]]]]]\n"
                         "       faultlab_runner rearm|abort RUN_DIR\n");
         return 3;
     }
@@ -530,11 +557,12 @@ int main(int argc, char **argv)
         if (file == -1) { return 2; }
         close(file); return 0;
     }
-    if (strcmp(argv[1], "start") != 0 || argc < 5 || argc > 8) { return 3; }
+    if (strcmp(argv[1], "start") != 0 || argc < 5 || argc > 11) { return 3; }
     const int hardened = strcmp(argv[3], "hardened") == 0;
     if (!hardened && strcmp(argv[3], "baseline") != 0) { return 3; }
     const int hook = strcmp(argv[4], "before") == 0 ? 1 : (strcmp(argv[4], "after") == 0 ? 2 :
-                    (strcmp(argv[4], "crash") == 0 ? 3 : (strcmp(argv[4], "cpu") == 0 ? 4 : 0)));
+                    (strcmp(argv[4], "crash") == 0 ? 3 : (strcmp(argv[4], "cpu") == 0 ? 4 :
+                    (strcmp(argv[4], "delay") == 0 ? 5 : 0))));
     if (hook == 0 && strcmp(argv[4], "none") != 0) { return 3; }
     int rearm_ms = 0;
     if (argc >= 6) {
@@ -554,11 +582,23 @@ int main(int argc, char **argv)
         restart_failures = (unsigned)value;
     }
     unsigned restart_failure_mode = 1;
-    if (argc == 8) {
+    if (argc >= 8) {
         if (strcmp(argv[7], "hang") == 0) { restart_failure_mode = 2; }
         else if (strcmp(argv[7], "exit") != 0) { return 3; }
         if (restart_failure_mode == 2 && hook != 3) { return 3; }
     }
+    /* Fault plan. Defaults reproduce the original 5 s fault and 8 s release. */
+    long long fault_ms = CV_FAULT_MS, release_ms = CV_RELEASE_MS, delay_ns = 0;
+    if ((argc >= 9 && parse_bounded(argv[8], CV_FAULT_MIN_MS, CV_FAULT_MAX_MS, &fault_ms) == -1) ||
+        (argc >= 10 && parse_bounded(argv[9], fault_ms + CV_FAULT_MIN_DURATION_MS, CV_RELEASE_MAX_MS, &release_ms) == -1) ||
+        (argc >= 11 && parse_bounded(argv[10], 0, (long long)CV_DELAY_MAX_NS, &delay_ns) == -1)) { return 3; }
+    if (release_ms < fault_ms + CV_FAULT_MIN_DURATION_MS) { return 3; }
+    if ((hook == 5) != (delay_ns != 0) || (hook == 5 && delay_ns < (long long)CV_DELAY_MIN_NS)) { return 3; }
+    /* No-fault and CPU runs keep the fixed schedule their contracts are defined for. */
+    if ((hook == 0 || hook == 4) && (fault_ms != CV_FAULT_MS || release_ms != CV_RELEASE_MS)) { return 3; }
+    const struct plan plan = {.hardened=hardened, .hook=hook, .rearm_ms=rearm_ms, .restart_failures=restart_failures,
+                              .restart_failure_mode=restart_failure_mode, .fault_ms=(unsigned)fault_ms,
+                              .release_ms=(unsigned)release_ms, .delay_ns=(int64_t)delay_ns};
     (void)umask(077);
     const long cpus = sysconf(_SC_NPROCESSORS_ONLN);
     if (hook == 4 && (cpus < 1 || cpus > CV_MAX_CPUS || rearm_ms != 0)) { return 3; }
@@ -568,7 +608,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "At least 4 MiB guest space required; archive completed evidence first\n"); return 2;
     }
     if (mkdir(argv[2], 0700) == -1) { perror("run directory"); return 2; }
-    if (write_config(argv[2], hardened, hook, rearm_ms, restart_failures, restart_failure_mode) == -1) { return 2; }
+    if (write_config(argv[2], &plan) == -1) { return 2; }
     if (write_status(argv[2], "STARTING", -1, 0) == -1) { return 2; }
     const pid_t detached = fork();
     if (detached == -1) { return 2; }
@@ -586,5 +626,5 @@ int main(int argc, char **argv)
         dup2(output, STDOUT_FILENO) == -1 || dup2(output, STDERR_FILENO) == -1) { _exit(2); }
     if (input > STDERR_FILENO) { close(input); }
     if (output > STDERR_FILENO) { close(output); }
-    _exit(watchdog(argv[2], hardened, hook, rearm_ms, restart_failures, restart_failure_mode));
+    _exit(watchdog(argv[2], &plan));
 }
