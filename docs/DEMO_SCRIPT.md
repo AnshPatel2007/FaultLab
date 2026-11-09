@@ -46,7 +46,7 @@ ten seconds whether to keep watching; lead with the measured result, not the set
 > brakes in 10 milliseconds. Without one, it takes 206: four times its deadline.
 > I'm Ansh Patel. FaultLab is how you find that out before your hardware does.
 
-### 0:12–0:45 — A real QNX run
+### 0:12–0:42 — A real QNX run
 
 Screen: choose Conveyor, **Stall · reply withheld**, **Hardened · bounded IPC**,
 rearm unchecked. Press **Run on QNX**. Show LIVE status, the measured stop, run
@@ -54,46 +54,57 @@ ID, then the actual final contract result. Allow the 15-second guest observation
 and final retrieval to finish. Any cut over retrieval must be visibly labelled
 “collection interval shortened”; do not alter displayed guest timing.
 
-> This browser launches real processes in a QNX 8 virtual machine. QNX owns the
-> fault timing and cleanup. At five seconds, the sensor receives a request but
-> withholds its reply. The bounded controller detects the timeout and asks the
-> simulated plant to brake. Recovery does not authorize motion: rearm is explicit.
+> This browser launches real processes in a QNX 8 virtual machine; QNX owns the
+> fault timing and cleanup. At five seconds the sensor receives a request but
+> withholds its reply. The bounded controller times out and the plant brakes.
+> Recovery does not authorize motion: rearm is explicit.
 
-### 0:45–1:20 — Show why the tool matters
+### 0:42–1:12 — Show why the tool matters
 
 Screen: **Compare runs**. Select baseline `web-20261107T013603Z-3f656828` and
 hardened `web-20261107T013347Z-8bcad8ae`. Press **Compare**, then **Play fault window**.
 Keep the matched-evidence notice, replay speed and both numerical results visible.
 
-> Here is a recorded comparison with identical binaries and configuration except
-> the sensor timeout policy. The unbounded baseline starts braking after about
-> 206 milliseconds, when the independent plant lease expires. The hardened run
-> starts after about 10 milliseconds. Both eventually stop, but the baseline
-> misses the contract. Its FAIL stays visible. These are observations from this pair.
+> Same binaries, same configuration, only the timeout policy differs. The
+> unbounded baseline brakes after 206 milliseconds, when the plant's own lease
+> expires; the hardened run brakes after 10. The baseline misses its 50 millisecond
+> deadline, and that FAIL stays visible.
 
-### 1:20–1:45 — Recovery is a policy
+### 1:12–1:26 — Faults can be partial
+
+Screen: still in **Compare runs**, select the 60 ms slow-reply pair
+`comparison-20261109T001252742Z-delay-baseline` / `-delay-hardened`, press
+**Compare**, drag to about +80 ms so both brake results show, then briefly switch
+to the 5 ms pair (`comparison-20261109T001127197Z-…`) at +250 ms.
+
+> Faults can be partial too. When the sensor answers 60 milliseconds late, the
+> unbounded controller overruns its cycle and brakes at 71 milliseconds, too late.
+> At 5 milliseconds the trade-off flips: the strict timeout stops a line that could
+> have kept running.
+
+### 1:26–1:46 — Recovery is a policy
 
 Screen: select `web-20261107T013516Z-d458af47` and Replay at 1×. Show the sensor
 crash around 5 seconds, replacement generation, stopped interval, then the recorded
 rearm at 11 seconds and resumed travel. This is a scheduled request in saved evidence.
 
-> A crash is different from a stalled reply. FaultLab tracks the lost sensor and
-> replacement generation, validates fresh samples, and holds the conveyor stopped.
-> Only the explicit rearm request restarts it. Parcel movement visualizes measured
-> plant displacement; crossing the drawn sensor does not trigger these software faults.
+> A crash is different from a stall. FaultLab tracks the replacement sensor
+> generation, validates fresh samples and holds the conveyor stopped. Only the
+> explicit rearm request restarts it.
 
-### 1:45–2:07 — A reusable application test
+### 1:46–2:06 — A reusable application test
 
 Screen: select `adapter-boundary-bug-20261108T020606Z`, show its deliberate-bug
 label, filter to Normal reply, then show the two failed reply checks in Contract
-results. Briefly switch to `adapter-temperature-20261108T020606Z` for the correct result.
+results. Briefly switch to `service-20261109T002838659Z-24005734` (temperature v2)
+and show the passing `rejection` rows for 151 C.
 
-> This is also a service-testing tool. A small C adapter tests a temperature alarm
-> at 79, 80 and 81 degrees. The deliberately wrong implementation misses exactly
-> 80 degrees. FaultLab catches both incorrect replies, including after a fresh
-> endpoint starts, while the correct implementation passes the same contract.
+> It also tests your own services: one C function and one contract file. The
+> deliberately wrong temperature alarm misses exactly 80 degrees, and FaultLab
+> catches both incorrect replies. The correct one passes, including rejecting
+> 151 degrees with the required QNX error.
 
-### 2:07–2:27 — QNX-specific evidence
+### 2:06–2:26 — QNX-specific evidence
 
 Screen: select `trace-before-20261108T1601Z`, open **Kernel trace** and show the
 controller-blocking-state check. Switch to the after-receive report. Show its
@@ -104,7 +115,7 @@ diagnostic-only label; do not present diagnostic timings as the uninstrumented p
 > event identities. Missing evidence stays inconclusive. Tracing adds overhead, so
 > these diagnostic runs are separated from normal timing qualification.
 
-### 2:27–2:45 — Evidence, scope and next use
+### 2:26–2:45 — Evidence, scope and next use
 
 Screen: the packet's qualification summary, then service adapter signature and
 fresh-setup guide. End on the actual public repository URL only after it exists.

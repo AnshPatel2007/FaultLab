@@ -33,12 +33,14 @@ lets you replay both responses at one-tenth speed. Run IDs:
 
 **Deterministic faults, not random chaos.** Faults land at exact QNX blocking states.
 FaultLab confirms each one has taken hold before it measures anything. It never relies on guessed sleeps.
+Each run declares its own **fault plan**: when the fault starts (1–12 s) and how long it lasts.
 
 | Scenario | What FaultLab does on the target | What it checks |
 | --- | --- | --- |
 | Stall: request not received | Stops the sensor before `MsgReceive`, so the client is SEND-blocked | Brake ≤ 50 ms, stationary ≤ 250 ms, cycle gap ≤ 40 ms |
 | Stall: reply withheld | Stops the sensor after receive, before `MsgReply`, so the client is REPLY-blocked | Same contracts; recovery never re-enables motion |
 | Sensor crash | `SIGKILL`s the sensor mid-request, then restarts it: at most 3 attempts, 100/250/500 ms backoff | New PID, channel and generation; ten fresh samples within 2 s; motion only after explicit rearm |
+| Slow reply | Holds every sensor request for a chosen delay (1–1000 ms) before replying | Either tolerated (motion and cycle budget hold) or stopped within the same brake contracts; the measured hold of every reply is recorded |
 | CPU pressure | One priority-5 worker per vCPU, each pinned with a verified runmask | ≥ 2.5 s guest-accounted CPU per worker; cycle-gap distribution before, during and after the load |
 | No-fault control | Same pipeline, nothing injected | Normal motion through the 15 s window |
 
@@ -47,7 +49,8 @@ and its expected answers in `contracts/services/<name>-v1.json`. CMake, the eval
 workbench all discover the pair; there is nothing else to register. FaultLab wraps the
 function in a native QNX request/reply server and runs it through five IPC fault cases:
 normal reply, SEND-blocked timeout, REPLY-blocked timeout, server crash and a fresh endpoint.
-Each case checks your answers against the independent, versioned contract.
+Each case checks your answers against the independent, versioned contract. A contract can also
+require a **rejection**: `{"request": "151000", "error": "ERANGE"}` must come back as that QNX errno.
 `python host/new_service.py <name>` scaffolds both files.
 
 ```c
@@ -126,8 +129,8 @@ outer deadline.
 3.13 and Node.js.
 
 ```powershell
-python -m unittest discover -s tests       # 186 evaluator, registry, packaging, workbench tests
-node --test tests/ui-*.test.cjs            # 72 replay, scenario and service-view tests
+python -m unittest discover -s tests       # 210 evaluator, registry, packaging, workbench tests
+node --test tests/ui-*.test.cjs            # 84 replay, scenario and service-view tests
 ```
 
 The [judge guide](docs/JUDGE_GUIDE.md) explains how to browse the recorded evidence
@@ -138,7 +141,8 @@ packet offline and how to serve saved runs in the workbench without a target.
 ```powershell
 .\scripts\start-workbench.ps1      # open http://127.0.0.1:8765, choose a scenario, Run on QNX
 .\scripts\compare-stall.ps1        # CLI: matched baseline/hardened pair, about one minute
-.\scripts\run-service.ps1 -Service temperature-alarm-v1 -Iterations 3
+.\scripts\run-service.ps1 -Service temperature-alarm-v2 -Iterations 4
+.\scripts\compare-stall.ps1 -Hook delay -DelayMs 60   # slow-reply pair: late brake vs bounded timeout
 ```
 
 Every command, option and evidence format is documented in the
@@ -157,13 +161,18 @@ Every command, option and evidence format is documented in the
   fixtures ([Milestone 10](docs/MILESTONE_10.md)).
 - **Browser rehearsal.** Thirteen saved-evidence checks passed in real Chrome, at desktop and narrow
   widths and with reduced motion ([Milestone 13](docs/MILESTONE_13.md)).
+- **Slow reply and error paths on QNX.** A 60 ms slow reply makes the unbounded baseline overrun its
+  cycle (71.8 ms) and brake late (71.5 ms, FAIL); the hardened timeout stops in 11.6 ms. At 5 ms the
+  baseline tolerates the delay while the strict timeout stops the line. Temperature v2 passes 20/20,
+  including its ERANGE rejection ([Milestone 14](docs/MILESTONE_14.md)). CPU-pressure runs currently fail
+  on this host with both old and new code (workers get ~19% CPU); that environment issue is recorded there.
 
 ## Scope and limits
 
 - The conveyor plant and sensor are software simulations. No physical hardware is attached.
 - Timings are observations on a 2-vCPU VMware guest. They are not worst-case bounds or a safety certification.
 - The host tooling has been exercised on one Windows 11 + VMware machine. Reproduction on an independent machine is the next step.
-- The service adapter takes one unsigned 64-bit request and reply per case, with up to 20 contract vectors per service ([tutorial](docs/SERVICE_INTEGRATION.md)). Multi-message sessions and variable-length payloads are future work.
+- The service adapter takes one unsigned 64-bit request per case and expects a reply value or a named QNX errno, with up to 20 contract vectors per service ([tutorial](docs/SERVICE_INTEGRATION.md)). Multi-message sessions and variable-length payloads are future work.
 
 ## Documentation
 
@@ -175,7 +184,7 @@ Every command, option and evidence format is documented in the
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
 | Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
-| Follow the development history | [Milestones 1–13](docs/MILESTONE_1.md) |
+| Follow the development history | [Milestones 1–14](docs/MILESTONE_1.md), latest: [fault plan, slow reply, error paths](docs/MILESTONE_14.md) |
 
 <img src="docs/images/kernel-trace.png" width="70%" alt="Kernel trace report: application events joined to tracelogger records; controller observed in THREPLY state">
 

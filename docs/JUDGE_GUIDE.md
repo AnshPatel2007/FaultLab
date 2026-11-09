@@ -18,7 +18,12 @@ reports and kernel captures. Every page is recorded evidence, not a live target.
    report beside it.
 4. Open a kernel diagnostic: exact event markers join the trace to application
    records. The before/after blocking checks identify SEND and REPLY respectively.
-5. Read the qualification summary and limitations. The packet includes selected
+5. Compare the slow-reply pairs. At 60 ms the unbounded baseline overruns its
+   cycle and brakes late (FAIL); the hardened timeout stops in time. At 5 ms the
+   baseline tolerates the delay while the strict timeout stops the line.
+6. Open the temperature v2 report: 20 cases, including the required `ERANGE`
+   rejection of 151 C.
+7. Read the qualification summary and limitations. The packet includes selected
    raw runs and aggregate qualification records, not all 90 raw experiments.
 
 The packet also includes unpacked source beside this page; `FaultLab-source.zip`
@@ -50,6 +55,9 @@ review copy and open that port in the browser.
 The existing development dashboard is `http://127.0.0.1:8765`. Search exact run
 IDs from `docs/demo-catalog.json`. For the matched comparison, select baseline
 `web-20261107T013603Z-3f656828` and hardened `web-20261107T013347Z-8bcad8ae`.
+For the slow-reply race, select `comparison-20261109T001252742Z-delay-baseline`
+and `comparison-20261109T001252742Z-delay-hardened`. Press **F** for a larger
+focus view.
 
 ## Scope of the evidence
 

@@ -147,6 +147,46 @@ mean its behavior passed. Missing evidence, transfer failures, aborts, and
 watchdog termination cannot produce a PASS. Per-check measured violations are
 retained even when other checks are inconclusive.
 
+## Fault plan and slow reply
+
+The 5 s fault and 8 s release above are defaults. Stalls, slow replies and
+crashes can choose another plan:
+
+```powershell
+# After-receive stall at 3 s, released at 4 s, explicit rearm at 7 s.
+.\scripts\run-conveyor.ps1 -Profile hardened -Hook after -FaultAtMs 3000 -FaultDurationMs 1000 -RearmAtMs 7000
+
+# Slow reply: from 5 s to 8 s the sensor holds every request 60 ms before replying.
+.\scripts\run-conveyor.ps1 -Profile baseline -Hook delay -DelayMs 60
+
+# Matched slow-reply pair (identical binaries and configuration except the timeout profile).
+.\scripts\compare-stall.ps1 -Hook delay -DelayMs 5
+```
+
+Bounds, enforced by the script, the workbench, the QNX runner and the evaluator:
+- the fault starts at 1–12 s;
+- a stall or delay lasts 0.1–9 s and ends by 14 s;
+- a reply delay is 1–1000 ms, only with `-Hook delay`;
+- no-fault and CPU runs keep the fixed 5 s schedule.
+
+The workbench offers the same plan under **Fault plan**, and its scheduled rearm
+moves to 3 s after the fault ends (6 s after a crash). With the defaults this is
+still 11 s.
+
+A slow reply holds each received request, then replies with a fresh sample. The
+sensor records the measured hold of every delayed reply in its sample events. The
+VM kernel tick is 1 ms, so a 5 ms request typically measures 5–6 ms. The evaluator
+accepts two outcomes:
+- **Tolerated:** no brake is recorded, the plant keeps its speed and the cycle
+  budget holds (`delay_tolerated`).
+- **Stopped:** a brake is recorded, and the stall contracts apply (≤ 50 ms to
+  brake, ≤ 250 ms to stationary, no automatic rearm).
+
+Braking late or overrunning the cycle budget fails. For a slow-reply pair,
+`compare-stall.ps1` accepts matched evidence when the hardened run passes; the
+baseline may pass (tolerated) or fail (late). See [Milestone 14](MILESTONE_14.md)
+for the recorded 5 ms and 60 ms pairs.
+
 ## Sensor crash and recovery
 
 `-Hook crash` stops the sensor after receiving a request, confirms the stopped

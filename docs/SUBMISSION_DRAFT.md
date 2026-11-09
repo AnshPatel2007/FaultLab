@@ -21,8 +21,10 @@ the product is the testing workflow and the evidence behind it.
 ## What it does
 
 FaultLab runs finite experiments on an actual QNX 8 target from a Windows host.
-It injects deterministic stalls before message receipt or before reply, sensor
-crashes, and bounded CPU pressure. Separate QNX processes simulate the sensor,
+It injects deterministic stalls before message receipt or before reply, slow
+replies that answer late instead of never, sensor crashes, and bounded CPU
+pressure. Each run declares its fault plan: when the fault starts and how long it
+lasts. Separate QNX processes simulate the sensor,
 controller and conveyor plant. The guest controls fault timing, stopping,
 bounded restart, explicit rearm and cleanup even if the browser closes.
 
@@ -34,8 +36,9 @@ outcomes; missing evidence does not become a pass.
 A reusable C service adapter extends the workflow beyond the conveyor. Adding a
 service takes two files, a C function and a versioned JSON contract; the build,
 evaluator, CLI and workbench discover the pair automatically. The
-temperature-alarm example checks boundary inputs and the same five IPC cases:
-normal reply, SEND timeout, REPLY timeout, server crash and a fresh endpoint.
+temperature-alarm example checks boundary inputs, an out-of-range input that
+must be rejected with `ERANGE`, and the same five IPC cases: normal reply, SEND
+timeout, REPLY timeout, server crash and a fresh endpoint.
 A deliberately incorrect boundary implementation is detected by the unchanged
 application contract. Optional bounded kernel captures correlate thread blocking
 states with exact application events.
@@ -69,7 +72,12 @@ obtained separately under their own terms; they are not included in the source Z
   service passes covering 900 IPC cases. This qualifies that finite historical
   session and its recorded binaries, not every subsequent source revision.
 - The deliberate temperature bug produces exactly two incorrect-reply failures
-  at 80 C. The correct implementation passes all 15 native cases.
+  at 80 C. The correct implementation passes all 15 native cases, and the v2
+  contract passes all 20, including the required `ERANGE` rejection at 151 C.
+- A 60 ms slow reply makes the unbounded baseline overrun its 40 ms control cycle
+  (71.8 ms) and brake at **71.5 ms**, past its 50 ms limit; the hardened timeout
+  stops in **11.6 ms**. At 5 ms the trade-off flips: the baseline tolerates the
+  delay and keeps moving, while the strict timeout stops the line in 8.2 ms.
 - Before/after kernel diagnostics confirm different controller blocking states
   and correlate them with the recorded stop response. These instrumented runs
   remain separate from normal timing qualification.
