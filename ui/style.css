@@ -147,3 +147,10 @@ body.focus .comparison-measure{font-size:13px}
 .legend-item.active text{font-weight:700;fill:#20382d}
 .legend-item.pulse .legend-ring{animation:sensor-pulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){.legend-item{transition:none}.legend-item.pulse .legend-ring{animation:none}}
+/* Advisory AI explanation: visually secondary to the measured verdict. */
+.explain-panel{border-style:dashed;background:#fbfcf9}.explain-panel .panel-heading{align-items:flex-start}.explain-panel>.hint{margin-bottom:12px}
+.explain-output{margin:0 20px 14px;padding:14px 16px;border-left:3px solid #c9b48a;background:#f6f4ec;border-radius:0 6px 6px 0}
+.explain-summary{font-size:13px;line-height:1.6;margin-top:0}.explain-list{margin:8px 0 10px;padding-left:18px;font-size:12px;line-height:1.6}.explain-list li+li{margin-top:4px}
+.explain-output h4{font:10px monospace;letter-spacing:1px;color:var(--muted);margin:12px 0 2px;text-transform:uppercase}
+#explain-status:empty{display:none}
+.fl-value{font:11.5px/1.4 ui-monospace,Consolas,monospace;background:#e3eee5;color:#174f37;border-radius:3px;padding:0 4px;white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}

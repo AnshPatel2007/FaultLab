@@ -80,6 +80,20 @@ A dropped record, missing final record, transfer failure, abort or watchdog kill
 cannot produce a PASS. Reports export to HTML, JSON and JUnit, and saved runs replay
 with the VM offline, clearly labelled **REPLAY**.
 
+**Control a live run from any QNX shell.** While an experiment runs, the runner serves it as a
+QNX resource manager. `cat /dev/faultlab/status` shows the phase, fault plan, controller
+state and sensor generation. `echo rearm > /dev/faultlab/control` (or `abort`) goes through
+the same authorization path as the workbench. Each request is recorded as evidence,
+naming the device as its source ([Milestone 15](docs/MILESTONE_15.md)).
+
+**Explain a run, without trusting the AI with numbers (optional).** In the workbench, **Explain
+with Claude** sends one saved report to `claude-opus-5-5`: its checks, metrics and fault plan,
+with no PIDs, addresses or paths. Claude writes the words. FaultLab inserts every number and
+verdict word from the report, highlighted on screen. Any answer that states a number or a
+verdict itself is rejected outright. The verdict badge never changes. This needs
+`pip install anthropic` and an API key, and nothing is sent until you press the button
+([operator guide](docs/OPERATOR_GUIDE.md#ai-explanation-optional)).
+
 <p>
 <img src="docs/images/crash-recovery.png" width="49%" alt="Crash scenario: replacement sensor generation 2 validated, belt held stopped awaiting explicit rearm">
 <img src="docs/images/temperature-bug.png" width="49%" alt="Deliberate temperature-alarm boundary bug caught: normal reply and fresh endpoint FAIL at 80 C">
@@ -130,8 +144,8 @@ outer deadline.
 3.13 and Node.js.
 
 ```powershell
-python -m unittest discover -s tests       # 210 evaluator, registry, packaging, workbench tests
-node --test tests/ui-*.test.cjs            # 84 replay, scenario and service-view tests
+python -m unittest discover -s tests       # 220 evaluator, registry, explainer, packaging, workbench tests
+node --test tests/ui-*.test.cjs            # 86 replay, scenario and service-view tests
 ```
 
 The [judge guide](docs/JUDGE_GUIDE.md) explains how to browse the recorded evidence
@@ -194,9 +208,11 @@ Every command, option and evidence format is documented in the
 Codex helped with architecture proposals, implementation, testing, debugging and
 documentation. Ansh chose the direction, installed and operated the QNX environment,
 reviewed the behavior and shaped the visualization through feedback. Claude Code
-reviewed the project before submission and helped restructure this README. Every reported
-result comes from a recorded QNX execution. AI plays no part in the runtime controller or its
-timing decisions. See the [submission draft](docs/SUBMISSION_DRAFT.md#ai-assistance).
+reviewed the project before submission, restructured this README, and built the
+`/dev/faultlab` resource manager and the optional explainer. Every reported result comes
+from a recorded QNX execution. AI plays no part in the runtime controller, its timing
+decisions or any verdict. The optional in-product explainer only writes prose around values
+that FaultLab inserts. See the [submission draft](docs/SUBMISSION_DRAFT.md#ai-assistance).
 
 ## License
 

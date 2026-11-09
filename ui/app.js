@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const M = globalThis.FaultLabModel;
 const S = globalThis.FaultLabService;
-const state = {token:'',active:null,target:null,scenarios:[],history:[],selected:null,detail:null,events:[],cursor:0,position:15000,playing:false,selection:0,busy:false,refreshing:false,connectionLost:false};
+const state = {token:'',active:null,target:null,scenarios:[],history:[],selected:null,detail:null,events:[],cursor:0,position:15000,playing:false,selection:0,busy:false,refreshing:false,connectionLost:false,explainInfo:null,explain:{run:null,data:null,pending:false,error:'',shown:null}};
 Object.assign(state,{index:M.prepare([]),indexedEvents:null,indexedLength:-1,livePlayback:null,detailAt:0,animation:null,lastPanels:-Infinity,lastChart:-Infinity,replayRate:1,inspectEnd:null});
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const ROLLER_X=[61,154,247,340,433,526,619];  // roller centres in the conveyor SVG
@@ -77,6 +77,7 @@ function renderRun(){
   text('fixture-footnote',service?'Native IPC service / ipc-service-v1':'Conveyor simulation / qnx-vm-v2');
   if(d.config.diagnostic_trace)text('measurement-note','Instrumented diagnostic run. Kernel tracing adds overhead; this run is excluded from normal timing qualification.');
   renderChecks(d.report,d.state==='NOT_STARTED');
+  renderExplain(d);
   if(service){renderService();return;}
   const metrics=d.report?.metrics||{};text('brake-metric',M.metricText(metrics.fault_to_brake_ns));text('stop-metric',M.metricText(metrics.fault_to_stationary_ns));text('gap-metric',M.metricText(metrics.controller_max_gap_ns));text('recovery-metric',M.metricText(metrics.sensor_recovery_ns));
   const anchor=M.faultAnchor(state.index);$('inspect-fault').disabled=live||!anchor;$('inspect-fault').textContent=d.config.hook==='cpu'?'Inspect load onset':'Inspect fault';
@@ -100,6 +101,32 @@ function renderService(){
   if(!view.rows.length)$('timeline').append(node('p',live?'Final case completion times will appear here.':'No valid case completion times were recorded.','hint'));
   text('event-count',`${state.events.length} raw records / ${view.rows.length} measured cases`);
 }
+// Advisory AI explanation. The server substitutes every number and verdict word;
+// this view only displays text (textContent), and the verdict badge above is untouched.
+function renderExplain(d){
+  const e=state.explain,info=state.explainInfo,saved=!!d.report&&d.mode!=='live';
+  $('explain-panel').hidden=!saved;if(!saved)return;
+  if(e.run!==state.selected){e.run=state.selected;e.data=null;e.error='';e.pending=false;e.shown=null;loadExplanation(state.selected);}
+  const ok=!!info?.available;
+  $('explain-button').disabled=!ok||e.pending;
+  text('explain-button',e.pending?'Asking Claude…':e.data?'Explain again':'Explain with Claude');
+  text('explain-consent',!info?'Checking whether AI explanations are available…':ok?`Sends this run's contract results, metrics and fault plan to Anthropic (${info.model}). No addresses, PIDs or file paths are sent. Nothing is sent until you press the button.`:`AI explanations are optional and not set up here. ${info.detail}`);
+  text('explain-status',e.error||'');
+  const key=e.data?`${e.data.created_utc}|${e.data.prompt_sha256}`:null;if(key===e.shown)return;e.shown=key;
+  $('explain-output').hidden=!e.data;if(!e.data)return;
+  const seg=e.data.segments;
+  $('explain-summary').replaceChildren(...explainParts(seg?.summary,e.data.summary));
+  for(const [id,items,parts] of [['explain-points',e.data.points,seg?.points],['explain-next',e.data.next_steps,seg?.next_steps]]){$(id).replaceChildren(...items.map((item,i)=>{const li=node('li');li.append(...explainParts(parts?.[i],item));return li;}));}
+  $('explain-next-title').hidden=!e.data.next_steps.length;
+  text('explain-meta',`Highlighted values were inserted by FaultLab from this run's report. ${e.data.model}${e.data.fallback_used?' (server-side fallback)':''} · ${e.data.created_utc} · FaultLab verdict: ${d.report.verdict}. Advisory text; evidence and verdict are unchanged.`);
+}
+// Model words as text nodes; FaultLab-inserted values as marked spans (never innerHTML).
+function explainParts(parts,plain){if(!Array.isArray(parts))return [document.createTextNode(plain)];return parts.map(p=>{if(!p.faultlab)return document.createTextNode(p.text);const v=node('span',p.text,'fl-value');v.title='Inserted by FaultLab from report.json';return v;});}
+async function loadExplanation(id){try{const value=await api(`/api/runs/${id}/explanation`);if(state.explain.run===id&&value.explanation){state.explain.data=value.explanation;if(state.detail)renderExplain(state.detail);}}catch(error){/* no cached explanation */}}
+async function requestExplanation(){const e=state.explain,id=state.selected;if(!id||e.pending)return;e.pending=true;e.error='';renderExplain(state.detail);
+  try{const value=await api(`/api/runs/${id}/explain`,{consent:true,refresh:!!e.data});if(e.run===id)e.data=value.explanation;}
+  catch(error){if(e.run===id)e.error=`No explanation: ${error.message} The report is unaffected.`;}
+  finally{if(e.run===id){e.pending=false;if(state.detail)renderExplain(state.detail);}}}
 function renderChecks(report,notStarted=false){const body=$('checks');body.replaceChildren();if(!report){const row=node('tr');const td=node('td',notStarted?'This experiment did not start. There are no QNX measurements or contract results for it.':'Collecting target evidence. No final verdict is claimed while the experiment is running.','pending');td.colSpan=4;row.append(td);body.append(row);return;}for(const check of report.checks){const row=node('tr');row.append(node('td',M.label(check.name)),node('td',check.verdict,`check-verdict ${check.verdict}`),node('td',check.measured_ns!=null?`${M.metricText(check.measured_ns)} / ${check.comparison==='at_least'?'>= ':'<= '}${M.metricText(check.limit_ns)}`:'—'),node('td',check.detail));body.append(row);}}
 function preparePlayback(){
   if(state.indexedEvents!==state.events||state.indexedLength!==state.events.length){
@@ -498,5 +525,5 @@ function bindFocus(){
   });
   setFocus(location.hash==='#focus');
 }
-async function boot(){bindFocus();try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(!state.selected){const preferred=state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened')||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id);}setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
+async function boot(){bindFocus();$('explain-button').addEventListener('click',requestExplanation);api('/api/explain').then(info=>{state.explainInfo=info;if(state.detail)renderExplain(state.detail);}).catch(()=>{state.explainInfo={available:false,detail:'Availability unknown.'};});try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(!state.selected){const preferred=state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened')||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id);}setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
 boot();

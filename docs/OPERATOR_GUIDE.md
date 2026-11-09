@@ -383,6 +383,46 @@ is idle, `tests/target-boundaries.ps1` tests storage startup guards using explic
 API fault injection and recovery after terminating an owned host collector.
 See [Milestone 8](MILESTONE_8.md) for acceptance rules and limits.
 
+## AI explanation (optional)
+
+FaultLab can ask Claude to explain one saved run in plain language. This is optional,
+off by default, and never part of evaluation.
+
+```powershell
+pip install anthropic                     # optional; FaultLab itself needs no packages
+$env:ANTHROPIC_API_KEY = '<your key>'     # or sign in once with `ant auth login`
+python host\explain.py artifacts\<run-id> --facts   # print exactly what would be sent (no network)
+python host\explain.py artifacts\<run-id>           # explain; result cached in explanation.json
+```
+
+In the workbench, the **AI explanation** panel below the contract results has an
+**Explain with Claude** button. The panel says what will be sent, and nothing is sent until
+you press the button. The request goes from `host/explain.py`:
+
+- **What is sent.** The evaluator's contract results and metrics, plus the run's fault
+  plan, as a facts table. PIDs, IP addresses, file paths and e-mail addresses are removed,
+  and check details are truncated. `--facts` prints the exact input.
+- **Model.** `claude-opus-5-5`, with adaptive thinking at `medium` effort. The output uses
+  a strict JSON schema: a summary, up to six points and up to three next experiments.
+  Server-side fallbacks are enabled (`fallbacks: "default"`), so a request the model
+  declines can be retried on Anthropic's recommended fallback model. The panel says
+  when that happened.
+- **Numbers and verdicts come only from FaultLab.** Claude must cite values as
+  `{{fact:KEY}}`, contract results as `{{check:NAME}}`, and the run verdict as `{{verdict}}`.
+  FaultLab substitutes the real values and highlights them in the panel. The whole
+  answer is rejected, and nothing is saved, if Claude's own text contains any of these:
+  - a digit or a number word;
+  - a verdict verb (pass, failed, inconclusive…);
+  - an unknown placeholder.
+- **The verdict cannot change.** The verdict badge and the report never read the explanation.
+  A cached `explanation.json` is reused only for the identical report and prompt, and its
+  stored verdict is ignored in favour of the report's.
+- **Failures are explicit.** Missing package, missing credentials, a refusal, a cut-off
+  answer or a rejected template are shown as "No explanation: …". The report is unaffected.
+
+`POST /api/runs/<id>/explain` requires the session token, a same-origin request and
+`{"consent": true}`. Only one explanation runs at a time.
+
 ## Prerequisites and paths
 
 | Component | Tested configuration |

@@ -18,6 +18,7 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 from evaluate import evaluate_directory
+import explain
 from reporting import html_report, junit_report, reproduce
 from service import (CASES as SERVICE_CASES, INT_FIELDS as SERVICE_INTS, NS_FIELDS as SERVICE_NS, duration,
                      SERVICE_CONTRACTS, SERVICE_BINARIES, SERVICE_CATALOG)
@@ -156,6 +157,8 @@ class Workbench:
         self.sdp = Path(sdp or Path.home()/"qnx800")
         self.token = secrets.token_urlsafe(32)
         self.lock, self.control_lock = threading.RLock(), threading.Lock()
+        # Optional AI explanations: one request at a time; tests inject a fake client.
+        self.explain_lock, self.explain_client = threading.Lock(), None
         self.active = None
         self.jobs, self.event_cache, self.report_cache = {}, {}, {}
         self.directory_cache = {}
@@ -567,6 +570,36 @@ class Workbench:
             with self.lock:
                 self.active = None
 
+    def saved_explanation(self, run_id):
+        """The cached advisory explanation for this exact report, if one exists."""
+        report = self.report(run_id)
+        if report is None:
+            return {"explanation": None}
+        path = self.directory(run_id)
+        return {"explanation": explain.cached(path, report, read_json(path/"config.json", {}))}
+
+    def explain_run(self, run_id, body):
+        """Ask Claude for an advisory explanation. Never changes evidence or verdicts."""
+        if body.get("consent") is not True:
+            raise RequestError("Explicit consent is required before anything is sent to Anthropic.")
+        report = self.report(run_id)
+        if report is None:
+            raise RequestError("Explanations are available for saved runs with final evidence.", 409)
+        if self.explain_client is None:
+            ok, detail = explain.available()
+            if not ok:
+                raise RequestError(detail, 503)
+        if not self.explain_lock.acquire(blocking=False):
+            raise RequestError("Another explanation is in progress.", 409)
+        try:
+            path = self.directory(run_id)
+            return {"explanation": explain.explain(path, report, read_json(path/"config.json", {}),
+                                                   client=self.explain_client, refresh=body.get("refresh") is True)}
+        except explain.ExplainError as error:
+            raise RequestError(str(error), 502) from error
+        finally:
+            self.explain_lock.release()
+
     def control(self, run_id, action):
         self.directory(run_id)
         if action not in {"abort", "rearm"}:
@@ -674,6 +707,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(FIXTURES)
         if not mutate and url.path == "/api/services":
             return self.send(SERVICE_CATALOG)
+        if not mutate and url.path == "/api/explain":
+            ok, detail = (True, "Test client") if app.explain_client is not None else explain.available()
+            return self.send({"available": ok, "detail": detail, "model": explain.MODEL})
         if url.path == "/api/runs":
             return self.send(app.start(body), 202) if mutate else self.send(app.history())
         if not mutate and url.path == "/api/compare":
@@ -686,6 +722,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(app.control(run_id, action))
             if mutate and action == "fetch":
                 return self.send(app.fetch(run_id), 202)
+            if mutate and action == "explain":
+                return self.send(app.explain_run(run_id, body))
+            if not mutate and action == "explanation":
+                return self.send(app.saved_explanation(run_id))
             if not mutate and not action:
                 return self.send(app.run_detail(run_id))
             if not mutate and action == "events":
