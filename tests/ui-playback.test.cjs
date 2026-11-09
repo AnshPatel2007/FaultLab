@@ -311,3 +311,16 @@ test('instrumented runs are excluded from normal matched comparison choices',()=
   assert.equal(h.elements.get('compare-first').options.length,1);
   assert.equal(h.elements.get('compare-first').options[0].value,'normal');
 });
+test('sensor legend highlights the meaning that applies at the replay time',()=>{
+  const h=harness();
+  const start=100000000000000000n,ev=(role,event,ms,a='0',b='0',c='0',generation=1)=>({role,event,time_ns:String(start+BigInt(ms)*1000000n),generation,receive_sequence:ms+1,a,b,c,d:'0'});
+  const events=[ev('runner','run_start',0),ev('sensor','ready',0,'100','5','30'),ev('controller','state',0,'1'),ev('plant','plant_state',0,'500000','0'),
+    ev('runner','fault_requested',5000,'2','100'),ev('sensor','hook_after',5001),ev('runner','fault_released',8000,'100'),ev('runner','measurement_end',15000)];
+  h.ctx.legendEvents=events;
+  h.run(`state.selected='legend';state.events=legendEvents;state.detail={run_id:'legend',mode:'replay',fixture:'conveyor',config:{hook:'after',profile:'hardened'},reproduce:''};`);
+  const classes=()=>Object.fromEntries(['ready','paused','lost','new'].map(k=>[k,h.elements.get(`legend-${k}`).attributes.class]));
+  h.run(`state.index=M.prepare(state.events);renderScenario(2000);`);
+  assert.equal(classes().ready,'legend-item active');assert.equal(classes().paused,'legend-item');
+  h.run(`renderScenario(6000);`);
+  assert.equal(classes().paused,'legend-item active pulse');assert.equal(classes().ready,'legend-item');
+});

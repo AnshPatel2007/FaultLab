@@ -260,6 +260,11 @@ function renderScenario(position){
   text('ipc-token-label',token.label);$('ipc-token-label').className=`ipc-token-label ${token.tone}`;
   $('ipc-track').setAttribute('class',`ipc-track ${token.mode} ${token.tone}${moving&&!reducedMotion.matches?'':' still'}`);
   $('ipc-track').setAttribute('visibility',token.mode==='hidden'?'hidden':'visible');
+  // Legend: highlight the meaning that applies to the sensor right now.
+  const legendKey=['stalled','slow'].includes(view.sensorState)?'paused':view.sensorState==='crashed'?'lost':
+    view.sensorState==='replacement'?'new':view.sensorState==='unmeasured'?null:'ready';
+  for(const key of ['ready','paused','lost','new'])
+    $(`legend-${key}`).setAttribute('class',`legend-item${key===legendKey?' active':''}${key===legendKey&&key==='paused'&&!reducedMotion.matches?' pulse':''}`);
   // Pulsing ring: a suspended sensor, or a replacement not yet validated by fresh samples.
   const ring=$('sensor-ring'),pulsing=['stalled','slow'].includes(view.sensorState)||view.sensorState==='replacement'&&!view.recovered;
   ring.setAttribute('visibility',pulsing?'visible':'hidden');

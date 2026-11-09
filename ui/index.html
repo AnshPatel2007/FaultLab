@@ -27,6 +27,16 @@
       <path id="sensor-beam" d="M340 76v29" stroke="#178258" stroke-dasharray="3 4"/>
       <use id="parcel" href="#parcel-shape" transform="translate(42 53)" visibility="hidden"/>
       <g id="brake-callout" visibility="hidden" font-family="monospace"><text id="brake-callout-1" y="74" font-size="13" font-weight="700"></text><text id="brake-callout-2" y="92" font-size="11" fill="#587465"></text></g>
+      <!-- What the drawn sensor means. Sits above the parcel path (parcel top is y=53). -->
+      <g id="sensor-legend" font-family="monospace" font-size="10.5" fill="#4d6858" aria-label="Sensor legend">
+        <rect x="436" y="2" width="240" height="49" rx="4" fill="#f8faf7" stroke="#cfd9cd"/>
+        <text x="444" y="13" font-size="9" font-weight="700" letter-spacing=".8" fill="#587465">SENSOR = QNX PROCESS</text>
+        <g id="legend-ready" class="legend-item"><circle cx="448" cy="23" r="3.5" fill="#178258"/><text x="456" y="26">answering</text></g>
+        <g id="legend-paused" class="legend-item"><circle cx="531" cy="23" r="3.5" fill="#b07327"/><circle class="legend-ring" cx="531" cy="23" r="6.5" fill="none" stroke="#b07327" stroke-width="1.5"/><text x="542" y="26">paused / slow reply</text></g>
+        <g id="legend-lost" class="legend-item"><path d="M445 33l6 6m0-6l-6 6" stroke="#b63d37" stroke-width="2"/><text x="456" y="39">process lost</text></g>
+        <g id="legend-new" class="legend-item"><text x="542" y="39" font-weight="700" fill="#467c99">GEN 2</text><text x="580" y="39">new process</text></g>
+        <text x="444" y="48.5" font-size="8.5" fill="#7d8d78">faults are timed by QNX, not by the parcel</text>
+      </g>
       <text id="sensor-label" x="340" y="20" text-anchor="middle" fill="#587465" font-size="11" font-family="monospace">SENSOR SERVICE</text>
       <text id="scene-brake" x="32" y="20" fill="#177452" font-size="11" font-family="monospace">NO MEASUREMENTS</text>
       <g id="sensor-cross" visibility="hidden" stroke="#b63d37" stroke-width="3"><path d="M330 51l20 20m0-20l-20 20"/></g>

@@ -53,6 +53,9 @@ rearm unchecked. Press **Run on QNX**. Show LIVE status, the measured stop, run
 ID, then the actual final contract result. Allow the 15-second guest observation
 and final retrieval to finish. Any cut over retrieval must be visibly labelled
 “collection interval shortened”; do not alter displayed guest timing.
+At the fault, briefly point at the legend beside the sensor: it switches to
+**paused / slow reply**. The drawn sensor is a QNX process, not a photo-eye; the
+parcel passing under it triggers nothing.
 
 > This browser launches real processes in a QNX 8 virtual machine; QNX owns the
 > fault timing and cleanup. At five seconds the sensor receives a request but

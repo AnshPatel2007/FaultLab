@@ -141,3 +141,9 @@ body.focus .comparison-measure{font-size:13px}
 .ipc-track.slow .ipc-token{fill:#b07327;transform:translateX(268px);animation:ipc-slow 2s ease-in-out infinite}
 @keyframes ipc-slow{0%,6%{transform:translateX(0);fill:#177452}30%{transform:translateX(268px);fill:#177452}36%,74%{transform:translateX(268px);fill:#b07327}96%,100%{transform:translateX(0);fill:#b07327}}
 .race-status.running{color:#4d6858}
+/* Sensor legend: the meaning that applies right now is bold; the others are dimmed */
+.legend-item{opacity:.5;transition:opacity .2s}
+.legend-item.active{opacity:1}
+.legend-item.active text{font-weight:700;fill:#20382d}
+.legend-item.pulse .legend-ring{animation:sensor-pulse 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.legend-item{transition:none}.legend-item.pulse .legend-ring{animation:none}}
