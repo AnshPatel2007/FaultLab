@@ -55,6 +55,21 @@ Source: [official rules](https://qnx.devpost.com/rules). Recheck before submissi
 - [ ] Fill Devpost fields, repository/video URLs, and optional tutorial URL; preview and submit.
 - [ ] Retain the submission confirmation, exact source/evidence hashes and video URL.
 
+### Codelab bonus (Best Codelab/Tutorial)
+
+The codelab is ready at `docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md`, in
+the QNX claat format. Its outputs were captured on the VM on November 9, 2026. Its
+`server.c` and `client.c` are built with `-Werror` in the normal CMake build.
+
+- [ ] Publish the FaultLab repository, then replace the TODO comment in the codelab's
+  "Go further" section with the repository link.
+- [ ] Optional: preview it with QNX's claat fork
+  (`claat export -f html -o docs ./markdown/qnx-bounded-msgsend/qnx-bounded-msgsend.md`).
+- [ ] Fork `github.com/qnx/codelabs` and create the branch `qnx-bounded-msgsend`. Add only
+  `markdown/qnx-bounded-msgsend/qnx-bounded-msgsend.md`; the code is embedded in it.
+  Open the pull request.
+- [ ] Put the codelab or pull-request URL in the Devpost tutorial field.
+
 No repository, video or Devpost entry is published by the packet builder.
 
 Repository URL: unset. Video URL: unset. Tutorial URL: unset.

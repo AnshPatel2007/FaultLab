@@ -47,3 +47,11 @@ foreach(program runner sensor controller plant load)
 endforeach()
 # The runner also serves /dev/faultlab (QNX resource manager: status and control).
 target_sources(faultlab_runner PRIVATE src/runner_resmgr.c)
+
+# Codelab programs (docs/codelab/qnx-bounded-msgsend): built with -Werror so the tutorial stays honest.
+foreach(program server client)
+    add_executable(codelab_${program} docs/codelab/qnx-bounded-msgsend/${program}.c)
+    target_compile_definitions(codelab_${program} PRIVATE _QNX_SOURCE=1)
+    target_compile_options(codelab_${program} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    set_target_properties(codelab_${program} PROPERTIES OUTPUT_NAME ${program} RUNTIME_OUTPUT_DIRECTORY codelab)
+endforeach()

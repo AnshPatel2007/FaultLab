@@ -196,6 +196,7 @@ Every command, option and evidence format is documented in the
 | Review the project in five minutes | [Judge guide](docs/JUDGE_GUIDE.md) |
 | Set up a new Windows host and QNX VM | [Fresh setup](docs/FRESH_SETUP.md) |
 | Test your own C service | [Service integration tutorial](docs/SERVICE_INTEGRATION.md) |
+| Learn bounded QNX message passing from scratch (codelab) | [Bound QNX Message Passing with TimerTimeout](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md) |
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
 | Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
