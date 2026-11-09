@@ -91,7 +91,7 @@ if (-not $FetchRunId) {
     & $scp @sshOptions @binaries "${destination}:$deployment/"
     if ($LASTEXITCODE -ne 0) { throw 'SCP deployment failed' }
     $binaryHashes = @($binaries | ForEach-Object {$hash=Get-FileHash -LiteralPath $_ -Algorithm SHA256; @{file=(Split-Path $_ -Leaf); sha256=$hash.Hash.ToLowerInvariant()}})
-    $sourceFiles = @('CMakeLists.txt','cmake/qnx-x86_64.cmake','src/conveyor.h','src/conveyor_common.c','src/runner.c','src/sensor.c','src/controller.c','src/plant.c','src/load.c','host/evaluate.py','host/contracts.py','scripts/run-conveyor.ps1','scripts/common.ps1','scripts/build.ps1')
+    $sourceFiles = @('CMakeLists.txt','cmake/qnx-x86_64.cmake','src/conveyor.h','src/conveyor_common.c','src/runner.c','src/runner_resmgr.c','src/runner_resmgr.h','src/sensor.c','src/controller.c','src/plant.c','src/load.c','host/evaluate.py','host/contracts.py','scripts/run-conveyor.ps1','scripts/common.ps1','scripts/build.ps1')
     if ($DiagnosticTrace) { $sourceFiles += @('src/conveyor_trace.c','host/trace_correlate.py') }
     $sourceHashes = @($sourceFiles | ForEach-Object {$hash=Get-FileHash -LiteralPath (Join-Path $ProjectRoot $_) -Algorithm SHA256; @{file=$_; sha256=$hash.Hash.ToLowerInvariant()}})
     [ordered]@{schema_version=1; run_id=$runId; milestone='cpu-diagnostics'; target=$TargetAddress;

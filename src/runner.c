@@ -1,4 +1,5 @@
 #include "conveyor.h"
+#include "runner_resmgr.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -36,6 +37,8 @@ struct run {
     unsigned attempts, restart_failures, restart_failure_mode;
     int restart_pending, endpoint_sent, recovery_ok, restart_exhausted;
     int failed, controller_running, hook, rearm_ms, aborted;
+    int controller_state, control_device;   /* latest controller state; /dev/faultlab attached */
+    int64_t plant_speed;                     /* latest measured plant speed, um/s */
     unsigned load_count;
     const char *directory;
 };
@@ -184,7 +187,10 @@ static void drain(struct run *run, int cleaning)
             } else if (event.type == CV_LOAD_END && role >= CV_LOAD0) {
                 child->load_ended = event.d == 0;
             } else if (event.type == CV_ERROR) { run->failed = 1; }
-            else if (role == CV_CONTROLLER && event.type == CV_STATE) { run->controller_running = event.a == CV_RUNNING; }
+            else if (role == CV_CONTROLLER && event.type == CV_STATE) {
+                run->controller_running = event.a == CV_RUNNING;
+                run->controller_state = (int)event.a;
+            }
             else if (role == CV_CONTROLLER && event.type == CV_SENSOR_CONNECT_FAILED) {
                 struct child *sensor = &run->children[CV_SENSOR];
                 if (sensor->pid == event.a && sensor->generation == event.c && !sensor->reaped && sensor->kill_reason == 0) {
@@ -195,7 +201,8 @@ static void drain(struct run *run, int cleaning)
             else if (role == CV_CONTROLLER && event.type == CV_SENSOR_VALIDATED && event.a > 1 &&
                      event.a == run->children[CV_SENSOR].generation && event.b == run->children[CV_SENSOR].pid &&
                      event.c >= CV_VALID_SAMPLES && run->endpoint_sent) { run->recovery_ok = 1; }
-            else if (role == CV_PLANT && event.type == CV_PLANT_STATE && run->start == 0) {
+            if (role == CV_PLANT && event.type == CV_PLANT_STATE) { run->plant_speed = event.a; }
+            if (role == CV_PLANT && event.type == CV_PLANT_STATE && run->start == 0) {
                 if (event.a == CV_SPEED && event.c == 0 && run->controller_running) {
                     if (run->moving_since == 0) { run->moving_since = event.time_ns; }
                     if (event.time_ns - run->moving_since >= 100 * CV_MS) {
@@ -333,6 +340,35 @@ static int consume_marker(const char *directory, const char *name)
     return unlink(path) == 0;
 }
 
+/* Text snapshot for `cat /dev/faultlab/status`; refreshed every runner cycle. */
+static void publish_status(const struct run *run, const struct plan *plan, const char *phase, uint64_t elapsed)
+{
+    static const char *const states[] = {"DISARMED", "RUNNING", "STOP_LATCHED", "RECOVERING"};
+    static const char *const hooks[] = {"none", "stall before MsgReceive", "stall after MsgReceive",
+                                        "crash", "cpu pressure, no sensor fault", "slow reply"};
+    char text[512];
+    const int state = run->controller_state;
+    char fault[96];
+    if (plan->hook == 0 || plan->hook == 4) {   /* none / cpu: no sensor fault in the plan */
+        (void)snprintf(fault, sizeof(fault), "%s", hooks[plan->hook]);
+    } else if (plan->hook == 3) {               /* crash: no release, recovery is a new process */
+        (void)snprintf(fault, sizeof(fault), "crash at %u ms", plan->fault_ms);
+    } else {
+        (void)snprintf(fault, sizeof(fault), "%s at %u ms until %u ms", hooks[plan->hook], plan->fault_ms, plan->release_ms);
+        if (plan->hook == 5) {
+            const size_t used = strlen(fault);
+            (void)snprintf(fault + used, sizeof(fault) - used, ", %" PRId64 " ms per reply", plan->delay_ns / (int64_t)CV_MS);
+        }
+    }
+    const int length = snprintf(text, sizeof(text),
+        "run %s\nphase %s\nelapsed_ms %" PRIu64 "\nfault %s\ncontroller %s\nsensor_generation %u\n"
+        "plant_speed_um_s %" PRId64 "\ncontrol: echo rearm|abort > /dev/faultlab/control\n",
+        strrchr(run->directory, '/') + 1, phase, run->start ? elapsed / CV_MS : 0, fault,
+        state >= 0 && state <= 3 ? states[state] : "UNKNOWN",
+        run->children[CV_SENSOR].generation, run->plant_speed);
+    if (length > 0) { fl_resmgr_publish(text, (size_t)length < sizeof(text) ? (size_t)length : sizeof(text) - 1); }
+}
+
 static int run_experiment(const char *directory, const struct plan *plan)
 {
     const int hook = plan->hook, rearm_ms = plan->rearm_ms;
@@ -347,6 +383,12 @@ static int run_experiment(const char *directory, const struct plan *plan)
         (run.events = fopen(path, "w")) == NULL) { return 2; }
     (void)fcntl(fileno(run.events), F_SETFD, FD_CLOEXEC);
     (void)signal(SIGPIPE, SIG_IGN);
+    /* /dev/faultlab is an extra control path; marker-file controls keep working without it. */
+    run.control_device = fl_resmgr_start() == 0;
+    if (!run.control_device) {
+        fprintf(stderr, "faultlab: /dev/faultlab unavailable (%s); marker-file controls still work\n", strerror(errno));
+    }
+    publish_status(&run, plan, "preparing", 0);
     const uint64_t ready_deadline = cv_now() + 3000 * CV_MS;
     for (unsigned cpu = 0; cpu < run.load_count; ++cpu) {
         if (launch(&run, (enum cv_role)(CV_LOAD0 + cpu)) == -1) { run.failed = 1; }
@@ -387,14 +429,20 @@ static int run_experiment(const char *directory, const struct plan *plan)
     while (!run.failed && cv_now() - run.start < CV_DURATION_MS * CV_MS) {
         drain(&run, 0);
         const uint64_t elapsed = cv_now() - run.start;
+        publish_status(&run, plan, hook == 0 || hook == 4 ? "observing" :
+                       elapsed < (uint64_t)plan->fault_ms * CV_MS ? "before-fault" :
+                       (hook == 3 ? run.children[CV_SENSOR].generation > 1 :
+                        elapsed >= (uint64_t)plan->release_ms * CV_MS) ? "after-fault" : "fault-active", elapsed);
+        const enum fl_request device = run.control_device ? fl_resmgr_take_request() : FL_REQUEST_NONE;
 #ifdef FAULTLAB_DIAGNOSTIC_TRACE
         if (!trace_started && elapsed >= (plan->fault_ms - 500) * CV_MS) {
             trace_logger = cv_trace_start(directory);
             trace_started = 1;
         }
 #endif
-        if (consume_marker(directory, "abort.request")) {
-            emit(&run, CV_ABORTED, 0, 0, 0, 0); run.aborted = 1; run.failed = 1; break;
+        /* aborted a: 0 marker file, 1 /dev/faultlab. */
+        if (device == FL_REQUEST_ABORT || consume_marker(directory, "abort.request")) {
+            emit(&run, CV_ABORTED, device == FL_REQUEST_ABORT, 0, 0, 0); run.aborted = 1; run.failed = 1; break;
         }
         if ((hook == 1 || hook == 2 || hook == 3 || hook == 5) && !fault_sent && elapsed >= (uint64_t)plan->fault_ms * CV_MS) {
             run.fault_time = emit(&run, CV_FAULT_REQUESTED, hook, run.children[CV_SENSOR].pid, 0, 0);
@@ -416,15 +464,17 @@ static int run_experiment(const char *directory, const struct plan *plan)
             released = 1;
         }
         restart_tick(&run);
-        const int requested = consume_marker(directory, "rearm.request");
+        /* rearm_requested a: 1 marker file, 2 scheduled, 3 /dev/faultlab. */
+        const int requested = device == FL_REQUEST_REARM ? 3 : consume_marker(directory, "rearm.request");
         if (requested || (rearm_ms > 0 && !rearm_sent && elapsed >= (uint64_t)rearm_ms * CV_MS)) {
-            emit(&run, CV_REARM_REQUESTED, requested ? 1 : 2, 0, 0, 0);
+            emit(&run, CV_REARM_REQUESTED, requested ? requested : 2, 0, 0, 0);
             (void)send_command(&run, CV_CONTROLLER, CV_REARM, 0);
             rearm_sent = 1;
         }
         (void)cv_sleep_until(cv_now() + CV_PERIOD);
     }
     emit(&run, CV_MEASUREMENT_END, run.failed, run.aborted, 0, 0);
+    publish_status(&run, plan, run.aborted ? "aborted, cleaning up" : "cleanup", cv_now() - run.start);
     cleanup(&run);
 #ifdef FAULTLAB_DIAGNOSTIC_TRACE
     cv_trace_finish(directory, trace_logger);

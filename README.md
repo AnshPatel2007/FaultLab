@@ -97,6 +97,7 @@ Every experiment runs as native QNX processes. The Windows host only builds, dep
 | `SCHED_FIFO` priorities 20 / 30 / 40 / 50 / 5, verified at startup | every target process | A process that is not granted its priority exits, and the run cannot pass |
 | `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET)` | `src/load.c` | CPU-pressure workers are pinned one per vCPU, and the pinning is verified |
 | `SIGSTOP` + `waitpid(..., WUNTRACED)` | `src/runner.c`, `src/ipc_check.c` | Each fault is observed taking effect before FaultLab measures the response |
+| Resource manager: `resmgr_attach`, `dispatch_block`/`dispatch_handler`, `iofunc_read_verify`/`iofunc_write_verify`, `resmgr_msgget` | `src/runner_resmgr.c` | The active run serves `/dev/faultlab/status` (`cat`) and `/dev/faultlab/control` (`echo rearm\|abort`). Status reads inherit the reader's priority and never preempt the conveyor |
 | `TraceEvent`, `tracelogger`, `traceprinter` | `src/conveyor_trace.c`, `host/trace_correlate.py` | The kernel confirms which blocking state the controller was in |
 | `CLOCK_MONOTONIC` | everywhere | Deadlines are measured on the guest clock, never the host |
 
@@ -184,7 +185,7 @@ Every command, option and evidence format is documented in the
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
 | Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
-| Follow the development history | [Milestones 1–14](docs/MILESTONE_1.md), latest: [fault plan, slow reply, error paths](docs/MILESTONE_14.md) |
+| Follow the development history | [Milestones 1–15](docs/MILESTONE_1.md), latest: [`/dev/faultlab` resource manager](docs/MILESTONE_15.md) |
 
 <img src="docs/images/kernel-trace.png" width="70%" alt="Kernel trace report: application events joined to tracelogger records; controller observed in THREPLY state">
 

@@ -133,6 +133,51 @@ run ID:
 .\scripts\control-conveyor.ps1 -RunId <run-id> -Action abort
 ```
 
+### `/dev/faultlab`: the run as a QNX resource manager
+
+While an experiment runs, its runner also serves two paths through the QNX resource
+manager framework (`src/runner_resmgr.c`). Any QNX shell tool can use them, without
+FaultLab's host side:
+
+```sh
+cat /dev/faultlab/status            # live snapshot: run, phase, guest elapsed time,
+                                    # fault plan, controller state, sensor generation, speed
+echo rearm > /dev/faultlab/control  # same as -Action rearm
+echo abort > /dev/faultlab/control  # same as -Action abort
+```
+
+```text
+run conveyor-resmgr-rearm-20261109T014603Z
+phase after-fault
+elapsed_ms 5320
+fault crash at 5000 ms
+controller RECOVERING
+sensor_generation 2
+plant_speed_um_s 0
+control: echo rearm|abort > /dev/faultlab/control
+```
+
+From the host, `control-conveyor.ps1 -Via resmgr` writes to the device instead of
+dropping a marker file. It writes only if `/dev/faultlab/status` names the run you asked for.
+
+- **Mode and permissions.** `status` is read-only (0444). `control` is write-only for
+  root (0200). Anything other than `rearm` or `abort` (≤ 16 bytes) is rejected with
+  `EINVAL`.
+- **Evidence.** A device request is recorded like any other:
+  `rearm_requested a=3` or `aborted a=1`. Marker files record `a=1` and `a=0`. The
+  controller still decides whether a rearm is authorized, and an early rearm is
+  rejected exactly as before.
+- **Lifetime.** The paths exist only while an experiment runs. The guest
+  watchdog's target lock allows one experiment at a time. They vanish when the
+  experiment process exits, even after a crash, because that process owns the
+  pathname.
+- **Priority.** The channel keeps QNX priority inheritance, so a status read runs at
+  the reader's priority. A shell `cat` at priority 10 is served at 10. It cannot
+  preempt the runner (20) or the conveyor processes (30–50). `pidin` shows the
+  thread RECEIVE-blocked at priority 10 between reads.
+- **Fallback.** If the paths cannot be attached, the runner logs that on stderr and
+  marker-file controls keep working.
+
 The launch SSH connection closes immediately. A separate guest watchdog owns
 the run's process group and enforces a 23-second outer deadline. Losing SSH does
 not grant more runtime. If retrieval is interrupted, fetch the same run later:

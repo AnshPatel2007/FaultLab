@@ -45,3 +45,5 @@ foreach(program runner sensor controller plant load)
     target_link_libraries(faultlab_${program} PRIVATE faultlab_conveyor)
     target_compile_options(faultlab_${program} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
+# The runner also serves /dev/faultlab (QNX resource manager: status and control).
+target_sources(faultlab_runner PRIVATE src/runner_resmgr.c)

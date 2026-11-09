@@ -155,7 +155,7 @@ implemented.
 | fault_requested | hook (1 before, 2 after) | sensor PID | 0 | 0 |
 | fault_stopped | child role | PID | stop signal | 0 |
 | fault_released | sensor PID | 0 | 0 | 0 |
-| rearm_requested | source (1 marker, 2 scheduled) | 0 | 0 | 0 |
+| rearm_requested | source (1 marker, 2 scheduled, 3 `/dev/faultlab`, Milestone 15) | 0 | 0 | 0 |
 | rearm_rejected | controller state | valid sample count | 0 | 0 |
 | final | process result | final dropped count | actual priority | 0 |
 | child_exit | child role | PID | exit code or negative signal | cleanup flag |

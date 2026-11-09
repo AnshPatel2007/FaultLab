@@ -57,6 +57,14 @@ test('recovery, accepted rearm, and backward seeking cannot reveal future outcom
   assert.equal(rewound.stages.some(([,p])=>p&&p.ms>4999),false);
   assert.equal(M.scenario(index,20000).sensorState,'released'); // Cleanup exit excluded.
 });
+test('a rearm or abort written to /dev/faultlab is named only when the runner recorded that source',()=>{
+  const viaDevice=fixture().map(p=>p.event==='rearm_requested'?{...p,a:'3'}:p);
+  assert.match(M.scenario(M.prepare(viaDevice),11010).detail,/written to \/dev\/faultlab\/control/);
+  for(const source of ['1','2'])assert.doesNotMatch(M.scenario(M.prepare(fixture().map(p=>p.event==='rearm_requested'?{...p,a:source}:p)),11010).detail,/faultlab/);
+  const aborted=a=>fixture().filter(p=>BigInt(p.time_ns)<start+6000000000n).concat([e('runner','aborted',6000,{a})]);
+  assert.match(M.scenario(M.prepare(aborted('1')),6000).detail,/abort was recorded from \/dev\/faultlab\/control/);
+  assert.doesNotMatch(M.scenario(M.prepare(aborted('0')),6000).detail,/faultlab/);
+});
 test('baseline plant can brake from its lease before the controller returns',()=>{
   const events=fixture().filter(x=>!['fault_detected','brake_applied','stationary'].includes(x.event)&&!(x.event==='state'&&x.a==='2'));
   events.push(e('plant','brake_applied',5200,{a:'6',b:'500000',c:'2600000'}),e('plant','stationary',5300,{a:'2625000'}));

@@ -181,9 +181,9 @@
     if(brake){phase='Braking';tone='warning';detail=Number(brake.event.a)===6?'The plant lease expired; the independent plant applied its brake.':'The plant recorded a brake command.';}
     if(stopped){phase='Stopped · waiting for recovery';tone='warning';detail='The plant has recorded zero speed. Recovery does not automatically rearm it.';}
     if(recovered&&Number(controller?.event.a)===3){phase='Recovered · awaiting rearm';tone='recovered';detail='Fresh sensor samples are validated. An explicit accepted rearm is required to move again.';}
-    if(rearmed&&Number(controller?.event.a)===1){phase='Rearmed · conveyor running';tone='normal';detail='QNX accepted the rearm request. Motion follows subsequent plant measurements.';}
+    if(rearmed&&Number(controller?.event.a)===1){phase='Rearmed · conveyor running';tone='normal';detail=`QNX accepted the rearm request${Number(rearmRequest?.event.a)===3?' written to /dev/faultlab/control':''}. Motion follows subsequent plant measurements.`;}
     if(exhausted){phase='Recovery exhausted · stop held';tone='fault';detail='The supervisor recorded that its restart budget was exhausted.';}
-    if(aborted){phase='Experiment aborted';tone='fault';detail='An abort was recorded. Only received plant measurements are shown.';}
+    if(aborted){phase='Experiment aborted';tone='fault';detail=`An abort was recorded${Number(aborted.event.a)===1?' from /dev/faultlab/control':''}. Only received plant measurements are shown.`;}
     if(rejected&&(!rearmed||rejected.ms>rearmed.ms))detail+=' The last rearm request was rejected.';
     const stages=delayOn&&!brake?[['Slow replies start',delayOn],['Prompt replies again',delayOff]]:fault||brake||detected?[
       [fault?'Fault':'Fault detected',fault??detected],['Brake',brake],['Stationary',stopped],['Recovered',recovered],['Rearmed',rearmed]
