@@ -17,5 +17,7 @@ int fl_resmgr_start(void);
 void fl_resmgr_publish(const char *text, size_t length);
 /* Take (and clear) the pending control request; abort takes precedence over rearm. */
 enum fl_request fl_resmgr_take_request(void);
+/* The measurement window has ended: later writes to control fail with EBUSY. */
+void fl_resmgr_close_controls(void);
 
 #endif

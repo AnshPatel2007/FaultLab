@@ -108,6 +108,19 @@ class WorkbenchTests(unittest.TestCase):
         with self.assertRaises(RequestError): self.app.control("fixture", "rearm")
         with self.assertRaises(RequestError): self.app.control("fixture", "kill")
 
+    def test_a_late_control_says_the_measurement_window_had_closed(self):
+        self.app.active = "fixture"
+        outcomes = {0: "delivered to QNX", 4: "measurement window had already closed", 3: "did not accept"}
+        with patch.object(self.app, "run_detail", return_value={"controls_available": True}):
+            for code, text in outcomes.items():
+                with patch("workbench.subprocess.run", return_value=type("Done", (), {"returncode": code})()):
+                    if code == 0:
+                        self.assertIn(text, self.app.control("fixture", "rearm")["detail"])
+                    else:
+                        with self.assertRaises(RequestError) as raised:
+                            self.app.control("fixture", "rearm")
+                        self.assertIn(text, str(raised.exception))
+
     def test_malformed_payload_is_not_displayed_as_a_measurement(self):
         bad=dict(self.events[0], time_ns='not-a-timestamp')
         (self.directory/'events.jsonl').write_text(json.dumps(bad)+'\n')
@@ -157,6 +170,60 @@ class WorkbenchTests(unittest.TestCase):
         self.assertTrue(self.app.comparison("fixture","other")["compatible"])
         (other/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":"different"}]}))
         self.assertFalse(self.app.comparison("fixture","other")["compatible"])
+
+    def save_run(self, run_id, manifest_hash="abc", **changes):
+        path=self.root/"artifacts"/run_id
+        path.mkdir()
+        (path/"config.json").write_text(json.dumps(dict(self.config, **changes)))
+        (path/"status.json").write_text(json.dumps(self.status))
+        (path/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":manifest_hash}]}))
+        return path
+
+    def test_comparison_names_every_reason_a_pair_does_not_match(self):
+        (self.directory/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":"abc"}]}))
+        self.save_run("same-profile")
+        self.save_run("other-plan", profile="baseline", fault_ms=3000, release_ms=4000)
+        self.save_run("rebuilt", "different", profile="baseline")
+        self.save_run("other-fault", profile="baseline", hook="before")
+        self.save_run("crash", profile="baseline", hook="crash")
+        reasons=lambda other: " ".join(self.app.comparison("fixture", other)["reasons"])
+        self.assertIn("Both runs use the hardened profile", reasons("same-profile"))
+        self.assertIn("Different fault plans: fault at 5–8 s versus 3–4 s", reasons("other-plan"))
+        self.assertIn("the code was rebuilt", reasons("rebuilt"))
+        self.assertIn("Different faults: reply withheld versus request not received", reasons("other-fault"))
+        self.assertIn("Only stall and slow-reply runs can be compared", reasons("crash"))
+        self.assertIn("same run", reasons("fixture"))
+        self.save_run("match", profile="baseline")
+        result=self.app.comparison("fixture","match")
+        self.assertEqual((result["compatible"], result["reasons"]), (True, []))
+
+    def test_candidate_pairs_are_nearest_in_time_and_always_compatible(self):
+        (self.directory/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":"abc"}]}))
+        self.save_run("web-20261109T010000Z-base", profile="baseline")
+        self.save_run("web-20261109T010200Z-near")
+        self.save_run("web-20261109T090000Z-far")
+        self.save_run("web-20261109T010100Z-rebuilt", "different")
+        self.save_run("web-20261109T010100Z-crash", profile="baseline", hook="crash")
+        self.save_run("web-20261109T010100Z-trace", profile="baseline", diagnostic_trace=True)
+        candidates=self.app.comparison_candidates()
+        ids={r["run_id"] for r in candidates["runs"]}
+        self.assertNotIn("web-20261109T010100Z-crash", ids)
+        self.assertNotIn("web-20261109T010100Z-trace", ids)   # instrumented runs stay out of timing comparisons
+        self.assertEqual([(p["baseline"],p["hardened"]) for p in candidates["pairs"]],
+                         [("web-20261109T010000Z-base","web-20261109T010200Z-near")])
+        for pair in candidates["pairs"]:
+            self.assertTrue(self.app.comparison(pair["baseline"], pair["hardened"])["compatible"])
+        base=next(r for r in candidates["runs"] if r["run_id"]=="web-20261109T010000Z-base")
+        self.assertEqual(base["started_utc"], "2026-11-09T01:00:00+00:00")
+        # Pairs cited in the demo catalog come first, even when another partner is nearer in time.
+        (self.root/"docs").mkdir()
+        (self.root/"docs/demo-catalog.json").write_text(json.dumps({"runs":[
+            {"key":"baseline","run_id":"web-20261109T010000Z-base"},{"key":"hardened","run_id":"web-20261109T090000Z-far"},
+            {"key":"x-baseline","run_id":"web-20261109T010000Z-base"},{"key":"x-hardened","run_id":"web-20261109T010100Z-rebuilt"}]}))
+        pairs=self.app.comparison_candidates()["pairs"]
+        self.assertEqual([(p["baseline"],p["hardened"],p.get("featured",False)) for p in pairs],
+                         [("web-20261109T010000Z-base","web-20261109T090000Z-far",True),
+                          ("web-20261109T010000Z-base","web-20261109T010200Z-near",False)])
 
     def test_exports_escape_untrusted_evidence_and_keep_failures(self):
         report=evaluator.evaluate(*fixture(profile="baseline"))

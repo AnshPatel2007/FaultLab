@@ -26,6 +26,11 @@ from service import (CASES as SERVICE_CASES, INT_FIELDS as SERVICE_INTS, NS_FIEL
 ROOT = Path(__file__).resolve().parents[1]
 ID = re.compile(r"[A-Za-z0-9_-]{1,80}\Z")
 SERVICE = "ipc-service-v1"
+# Matched comparisons: stall and slow-reply runs only, labelled the way the workbench names them.
+COMPARE_HOOKS = ("before", "after", "delay")
+COMPARE_TITLES = {"before": "Request not received", "after": "Reply withheld", "delay": "Slow reply",
+                  "crash": "Crash & recovery", "cpu": "CPU pressure", "none": "No-fault control"}
+RUN_STAMP = re.compile(r"(\d{8})T(\d{6})")
 MIN_START_FREE_KIB = 8192  # Host deployment/collection margin; native timing contracts are unchanged.
 FIXTURES = [
     {"id": "conveyor", "title": "Conveyor", "detail": "Measured plant simulation, fault recovery, and explicit rearm."},
@@ -616,27 +621,128 @@ class Workbench:
                                         capture_output=True, timeout=25, text=True, **self.process_options())
             except (OSError, subprocess.SubprocessError) as error:
                 raise RequestError("Control request could not be confirmed. Check the recorded events.", 502) from error
+            if result.returncode == 4:   # QNX refused it: /dev/faultlab answers EBUSY once the window closes
+                raise RequestError(f"Too late: the 15-second QNX measurement window had already closed, so the {action} "
+                                   "was not applied. The live view runs a few seconds behind QNX.", 409)
             if result.returncode:
                 raise RequestError("QNX did not accept the control request. The run may already have ended.", 409)
-            return {"requested": action, "detail": "Request sent. Recorded QNX events determine whether the controller accepted it."}
+            return {"requested": action, "detail": "Request delivered to QNX. The recorded events show whether the controller accepted it."}
+
+    @staticmethod
+    def comparison_identity(path):
+        """(config, binaries) that decide whether two saved runs form a matched pair."""
+        config, manifest = read_json(path/"config.json", {}), read_json(path/"manifest.json", {})
+        config = config if isinstance(config, dict) else {}
+        binaries = manifest.get("binaries") if isinstance(manifest, dict) else None
+        binaries = sorted(json.dumps(b, sort_keys=True) for b in binaries) if isinstance(binaries, list) and binaries else None
+        return config, binaries
+
+    @staticmethod
+    def match_key(config, binaries):
+        """Same key = same fault, fault plan, settings and QNX binaries; only the profile may differ."""
+        if binaries is None:
+            return None
+        normalized = {k: v for k, v in config.items() if k != "profile"}
+        return hashlib.sha256(json.dumps([normalized, binaries], sort_keys=True).encode()).hexdigest()[:16]
+
+    @staticmethod
+    def mismatch_reasons(first, second, identities):
+        """Every reason two runs are not a matched baseline/hardened pair (empty when they are)."""
+        (a, a_binaries), (b, b_binaries) = identities
+        title = lambda c: COMPARE_TITLES.get(c.get("hook"), str(c.get("hook", "unknown")))
+        reasons = []
+        if first == second:
+            reasons.append("Run A and Run B are the same run.")
+        profiles = (a.get("profile"), b.get("profile"))
+        if set(profiles) != {"baseline", "hardened"}:
+            reasons.append(f"Both runs use the {profiles[0]} profile. A comparison needs one baseline run and one hardened run."
+                           if profiles[0] == profiles[1] else "A comparison needs one baseline run and one hardened run.")
+        for name, config in (("Run A", a), ("Run B", b)):
+            if config.get("hook") not in COMPARE_HOOKS:
+                reasons.append(f"{name} is a {title(config).lower()} run. Only stall and slow-reply runs can be compared.")
+            if config.get("diagnostic_trace") is True:
+                reasons.append(f"{name} is an instrumented diagnostic run, which is kept out of timing comparisons.")
+        if a.get("hook") != b.get("hook") and {a.get("hook"), b.get("hook")} <= set(COMPARE_HOOKS):
+            reasons.append(f"Different faults: {title(a).lower()} versus {title(b).lower()}.")
+        plan = lambda c: f"{c.get('fault_ms', 0) / 1000:g}–{c.get('release_ms', 0) / 1000:g} s"
+        if (a.get("fault_ms"), a.get("release_ms")) != (b.get("fault_ms"), b.get("release_ms")):
+            reasons.append(f"Different fault plans: fault at {plan(a)} versus {plan(b)}.")
+        delay = lambda c: f"{int(c.get('delay_ns') or 0) / 1e6:g} ms"
+        if str(a.get("delay_ns", "0")) != str(b.get("delay_ns", "0")):
+            reasons.append(f"Different slow-reply delays: {delay(a)} versus {delay(b)}.")
+        if a.get("rearm_ms") != b.get("rearm_ms"):
+            reasons.append("Different scheduled rearm times.")
+        covered = {"profile", "hook", "diagnostic_trace", "fault_ms", "release_ms", "delay_ns", "rearm_ms"}
+        other = sorted(k for k in set(a) | set(b) if k not in covered and a.get(k) != b.get(k))
+        if other:
+            reasons.append(f"Different run settings: {', '.join(other[:4])}.")
+        missing = [name for name, binaries in (("Run A", a_binaries), ("Run B", b_binaries)) if binaries is None]
+        if missing:
+            reasons.append(f"{' and '.join(missing)} {'has' if len(missing) == 1 else 'have'} no binary manifest, so identical code cannot be shown.")
+        elif a_binaries != b_binaries:
+            reasons.append("Different QNX binaries: the code was rebuilt between these runs.")
+        return reasons
 
     def comparison(self, first, second):
         paths = [self.directory(first), self.directory(second)]
         if any(self.fixture(run_id) != "conveyor" for run_id in (first, second)):
             raise RequestError("Matched stall comparison requires two conveyor runs.", 400)
-        configs = [read_json(p/"config.json", {}) for p in paths]
-        manifests = [read_json(p/"manifest.json", {}) for p in paths]
-        normalized = [{k: v for k, v in c.items() if k != "profile"} for c in configs]
-        compatible = (first != second and normalized[0] == normalized[1] and
-                      {c.get("profile") for c in configs} == {"baseline", "hardened"} and
-                      configs[0].get("hook") in {"before", "after", "delay"} and
-                      bool(manifests[0].get("binaries")) and
-                      sorted(manifests[0].get("binaries", []), key=lambda x:x["file"]) ==
-                      sorted(manifests[1].get("binaries", []), key=lambda x:x["file"]))
-        return {"compatible": compatible,
+        reasons = self.mismatch_reasons(first, second, [self.comparison_identity(p) for p in paths])
+        compatible = not reasons
+        return {"compatible": compatible, "reasons": reasons,
                 "detail": "Matching binaries and configuration; only the sensor timeout profile differs." if compatible else
-                          "These runs do not establish a matched baseline/hardened stall comparison. Inspect them individually.",
+                          "These runs are not a matched baseline/hardened pair:",
                 "runs": [self.run_detail(first), self.run_detail(second)]}
+
+    def comparison_candidates(self):
+        """Saved runs that can take part in a comparison, plus ready-made matched pairs.
+
+        Each baseline is paired with the hardened run of the same match key that ran closest
+        in time. comparison() remains the authority; every listed pair satisfies it."""
+        runs = []
+        for row in self.history():
+            if (row["fixture"] != "conveyor" or row["hook"] not in COMPARE_HOOKS or row["diagnostic_trace"] or
+                    row["state"] in {"STARTING", "RUNNING", "FETCHING", "RECOVERABLE", "NOT_STARTED"}):
+                continue
+            config, binaries = self.comparison_identity(self.directory(row["run_id"]))
+            if config.get("profile") not in {"baseline", "hardened"}:
+                continue
+            stamp = RUN_STAMP.search(row["run_id"])
+            started = (datetime.strptime(stamp.group(1) + stamp.group(2), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+                       if stamp else datetime.fromtimestamp(row["saved_at"], timezone.utc))
+            runs.append({"run_id": row["run_id"], "profile": config["profile"], "hook": config.get("hook"),
+                         "verdict": row["verdict"], "fault_ms": config.get("fault_ms"), "release_ms": config.get("release_ms"),
+                         "delay_ns": str(config.get("delay_ns", "0")), "started_utc": started.isoformat(),
+                         "match": self.match_key(config, binaries), "_t": started.timestamp()})
+        groups = {}
+        for run in runs:
+            if run["match"]:
+                groups.setdefault(run["match"], {"baseline": [], "hardened": []})[run["profile"]].append(run)
+        pairs = []
+        for group in groups.values():
+            for baseline in group["baseline"]:
+                if group["hardened"]:
+                    hardened = min(group["hardened"], key=lambda h: (abs(h["_t"] - baseline["_t"]), -h["_t"]))
+                    pairs.append({"baseline": baseline["run_id"], "hardened": hardened["run_id"],
+                                  "started_utc": baseline["started_utc"], "_t": baseline["_t"]})
+        pairs.sort(key=lambda p: p["_t"], reverse=True)
+        # Pairs the documentation and demo cite ("<x>baseline" + "<x>hardened" in the demo catalog) come first.
+        catalog = read_json(self.root/"docs"/"demo-catalog.json", {})
+        cited = {r.get("key"): r.get("run_id") for r in (catalog.get("runs", []) if isinstance(catalog, dict) else [])
+                 if isinstance(r, dict) and isinstance(r.get("key"), str)}
+        by_id = {run["run_id"]: run for run in runs}
+        featured = []
+        for key, baseline_id in cited.items():
+            hardened_id = cited.get(key[:-len("baseline")] + "hardened") if key.endswith("baseline") else None
+            baseline, hardened = by_id.get(baseline_id), by_id.get(hardened_id)
+            if (baseline and hardened and baseline["profile"] == "baseline" and hardened["profile"] == "hardened"
+                    and baseline["match"] and baseline["match"] == hardened["match"]):
+                featured.append({"baseline": baseline_id, "hardened": hardened_id,
+                                 "started_utc": baseline["started_utc"], "featured": True})
+        cited_pairs = {(p["baseline"], p["hardened"]) for p in featured}
+        pairs = featured + [p for p in pairs if (p["baseline"], p["hardened"]) not in cited_pairs]
+        strip = lambda items: [{k: v for k, v in item.items() if k != "_t"} for item in items]
+        return {"runs": strip(runs), "pairs": strip(pairs)}
 
 
 class Server(ThreadingHTTPServer):
@@ -712,6 +818,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({"available": ok, "detail": detail, "model": explain.MODEL})
         if url.path == "/api/runs":
             return self.send(app.start(body), 202) if mutate else self.send(app.history())
+        if not mutate and url.path == "/api/compare/candidates":
+            return self.send(app.comparison_candidates())
         if not mutate and url.path == "/api/compare":
             return self.send(app.comparison(query.get("first", [""])[0], query.get("second", [""])[0]))
         if len(parts) in {3, 4} and parts[:2] == ["api", "runs"]:

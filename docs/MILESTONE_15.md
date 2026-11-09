@@ -39,7 +39,7 @@ echo abort > /dev/faultlab/control  # abort the experiment
   readers therefore cannot preempt the runner or the conveyor (30–50).
 - **Fallback.** If attaching fails, the runner says so on stderr, and marker-file
   controls keep working.
-- **Host side.** `control-conveyor.ps1 -Via resmgr` writes to the device, and
+- **Host side.** `control-conveyor.ps1 -Via resmgr` (now the default, via `-Via auto`; see Milestone 17) writes to the device, and
   only if `/dev/faultlab/status` names the requested run. The workbench detail
   line names the device when the recorded source is `/dev/faultlab`.
 - **Evaluator.** Unchanged. All 372 saved runs with complete evidence re-evaluate

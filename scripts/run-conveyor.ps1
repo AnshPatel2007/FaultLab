@@ -112,8 +112,17 @@ if (-not $FetchRunId) {
 $deadline = (Get-Date).AddSeconds(40)
 $finished = $false
 do {
-    $statusLines = & $ssh @sshOptions $destination "cat $remote/status.json"
-    if ($LASTEXITCODE -eq 0) {
+    # One SSH round trip per poll: status, then (for live evidence) the next block of events.
+    # Each SSH connection costs a handshake, and the live view's lag behind QNX is mostly polling.
+    $lastLine = $liveLine + 999
+    $remoteCommand = if ($LiveEvidence) { "cat $remote/status.json && echo @@events@@ && sed -n '${liveLine},${lastLine}p' $remote/events.jsonl" } else { "cat $remote/status.json" }
+    $output = @(& $ssh @sshOptions $destination $remoteCommand)
+    $polled = $LASTEXITCODE -eq 0
+    $split = [Array]::IndexOf($output, '@@events@@')
+    # @(...) keeps one-line results as arrays (strict mode has no .Count on a plain string).
+    $statusLines = @(if ($split -gt 0) { $output[0..($split - 1)] } elseif ($split -lt 0) { $output })
+    $chunk = @(if ($split -ge 0 -and $split + 1 -lt $output.Count) { $output[($split + 1)..($output.Count - 1)] })
+    if ($polled -and $statusLines.Count -gt 0) {
         $status = ($statusLines -join "`n") | ConvertFrom-Json
         if ($LiveEvidence) {
             if (-not (Publish-LiveStatus $artifactDirectory $statusLines)) {
@@ -123,9 +132,7 @@ do {
         if ($status.state -in @('COMPLETE','ERROR')) { $finished = $true; break }
     }
     if ($LiveEvidence) {
-        $lastLine = $liveLine + 999
-        $chunk = @(& $ssh @sshOptions $destination "sed -n '${liveLine},${lastLine}p' $remote/events.jsonl")
-        if ($LASTEXITCODE -eq 0) {
+        if ($polled -and $split -ge 0) {
             $whole = New-Object 'System.Collections.Generic.List[string]'
             foreach ($line in $chunk) {
                 # An in-flight trailing line is retried on the next poll. This file
@@ -139,7 +146,7 @@ do {
             }
         }
     }
-    Start-Sleep -Milliseconds 800
+    Start-Sleep -Milliseconds 250
 } while ((Get-Date) -lt $deadline)
 if (-not $finished) {
     Write-Host "Run is not yet retrievable. Its guest watchdog remains bounded. Fetch later with -FetchRunId $runId -NoBuild."

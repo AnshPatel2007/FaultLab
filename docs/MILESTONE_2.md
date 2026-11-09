@@ -168,7 +168,7 @@ recorded as observed, not interpreted using Windows/Linux numbering.
 
 ## Reproduce and continue
 
-From `C:\Users\anshp\QNXProjects\FaultLab`, with the VM booted:
+From the project folder (for example `C:\Work\FaultLab`), with the VM booted:
 
 ```powershell
 .\scripts\compare-stall.ps1

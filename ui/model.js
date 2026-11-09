@@ -265,7 +265,31 @@
     if(view.sensorState==='replacement')return {mode:'loop',tone:'ok',label:`Requests to replacement · generation ${view.generation}`};
     return {mode:'loop',tone:'ok',label:'Request → reply'};
   }
+  // Readable comparison choices: "Reply withheld · fault 5–8 s · Nov 8, 7:47 PM".
+  const seconds=ms=>`${Number(ms)/1000}`;
+  function compareFault(run,titles){
+    const fault=run.hook==='delay'?`${titles.delay||'Slow reply'} ${Number(BigInt(run.delay_ns||'0'))/1e6} ms`:(titles[run.hook]||run.hook);
+    return `${fault} · fault ${seconds(run.fault_ms)}–${seconds(run.release_ms)} s`;
+  }
+  const verdictWord=v=>['PASS','FAIL','INCONCLUSIVE'].includes(v)?v:'saved';
+  function compareRunLabel(run,titles,when){
+    return `${run.profile==='baseline'?'Baseline':'Hardened'} · ${compareFault(run,titles)} · ${when(run.started_utc)} · ${verdictWord(run.verdict)}`;
+  }
+  function comparePairLabel(pair,byId,titles,when){
+    const baseline=byId.get(pair.baseline),hardened=byId.get(pair.hardened);
+    if(!baseline||!hardened)return `${pair.baseline} vs ${pair.hardened}`;
+    return `${pair.featured?'Featured · ':''}${compareFault(baseline,titles)} · ${when(baseline.started_utc)} — baseline ${verdictWord(baseline.verdict)} vs hardened ${verdictWord(hardened.verdict)}`;
+  }
+  // Runs that can be Run B for this Run A: same match key, other profile, nearest in time first.
+  function compareMatches(first,runs){
+    if(!first?.match)return [];
+    const t=r=>Date.parse(r.started_utc);
+    return runs.filter(r=>r.match===first.match&&r.profile!==first.profile&&r.run_id!==first.run_id)
+      .sort((a,b)=>Math.abs(t(a)-t(first))-Math.abs(t(b)-t(first))||t(b)-t(a));
+  }
+  // Labels must stay distinguishable in a <select>; repeat labels get " (2)", " (3)"…
+  function uniqueLabels(labels){const seen=new Map();return labels.map(l=>{const n=(seen.get(l)||0)+1;seen.set(l,n);return n>1?`${l} (${n})`:l;});}
   const api={label,nsMs,relativeMs,prepare,frame,journey,JOURNEY_UM,LivePlayback,LIVE_BUFFER_MS,observation,metricText,scenario,faultAnchor,comparisonWindow,
-    deadlineState,raceSummary,stoppingDistance,ipcToken};
+    deadlineState,raceSummary,stoppingDistance,ipcToken,compareRunLabel,comparePairLabel,compareMatches,uniqueLabels};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabModel=api;
 })(globalThis);

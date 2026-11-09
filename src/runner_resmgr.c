@@ -20,6 +20,7 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static char snapshot[FL_STATUS_MAX] = "phase preparing\n";
 static size_t snapshot_length = sizeof("phase preparing\n") - 1;
 static enum fl_request pending = FL_REQUEST_NONE;
+static int closed;   /* set when the measurement window ends; later requests get EBUSY */
 
 static resmgr_connect_funcs_t connect_funcs;
 static resmgr_io_funcs_t status_funcs, control_funcs;
@@ -62,8 +63,10 @@ static int control_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *o
                                     strcmp(text, "abort") == 0 ? FL_REQUEST_ABORT : FL_REQUEST_NONE;
     if (request == FL_REQUEST_NONE) { return EINVAL; }
     pthread_mutex_lock(&lock);
-    if (request > pending) { pending = request; }   /* abort outranks a pending rearm */
+    const int late = closed;
+    if (!late && request > pending) { pending = request; }   /* abort outranks a pending rearm */
     pthread_mutex_unlock(&lock);
+    if (late) { return EBUSY; }   /* the writer learns the request was too late, instead of silence */
     _IO_SET_WRITE_NBYTES(ctp, (long)nbytes);
     return _RESMGR_NPARTS(0);
 }
@@ -112,6 +115,14 @@ void fl_resmgr_publish(const char *text, size_t length)
     pthread_mutex_lock(&lock);
     memcpy(snapshot, text, length);
     snapshot_length = length;
+    pthread_mutex_unlock(&lock);
+}
+
+void fl_resmgr_close_controls(void)
+{
+    pthread_mutex_lock(&lock);
+    closed = 1;
+    pending = FL_REQUEST_NONE;
     pthread_mutex_unlock(&lock);
 }
 

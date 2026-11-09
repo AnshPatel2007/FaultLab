@@ -473,6 +473,7 @@ static int run_experiment(const char *directory, const struct plan *plan)
         }
         (void)cv_sleep_until(cv_now() + CV_PERIOD);
     }
+    if (run.control_device) { fl_resmgr_close_controls(); }   /* a late rearm now fails with EBUSY */
     emit(&run, CV_MEASUREMENT_END, run.failed, run.aborted, 0, 0);
     publish_status(&run, plan, run.aborted ? "aborted, cleaning up" : "cleanup", cv_now() - run.start);
     cleanup(&run);

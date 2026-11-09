@@ -182,6 +182,8 @@ async function main() {
   });
   await check('Matched comparison shows the delayed baseline and faster hardened stop',async()=>{
     await page.locator('#comparison-tab').click();
+    assert.equal(await page.locator('#compare-pair').inputValue(),`${runs.baseline}|${runs.hardened}`);
+    assert.match(await page.locator('#compare-pair option:checked').textContent(),/^Featured · Reply withheld · fault 5–8 s · /);
     await page.locator('#compare-first').selectOption(runs.baseline);
     await page.locator('#compare-second').selectOption(runs.hardened);
     await page.locator('#compare-button').click();
@@ -196,9 +198,18 @@ async function main() {
     await shot('matched-comparison','#comparison-view');await noPageOverflow();
     const options=await page.locator('#compare-first option').evaluateAll(items=>items.map(e=>e.value));
     for(const key of ['temperature','temperature-bug','trace-before','trace-after'])assert.ok(!options.includes(runs[key]));
-    await page.locator('#compare-second').selectOption(runs.baseline);await page.locator('#compare-button').click();
-    await page.waitForFunction(()=>document.querySelector('#comparison-motion').hidden && !document.querySelector('#compare-note').textContent.includes('Loading'));
-    assert.match(await page.locator('#compare-note').textContent(),/do not establish a matched baseline\/hardened stall comparison/);
+    // Run B offers only runs that match Run A: same fault, fault plan and build, other profile.
+    const partners=await page.locator('#compare-second option').evaluateAll(items=>items.map(e=>e.value));
+    assert.ok(partners.includes(runs.hardened));
+    for(const key of ['baseline','slow-60-hardened','slow-5-hardened'])assert.ok(!partners.includes(runs[key]));
+    // A ready-made pair from the picker, with a readable label, compares directly.
+    await page.locator('#compare-pair').selectOption(`${runs['slow-60-baseline']}|${runs['slow-60-hardened']}`);
+    assert.match(await page.locator('#compare-pair option:checked').textContent(),/^Featured · Slow reply 60 ms · fault 5–8 s · .+ — baseline FAIL vs hardened PASS$/);
+    await page.locator('#compare-button').click();await page.locator('#comparison-motion').waitFor({state:'visible'});
+    assert.match(await page.locator('#comparison-results').innerText(),/71\.5/);
+    // The server still names the reason for any mismatched request.
+    const mismatch=await page.evaluate(async([a,b])=>(await fetch(`/api/compare?first=${a}&second=${b}`)).json(),[runs.baseline,runs['slow-60-hardened']]);
+    assert.equal(mismatch.compatible,false);assert.match(mismatch.reasons.join(' '),/Different faults: reply withheld versus slow reply/);
   });
   await check('Narrow conveyor and service layouts keep overflow inside tables',async()=>{
     await page.setViewportSize({width:390,height:844});

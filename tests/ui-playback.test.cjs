@@ -33,7 +33,7 @@ function harness(){
   const document={hidden:false,getElementById(key){assert.ok(elements.has(key),`DOM id ${key} exists`);return elements.get(key);},
     createElement:()=>new Element(),createElementNS:()=>new Element(),querySelector(selector){assert.equal(selector,'.conveyor-scene');return scene;}};
   const ctx=vm.createContext({FaultLabModel:M,FaultLabService:S,document,performance:{now:()=>now},
-    matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},
+    matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>{frames.set(++id,fn);return id;},cancelAnimationFrame:key=>frames.delete(key),
     setInterval(){},fetch(){throw new Error('Unexpected fetch');},fixture:evidence()});
   vm.runInContext(source,ctx);
   const run=code=>vm.runInContext(code,ctx);
@@ -65,7 +65,8 @@ test('saved temperature view renders measured inputs and identifies the delibera
     server_pid:101,start_ns:'1000000000',finish_ns:'1000010000',elapsed_ns:'10000',
     request_value:'80000',reply_value:'0',rpc_result:0,reaped:1,clean_wait:1,exit_signal:0,exit_code:0}];
     state.detail={run_id:'adapter',mode:'replay',fixture:'ipc-service-v1',reproduce:'',
-    config:{iterations:3,service_contract:{id:'temperature-alarm-v1'},validation_fixture:'temperature-boundary-bug'},
+    config:{iterations:3,validation_fixture:'temperature-boundary-bug',contract:{rpc_timeout_ns:'50000000',max_elapsed_ns:'250000000'},
+      service_contract:{id:'temperature-alarm-v1',request_unit:'milli-degrees Celsius',vectors:[{request:'79000',reply:'0'},{request:'80000',reply:'1'}]}},
     report:{verdict:'FAIL',checks:[{name:'iteration_2/normal_reply/reply',verdict:'FAIL',detail:'expected 1, observed 0'}]}};
     renderRun();`);
   assert.match(h.elements.get('service-title').textContent,/Temperature alarm \/ deliberate bug/);
@@ -73,6 +74,19 @@ test('saved temperature view renders measured inputs and identifies the delibera
   const cells=h.elements.get('service-cases').children[0].children;
   assert.match(cells[0].children[0].textContent,/80 C input/);
   assert.equal(cells[3].textContent,'reply 0');assert.equal(cells[5].textContent,'FAIL');
+  // The failed call is preselected for replay, and the answers table shows the wrong reply against the contract.
+  assert.match(h.elements.get('svc-replay-title').textContent,/Normal reply · iteration 2 · 80 C input/);
+  assert.equal(h.elements.get('service-strip').children.length,5);
+  const answers=h.elements.get('service-answers').children;
+  assert.equal(answers[1].children[1].textContent,'reply 1');
+  assert.equal(answers[1].children[2].children[0].textContent,'reply 0');
+  assert.equal(answers[1].children[2].children[0].className,'answer mismatch');
+  assert.equal(answers[1].children[4].textContent,'FAIL');
+  // The replay animates to the recorded result and stops.
+  h.advance(0);h.advance(5000);h.advance(9000);
+  assert.equal(h.elements.get('svc-clock').textContent,'0.010 ms');
+  assert.match(h.elements.get('svc-caption').textContent,/The service replies: reply 0/);
+  assert.equal(h.frames.size,0);
 });
 test('live animation advances between HTTP polls and avoids per-frame chart rebuilds',()=>{
   const h=harness();h.startLive();h.advance(0);
@@ -229,12 +243,28 @@ test('changing selection invalidates an in-flight comparison response',async()=>
   assert.equal(h.elements.get('comparison-motion').hidden,true);assert.equal(h.elements.get('comparison-results').childElementCount,0);
 });
 
-test('comparison defaults use different profiles and the same stall boundary for web run IDs',()=>{
-  const h=harness();h.run(`state.history=[{run_id:'web-h-before',profile:'hardened',hook:'before'},{run_id:'web-b-after',profile:'baseline',hook:'after'},{run_id:'web-h-after',profile:'hardened',hook:'after'}];comparisonOptions();`);
+const candidate=(id,profile,hook,match,minute)=>({run_id:id,profile,hook,verdict:profile==='baseline'?'FAIL':'PASS',fault_ms:5000,release_ms:8000,
+  delay_ns:'0',started_utc:`2026-11-09T01:${String(minute).padStart(2,'0')}:00Z`,match});
+test('comparison picker defaults to the newest matched pair and offers only matching runs for Run B',()=>{
+  const h=harness();
+  h.run(`state.compare=${JSON.stringify({runs:[candidate('web-h-before','hardened','before','k2',9),candidate('web-b-after','baseline','after','k1',8),
+    candidate('web-h-after','hardened','after','k1',7),candidate('web-h-after-rebuilt','hardened','after','k3',6)],
+    pairs:[{baseline:'web-b-after',hardened:'web-h-after',started_utc:'2026-11-09T01:08:00Z'}]})};comparisonOptions();`);
+  assert.equal(h.elements.get('compare-pair').value,'web-b-after|web-h-after');
+  assert.match(h.elements.get('compare-pair').options[0].textContent,/^Reply withheld · fault 5–8 s · .+ — baseline FAIL vs hardened PASS$/);
   assert.equal(h.elements.get('compare-first').value,'web-b-after');assert.equal(h.elements.get('compare-second').value,'web-h-after');
-  assert.match(h.elements.get('compare-second').options.at(-1).textContent,/Reply withheld/);
+  assert.deepEqual(h.elements.get('compare-second').options.map(o=>o.value),['web-h-after']);
+  assert.match(h.elements.get('compare-second').options[0].textContent,/^Hardened · Reply withheld/);
+  assert.equal(h.elements.get('compare-button').disabled,false);
   h.elements.get('compare-first').value='web-h-before';h.run('comparisonOptions()');
   assert.equal(h.elements.get('compare-first').value,'web-h-before');
+});
+test('a run without a matching partner disables Compare and says how to record one',()=>{
+  const h=harness();
+  h.run(`state.compare=${JSON.stringify({runs:[candidate('lonely','hardened','after','k9',5)],pairs:[]})};comparisonOptions();`);
+  assert.equal(h.elements.get('compare-second').disabled,true);assert.equal(h.elements.get('compare-button').disabled,true);
+  assert.match(h.elements.get('compare-match-hint').textContent,/with the baseline profile/);
+  assert.equal(h.elements.get('compare-pair').value,'custom');
 });
 
 test('main conveyor describes the timed test plan and displays exactly one measured parcel',()=>{
@@ -288,6 +318,23 @@ test('stall explanation follows observed hook, recovery and rearm, including bac
     assert.equal(h.elements.get('sensor-label').textContent,'SENSOR SERVICE');
   }
 });
+test('crash explanation follows replacement and the accepted rearm, naming /dev/faultlab when recorded',()=>{
+  const h=harness();
+  h.run(`
+    const event=(role,name,ms,values={})=>({...fixture[0],role,event:name,time_ns:String(BigInt(fixture[0].time_ns)+BigInt(ms)*1000000n),a:0,b:0,c:0,...values});
+    state.events=[...fixture.filter(e=>!(e.event==='armed'&&e.time_ns!==fixture[0].time_ns)&&!(e.event==='state'&&e.a===1&&e.time_ns!==fixture[0].time_ns)),
+      event('runner','fault_requested',1900),event('runner','crash_killed',1902,{a:100}),event('runner','child_exit',1905,{a:1,b:100}),
+      event('runner','restart_attempt',2050,{a:1,b:2,c:202}),event('sensor','ready',2060,{a:202,generation:2}),
+      event('controller','sensor_validated',2160,{a:2,b:202,c:10}),event('controller','state',2160,{a:3}),
+      event('runner','rearm_requested',4000,{a:3}),event('controller','armed',4010,{a:2,b:7}),event('controller','state',4010,{a:1})];
+    state.detail={mode:'replay',config:{hook:'crash'},reproduce:''};state.position=3000;renderRun();
+  `);
+  assert.match(h.elements.get('scene-cause').textContent,/replacement sensor is ready.*until QNX accepts rearm/);
+  h.run('state.position=4500;renderObservation()');
+  assert.match(h.elements.get('scene-phase').textContent,/Rearmed/);
+  assert.match(h.elements.get('scene-cause').textContent,/QNX accepted the rearm request written to \/dev\/faultlab\/control/);
+  assert.doesNotMatch(h.elements.get('scene-cause').textContent,/stays stopped/);
+});
 test('a rejected launch is shown as not started, without replay or misleading collection text',()=>{
   const h=harness();h.run(`state.events=[];state.detail={state:'NOT_STARTED',mode:'replay',config:{hook:'none'},report:null,error:'Storage is low',reproduce:''};renderRun();`);
   assert.equal(h.elements.get('verdict').textContent,'NOT STARTED');assert.equal(h.elements.get('replay-controls').hidden,true);
@@ -306,11 +353,6 @@ test('diagnostic run identifies trace overhead and offers its saved kernel repor
   assert.equal(h.elements.get('download-trace').hidden,true);
 });
 
-test('instrumented runs are excluded from normal matched comparison choices',()=>{
-  const h=harness();h.run(`state.history=[{run_id:'normal',profile:'hardened',hook:'after'},{run_id:'trace',profile:'hardened',hook:'after',diagnostic_trace:true}];comparisonOptions();`);
-  assert.equal(h.elements.get('compare-first').options.length,1);
-  assert.equal(h.elements.get('compare-first').options[0].value,'normal');
-});
 test('sensor legend highlights the meaning that applies at the replay time',()=>{
   const h=harness();
   const start=100000000000000000n,ev=(role,event,ms,a='0',b='0',c='0',generation=1)=>({role,event,time_ns:String(start+BigInt(ms)*1000000n),generation,receive_sequence:ms+1,a,b,c,d:'0'});

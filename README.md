@@ -54,6 +54,9 @@ normal reply, SEND-blocked timeout, REPLY-blocked timeout, server crash and a fr
 Each case checks your answers against the independent, versioned contract. A contract can also
 require a **rejection**: `{"request": "151000", "error": "ERANGE"}` must come back as that QNX errno.
 `python host/new_service.py <name>` scaffolds both files.
+In the workbench, each recorded call replays as an animation, slowed down but showing the recorded times. You see a
+SEND-blocked request waiting at a frozen service, a REPLY-blocked one timing out, and the late `MsgReply` failing with `ESRCH`.
+A table also lists every contract input with the answer the contract requires next to the one the service returned.
 
 ```c
 #include "service_adapter.h"
@@ -146,8 +149,8 @@ outer deadline.
 3.13 and Node.js.
 
 ```powershell
-python -m unittest discover -s tests       # 220 evaluator, registry, explainer, packaging, workbench tests
-node --test tests/ui-*.test.cjs            # 86 replay, scenario and service-view tests
+python -m unittest discover -s tests       # 223 evaluator, registry, explainer, packaging, workbench tests
+node --test tests/ui-*.test.cjs            # 94 replay, scenario, comparison and service-view tests
 ```
 
 The [judge guide](docs/JUDGE_GUIDE.md) explains how to browse the recorded evidence
@@ -206,7 +209,7 @@ Every command, option and evidence format is documented in the
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
 | Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
-| Follow the development history | [Milestones 1–16](docs/MILESTONE_1.md), latest: [`/dev/faultlab`](docs/MILESTONE_15.md) and [explainer, codelab, Arm build](docs/MILESTONE_16.md) |
+| Follow the development history | [Milestones 1–17](docs/MILESTONE_1.md), latest: [`/dev/faultlab`](docs/MILESTONE_15.md), [explainer, codelab, Arm build](docs/MILESTONE_16.md), [final verification](docs/MILESTONE_17.md) |
 
 <img src="docs/images/kernel-trace.png" width="70%" alt="Kernel trace report: application events joined to tracelogger records; controller observed in THREPLY state">
 

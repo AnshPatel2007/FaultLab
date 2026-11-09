@@ -133,6 +133,21 @@ run ID:
 .\scripts\control-conveyor.ps1 -RunId <run-id> -Action abort
 ```
 
+These requests and the workbench's **Request rearm** and **Abort run** buttons travel in one
+SSH round trip to `/dev/faultlab/control` (see below). They fall back to a marker file only if
+the runner logged that the device could not attach.
+- **The window.** A request counts only inside the 15-second measurement window. After it
+  closes, QNX refuses the write with `EBUSY`. The script then exits with code 4, and the
+  workbench says "Too late: the 15-second QNX measurement window had already closed". A late
+  request is never applied silently.
+- **The live view lags QNX.** The browser runs 3–5 s behind the target, because it polls and
+  then buffers 2 s for smooth motion. With the default plan the sensor recovers at about 8.1 s,
+  so press **Request rearm** soon after "Recovered · awaiting rearm" appears. Measured:
+  - a click at that point reached QNX at 11.8 s and was accepted;
+  - before this fix, the same click arrived after 15 s and was lost.
+
+  For a guaranteed rearm, schedule it in the run form, or use an earlier or shorter fault plan.
+
 ### `/dev/faultlab`: the run as a QNX resource manager
 
 While an experiment runs, its runner also serves two paths through the QNX resource
@@ -157,8 +172,9 @@ plant_speed_um_s 0
 control: echo rearm|abort > /dev/faultlab/control
 ```
 
-From the host, `control-conveyor.ps1 -Via resmgr` writes to the device instead of
-dropping a marker file. It writes only if `/dev/faultlab/status` names the run you asked for.
+From the host, `control-conveyor.ps1` writes to the device by default (`-Via auto`). It writes
+only if `/dev/faultlab/status` names the run you asked for. `-Via resmgr` forces the device, and
+`-Via marker` forces the old marker file.
 
 - **Mode and permissions.** `status` is read-only (0444). `control` is write-only for
   root (0200). Anything other than `rearm` or `abort` (≤ 16 bytes) is rejected with

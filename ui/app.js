@@ -23,21 +23,42 @@ function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scen
   $('fault-plan-hint').className=`hint${error?' plan-error':''}`;
   text('rearm-label',plan?`Request rearm at ${s(S.rearmAt(hook,plan))} seconds`:'Request rearm at 11 seconds');}
 function renderHistory(){const filter=$('history-filter').value.toLowerCase();const list=$('history');list.replaceChildren();for(const item of state.history.filter(r=>`${r.run_id} ${r.hook} ${r.profile} ${r.fixture} ${r.service_id||''} ${S.isService(r)?S.serviceTitle(r):titles[r.hook]}`.toLowerCase().includes(filter)).slice(0,100)){const button=node('button',null,'history-item'+(state.selected===item.run_id?' selected':''));const title=node('div',null,'history-title');title.append(node('span',S.isService(item)?S.serviceTitle(item):titles[item.hook]||item.hook),node('span',item.state==='NOT_STARTED'?'NOT STARTED':item.state==='RECOVERABLE'?'FETCH NEEDED':['STARTING','RUNNING','FETCHING'].includes(item.state)?item.state:item.verdict==='UNREVIEWED'?'SAVED':item.verdict,`history-verdict ${item.verdict}`));button.append(title,node('small',`${item.diagnostic_trace?'Diagnostic / ':''}${S.isService(item)?`${item.iterations??'?'} iterations`:item.profile} / ${item.run_id}`));button.addEventListener('click',()=>selectRun(item.run_id));list.append(button);}if(!list.childElementCount)list.append(node('p','No saved runs match.','hint'));}
+const compareTime=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'unknown time':d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
+// Matched-pair picker: the server lists eligible runs and ready-made pairs; /api/compare stays the authority.
 function comparisonOptions(){
-  const runs=state.history.filter(r=>!r.diagnostic_trace&&!S.isService(r)&&['before','after','delay'].includes(r.hook)&&!['STARTING','RUNNING','FETCHING','RECOVERABLE','NOT_STARTED'].includes(r.state));
-  for(const id of ['compare-first','compare-second']){
-    const prior=$(id).value;$(id).replaceChildren();
-    for(const r of runs){const option=node('option',`${r.profile} · ${titles[r.hook]} · ${r.run_id}`);option.value=r.run_id;$(id).append(option);}
-    if(runs.some(r=>r.run_id===prior))$(id).value=prior;
-  }
-  if($('compare-first').value===$('compare-second').value){
-    const baseline=runs.find(r=>r.profile==='baseline');
-    const hardened=baseline&&runs.find(r=>r.profile==='hardened'&&r.hook===baseline.hook);
-    if(baseline)$('compare-first').value=baseline.run_id;
-    if(hardened)$('compare-second').value=hardened.run_id;
-  }
+  const {runs=[],pairs=[]}=state.compare||{};state.compareById=new Map(runs.map(r=>[r.run_id,r]));
+  const first=$('compare-first'),priorFirst=first.value,priorSecond=$('compare-second').value;first.replaceChildren();
+  const labels=M.uniqueLabels(runs.map(r=>M.compareRunLabel(r,titles,compareTime)));
+  runs.forEach((r,i)=>{const o=node('option',labels[i]);o.value=r.run_id;first.append(o);});
+  const pair=$('compare-pair');pair.replaceChildren();
+  const pairLabels=M.uniqueLabels(pairs.map(p=>M.comparePairLabel(p,state.compareById,titles,compareTime)));
+  pairs.forEach((p,i)=>{const o=node('option',pairLabels[i]);o.value=`${p.baseline}|${p.hardened}`;pair.append(o);});
+  const custom=node('option',pairs.length?'Custom: choose Run A and Run B below':'No matched pairs saved yet');custom.value='custom';pair.append(custom);
+  if(state.compareById.has(priorFirst)){first.value=priorFirst;fillCompareSecond(priorSecond);}
+  else if(pairs.length)applyComparePair(`${pairs[0].baseline}|${pairs[0].hardened}`);
+  else{if(runs.length)first.value=runs[0].run_id;fillCompareSecond();}
+  syncComparePair();
 }
-async function refreshHistory(){state.history=await api('/api/runs');renderHistory();comparisonOptions();}
+function fillCompareSecond(preferred){
+  const second=$('compare-second'),first=state.compareById?.get($('compare-first').value);
+  const matches=M.compareMatches(first,state.compare?.runs||[]);second.replaceChildren();
+  const labels=M.uniqueLabels(matches.map(r=>M.compareRunLabel(r,titles,compareTime)));
+  matches.forEach((r,i)=>{const o=node('option',labels[i]);o.value=r.run_id;second.append(o);});
+  if(!matches.length){const o=node('option','No matching run for Run A');o.value='';second.append(o);}
+  if(matches.some(r=>r.run_id===preferred))second.value=preferred;
+  second.disabled=!matches.length;$('compare-button').disabled=!matches.length;
+  const other=first?.profile==='baseline'?'hardened':'baseline';
+  text('compare-match-hint',!first?'No saved stall or slow-reply runs to compare yet.':matches.length?
+    `${matches.length} matching ${other} run${matches.length===1?'':'s'}: same fault, same fault plan, same QNX binaries.`:
+    `No saved ${other} run matches Run A. To make one, run the same scenario and fault plan again with the ${other} profile (on the same build). Or use compare-stall.ps1, which records a matched pair in one step.`);
+}
+function applyComparePair(value){const [baseline,hardened]=value.split('|');$('compare-first').value=baseline;fillCompareSecond(hardened);$('compare-pair').value=value;}
+function syncComparePair(){
+  const a=$('compare-first').value,b=$('compare-second').value,run=state.compareById?.get(a);
+  const value=run?.profile==='baseline'?`${a}|${b}`:`${b}|${a}`;
+  $('compare-pair').value=[...$('compare-pair').options].some(o=>o.value===value)?value:'custom';
+}
+async function refreshHistory(){state.history=await api('/api/runs');renderHistory();try{state.compare=await api('/api/compare/candidates');}catch(e){state.compare={runs:[],pairs:[]};}comparisonOptions();}
 async function selectRun(id){state.selection++;const selection=state.selection;state.selected=id;state.events=[];state.cursor=0;state.detail=null;state.position=15000;state.livePlayback=null;state.inspectEnd=null;state.replayRate=1;$('replay-rate').value='1';stopReplay();setView(false);renderHistory();$('run-view').hidden=true;$('empty-state').hidden=true;text('run-id',id);notice('');try{await loadSelected(selection);}catch(e){notice(e.message,'error');}}
 async function loadSelected(selection=state.selection){
   if(state.loading?.selection===selection)return state.loading.promise;
@@ -84,6 +105,125 @@ function renderRun(){
   renderObservation();scheduleAnimation();
 }
 function serviceDuration(value){return value==null?'Unmeasured':`${(Number(BigInt(value))/1e6).toFixed(3)} ms`;}
+// ---- Service visuals: every value comes from the recorded case records and the report. ----
+const svcReplay={story:null,key:null,run:null,frame:null};
+const serviceKey=row=>`${row.iteration}/${row.case}/${row.receive_sequence}`;
+const svcX=pos=>pos<=0.82?230+(pos-0.05)/0.77*225:455+(pos-0.82)/0.18*124;
+function placeToken(group,box,labelId,pos,label,visible,tone){
+  const width=Math.max(72,label.length*6.6+22);
+  $(group).setAttribute('visibility',visible?'visible':'hidden');
+  $(group).setAttribute('transform',`translate(${svcX(pos).toFixed(1)} 89)`);
+  $(box).setAttribute('x',String(-width/2));$(box).setAttribute('width',String(width));
+  if(tone)$(box).setAttribute('class',`svc-token ${tone}`);
+  text(labelId,label);
+}
+const SERVER_STATES={running:'running',frozen:'frozen (SIGSTOP)',crashed:'killed (SIGKILL)',killed:'frozen, then killed',resumed:'resumed (SIGCONT)'};
+function drawServiceFrame(t){
+  const story=svcReplay.story;if(!story)return;const f=S.replayAt(story,t);
+  placeToken('svc-token','svc-token-box','svc-token-label',f.pos,f.label,f.visible,f.tone);
+  placeToken('svc-late','svc-late-box','svc-late-label',f.late?.pos??1,f.late?.label??'',!!f.late?.visible,'late');
+  text('svc-clock',`${f.clockMs.toFixed(3)} ms`);
+  text('svc-client-state',f.client);text('svc-server-state',SERVER_STATES[f.server]);
+  $('svc-server-box').setAttribute('class',`svc-box ${f.server}`);
+  $('svc-door').setAttribute('class',`svc-door${f.door?' closed':''}`);
+  $('svc-timer').setAttribute('visibility',f.timer==null?'hidden':'visible');
+  if(f.timer!=null){
+    $('svc-timer-fill').setAttribute('width',String(Math.min(1.08,f.timer)*259));
+    $('svc-timer-fill').setAttribute('class',`svc-timer-fill${f.timer>=1?' expired':''}`);
+    text('svc-timer-label',`TimerTimeout bound ${story.bound.toFixed(0)} ms${f.timer>=1?' · expired':''}`);
+  }
+  text('svc-caption',f.caption);
+}
+function selectServiceCase(row){
+  cancelAnimationFrame(svcReplay.frame);svcReplay.story=S.caseStory(row);svcReplay.key=serviceKey(row);
+  text('svc-replay-title',`${row.title} · iteration ${row.iteration} · ${row.request}`);
+  text('svc-server-pid',row.server_pid?`PID ${row.server_pid}`:'PID unmeasured');
+  drawServiceFrame(reducedMotion.matches?S.replayDuration(svcReplay.story):0);
+  for(const tr of $('service-cases').children)if(tr.dataset?.key)tr.className=tr.dataset.key===svcReplay.key?'replaying':'';
+}
+function playServiceReplay(){
+  const story=svcReplay.story;if(!story)return;cancelAnimationFrame(svcReplay.frame);
+  const total=S.replayDuration(story);if(reducedMotion.matches){drawServiceFrame(total);return;}
+  const start=performance.now();
+  const step=now=>{const t=now-start;drawServiceFrame(t);if(t<total)svcReplay.frame=requestAnimationFrame(step);};
+  svcReplay.frame=requestAnimationFrame(step);
+}
+// When a run is first shown, preselect its most telling case: a failed one, else REPLY-blocked.
+function prepareServiceReplay(view,d){
+  if(svcReplay.run===d.run_id&&view.rows.some(r=>serviceKey(r)===svcReplay.key))return;
+  const row=view.rows.find(r=>r.measured_verdict==='FAIL')||view.rows.find(r=>r.case==='reply_blocked_timeout')||view.rows[0];
+  svcReplay.run=d.run_id;
+  if(!row){
+    svcReplay.story=null;svcReplay.key=null;text('svc-replay-title','No recorded case yet');
+    text('svc-caption','Cases can be replayed once final evidence is collected.');
+    $('svc-token').setAttribute('visibility','hidden');$('svc-late').setAttribute('visibility','hidden');$('svc-timer').setAttribute('visibility','hidden');
+    return;
+  }
+  selectServiceCase(row);if(d.mode!=='live')playServiceReplay();
+}
+const STRIP_OUTCOME={normal_reply:'reply',send_blocked_timeout:'ETIMEDOUT while SEND-blocked',
+  reply_blocked_timeout:'ETIMEDOUT, then late MsgReply: ESRCH',server_crash:'ESRCH after SIGKILL',fresh_server_after_crash:'new PID, then reply'};
+function stripDiagram(id){
+  const g=svg('svg',{viewBox:'0 0 120 56','aria-hidden':'true',class:'strip-diagram'});
+  const life=(x,y1)=>g.append(svg('line',{x1:x,x2:x,y1,y2:52,class:'strip-life'}));
+  const arrow=(x1,x2,y,cls)=>{const d=x2>x1?-1:1;g.append(svg('line',{x1,x2,y1:y,y2:y,class:`strip-arrow ${cls}`}),svg('path',{d:`M${x2} ${y} l${6*d} -3 v6 z`,class:`strip-head ${cls}`}));};
+  life(12,6);
+  if(id==='fresh_server_after_crash'){life(108,16);g.append(svg('text',{x:108,y:11,'text-anchor':'middle',class:'strip-note'},'new'));}else life(108,6);
+  if(id==='send_blocked_timeout'){arrow(12,96,18,'bad');g.append(svg('rect',{x:99,y:8,width:4,height:22,class:'strip-door'}));}
+  else arrow(12,106,id==='fresh_server_after_crash'?24:16,'request');
+  if(id==='normal_reply')arrow(108,14,36,'reply');
+  if(id==='fresh_server_after_crash')arrow(108,14,42,'reply');
+  if(id==='reply_blocked_timeout'){g.append(svg('rect',{x:104,y:20,width:8,height:20,rx:2,class:'strip-frozen'}));arrow(108,62,46,'late');}
+  if(id==='server_crash'){g.append(svg('text',{x:108,y:35,'text-anchor':'middle',class:'strip-crash'},'✕'));arrow(102,14,44,'bad');}
+  if(id==='send_blocked_timeout'||id==='reply_blocked_timeout')g.append(svg('circle',{cx:12,cy:42,r:6,class:'strip-timer'}));
+  return g;
+}
+function renderServiceStrip(view){
+  const strip=$('service-strip');strip.replaceChildren();
+  for(const item of view.summary){
+    const card=node('button',null,`strip-card ${item.verdict}`);card.type='button';
+    card.setAttribute('aria-label',`${item.title}: ${item.verdict}. Replay this case.`);
+    const median=item.timing?.p50_ns;
+    card.append(node('span',item.title,'strip-title'),stripDiagram(item.id),node('span',STRIP_OUTCOME[item.id]||'','strip-outcome'),
+      node('strong',median==null?'—':`median ${serviceDuration(median)}`,'strip-ms'),
+      node('span',`${item.observed} / ${state.detail?.config?.iterations??'?'} · ${item.verdict}`,`strip-verdict ${item.verdict}`));
+    card.addEventListener('click',()=>{
+      const row=view.rows.find(r=>r.case===item.id&&r.measured_verdict==='FAIL')||view.rows.find(r=>r.case===item.id);
+      $('service-case-filter').value=item.id;renderService();if(row){selectServiceCase(row);playServiceReplay();}
+    });
+    strip.append(card);
+  }
+}
+function renderServiceAnswers(view,d){
+  const answers=S.answerTable(view.rows,d.report,d.config),body=$('service-answers');body.replaceChildren();
+  $('service-answers-panel').hidden=!answers.length;
+  for(const a of answers){
+    const row=node('tr'),returned=node('td');
+    if(!a.returned.length)returned.append(node('span','not measured','muted'));
+    for(const r of a.returned)returned.append(node('span',`${r.value}${a.calls>1?` ×${r.n}`:''}`,`answer ${r.matches?'match':'mismatch'}`));
+    row.append(node('td',a.request),node('td',a.expected),returned,node('td',String(a.calls)),node('td',a.verdict,`check-verdict ${a.verdict}`));
+    body.append(row);
+  }
+}
+function renderServiceDots(view,d){
+  const chart=$('service-dots');chart.replaceChildren();
+  const x0=190,x1=640,X=v=>x0+v*(x1-x0),laneY=i=>28+i*34;
+  for(const [ms,label] of S.AXIS_TICKS){const x=X(S.timeAxis(ms));
+    chart.append(svg('line',{x1:x,x2:x,y1:14,y2:192,class:'dot-grid'}),svg('text',{x,y:212,'text-anchor':'middle',class:'dot-tick'},label));}
+  const contract=d.config?.contract||{};
+  for(const [ns,label,cls] of [[contract.rpc_timeout_ns,'timeout bound','dot-bound'],[contract.max_elapsed_ns,'limit','dot-limit']]){
+    if(ns==null)continue;const ms=Number(BigInt(ns))/1e6,x=X(S.timeAxis(ms));
+    // Bound label to the left of its line, limit label to the right, so they never collide.
+    const left=cls==='dot-bound';
+    chart.append(svg('line',{x1:x,x2:x,y1:10,y2:192,class:cls}),svg('text',{x:left?x-5:x+5,y:12,'text-anchor':left?'end':'start',class:`${cls}-label`},`${ms} ms ${label}`));
+  }
+  S.cases.forEach(([,title],i)=>chart.append(svg('text',{x:10,y:laneY(i)+4,class:'dot-lane'},title)));
+  for(const dot of S.timingDots(view.rows)){
+    if(dot.lane<0)continue;
+    const c=svg('circle',{cx:X(dot.x).toFixed(1),cy:laneY(dot.lane)+((dot.iteration%3)-1)*6,r:5,class:`dot ${dot.verdict}`});
+    c.append(svg('title',{},dot.title));chart.append(c);
+  }
+}
 function renderService(){
   const d=state.detail;if(!d||!S.isService(d))return;
   const live=d.mode==='live',view=S.projection(state.events,d.report,d.config);
@@ -94,12 +234,13 @@ function renderService(){
   $('service-summary').replaceChildren();
   for(const item of view.summary){const row=node('tr');row.append(node('td',item.title),node('td',`${item.observed} / ${d.config.iterations??'?'}`),node('td',item.verdict,`check-verdict ${item.verdict}`),node('td',serviceDuration(item.timing?.min_ns)),node('td',serviceDuration(item.timing?.p50_ns)),node('td',serviceDuration(item.timing?.max_ns)));$('service-summary').append(row);}
   $('service-cases').replaceChildren();const chosen=$('service-case-filter').value;
-  for(const item of view.rows.filter(r=>chosen==='all'||r.case===chosen)){const row=node('tr');const label=node('td',item.title);label.append(node('small',`Iteration ${item.iteration} / ${item.request} / record ${item.receive_sequence}`,'service-case-name'));row.append(label,node('td',String(item.server_pid)),node('td',serviceDuration(item.elapsed_ns)),node('td',item.response),node('td',item.exit),node('td',item.measured_verdict,`check-verdict ${item.measured_verdict}`));$('service-cases').append(row);}
+  for(const item of view.rows.filter(r=>chosen==='all'||r.case===chosen)){const row=node('tr');if(row.dataset)row.dataset.key=serviceKey(item);const label=node('td',item.title);label.append(node('small',`Iteration ${item.iteration} / ${item.request} / record ${item.receive_sequence}`,'service-case-name'));const replay=node('button','▶ Replay','text-link replay-row');replay.type='button';replay.addEventListener('click',()=>{selectServiceCase(item);playServiceReplay();});label.append(replay);if(svcReplay.key===serviceKey(item))row.className='replaying';row.append(label,node('td',String(item.server_pid)),node('td',serviceDuration(item.elapsed_ns)),node('td',item.response),node('td',item.exit),node('td',item.measured_verdict,`check-verdict ${item.measured_verdict}`));$('service-cases').append(row);}
   if(!$('service-cases').childElementCount){const row=node('tr'),cell=node('td',live?'Waiting for final guest evidence.':'No valid measured cases match this selection.','hint');cell.colSpan=6;row.append(cell);$('service-cases').append(row);}
   $('timeline').replaceChildren();
   for(const item of view.rows.slice(-16)){const row=node('div',null,'timeline-item');const description=node('div',`${item.title} / ${item.response}`);description.append(node('small',`Iteration ${item.iteration} / PID ${item.server_pid} / ${item.exit}`));row.append(node('time',`${(item.relative_ms/1000).toFixed(3)} s`),description);$('timeline').append(row);}
   if(!view.rows.length)$('timeline').append(node('p',live?'Final case completion times will appear here.':'No valid case completion times were recorded.','hint'));
   text('event-count',`${state.events.length} raw records / ${view.rows.length} measured cases`);
+  renderServiceStrip(view);renderServiceAnswers(view,d);renderServiceDots(view,d);prepareServiceReplay(view,d);
 }
 // Advisory AI explanation. The server substitutes every number and verdict word;
 // this view only displays text (textContent), and the verdict badge above is untouched.
@@ -120,8 +261,8 @@ function renderExplain(d){
   $('explain-next-title').hidden=!e.data.next_steps.length;
   text('explain-meta',`Highlighted values were inserted by FaultLab from this run's report. ${e.data.model}${e.data.fallback_used?' (server-side fallback)':''} · ${e.data.created_utc} · FaultLab verdict: ${d.report.verdict}. Advisory text; evidence and verdict are unchanged.`);
 }
-// Model words as text nodes; FaultLab-inserted values as marked spans (never innerHTML).
-function explainParts(parts,plain){if(!Array.isArray(parts))return [document.createTextNode(plain)];return parts.map(p=>{if(!p.faultlab)return document.createTextNode(p.text);const v=node('span',p.text,'fl-value');v.title='Inserted by FaultLab from report.json';return v;});}
+// Model words as plain spans; FaultLab-inserted values as marked spans (textContent only, never innerHTML).
+function explainParts(parts,plain){if(!Array.isArray(parts))return [node('span',plain)];return parts.map(p=>{if(!p.faultlab)return node('span',p.text);const v=node('span',p.text,'fl-value');v.title='Inserted by FaultLab from report.json';return v;});}
 async function loadExplanation(id){try{const value=await api(`/api/runs/${id}/explanation`);if(state.explain.run===id&&value.explanation){state.explain.data=value.explanation;if(state.detail)renderExplain(state.detail);}}catch(error){/* no cached explanation */}}
 async function requestExplanation(){const e=state.explain,id=state.selected;if(!id||e.pending)return;e.pending=true;e.error='';renderExplain(state.detail);
   try{const value=await api(`/api/runs/${id}/explain`,{consent:true,refresh:!!e.data});if(e.run===id)e.data=value.explanation;}
@@ -255,7 +396,8 @@ function renderScenario(position){
     (config.hook==='before'?`Test plan: at ${faultAt}, suspend the sensor service before it receives a software request.`:`Test plan: at ${faultAt}, suspend the sensor service after it receives a software request, before it replies.`)):
     config.hook==='delay'?(view.sensorState==='slow'?`Injected test fault: the sensor receives each request and holds it ${planDelay??view.requestedDelayMs} ms before replying.`:
       faulted?view.detail:`Test plan: at ${faultAt}, the sensor starts holding every request ${planDelay??'?'} ms before replying.`):
-    config.hook==='crash'? (view.replaced?'A replacement sensor is ready. The belt stays stopped until QNX accepts rearm.':'The sensor process is killed during the experiment; its replacement must be validated before rearm.') :
+    config.hook==='crash'? (/^(Rearmed|Recovery exhausted|Experiment aborted)/.test(view.phase)?view.detail:
+      view.replaced?'A replacement sensor is ready. The belt stays stopped until QNX accepts rearm.':'The sensor process is killed during the experiment; its replacement must be validated before rearm.') :
     config.hook==='cpu'?'CPU pressure tests whether control continues under load. Keeping the belt moving is the expected behavior.' :
     'No fault is injected. The belt should keep moving throughout the 15-second observation.';
   text('scene-phase',sceneTitle);text('scene-cause',complete?`Last recorded state: ${view.phase}. ${explanation}`:explanation);
@@ -364,7 +506,9 @@ function invalidateComparison(){
   comparison.revision++;stopComparison();comparison.lanes=[];comparison.window=null;
   $('comparison-motion').hidden=true;$('comparison-results').replaceChildren();$('compare-note').hidden=true;
 }
-for(const id of ['compare-first','compare-second'])$(id).addEventListener('change',invalidateComparison);
+$('compare-pair').addEventListener('change',e=>{if(e.target.value!=='custom')applyComparePair(e.target.value);invalidateComparison();});
+$('compare-first').addEventListener('change',()=>{fillCompareSecond($('compare-second').value);syncComparePair();invalidateComparison();});
+$('compare-second').addEventListener('change',()=>{syncComparePair();invalidateComparison();});
 async function savedEvents(id){
   const events=[];let after=0;
   for(let pageNumber=0;pageNumber<64;pageNumber++){
@@ -397,7 +541,8 @@ async function loadComparison(){
   try{
     const result=await api(`/api/compare?first=${encodeURIComponent($('compare-first').value)}&second=${encodeURIComponent($('compare-second').value)}`);
     if(revision!==comparison.revision)return;
-    $('compare-note').className=`notice ${result.compatible?'':'warning'}`;text('compare-note',result.detail);
+    const note=$('compare-note');note.className=`notice ${result.compatible?'':'warning'}`;note.replaceChildren(node('span',result.detail));
+    if(result.reasons?.length){const list=node('ul',null,'compare-note-reasons');for(const reason of result.reasons)list.append(node('li',reason));note.append(list);}
     $('comparison-results').replaceChildren(...result.runs.map(comparisonCard));
     if(!result.compatible)return;
     if(result.runs.some(run=>run.mode==='live'||run.recoverable))throw new Error('Fetch final evidence before comparing these runs.');
@@ -525,5 +670,5 @@ function bindFocus(){
   });
   setFocus(location.hash==='#focus');
 }
-async function boot(){bindFocus();$('explain-button').addEventListener('click',requestExplanation);api('/api/explain').then(info=>{state.explainInfo=info;if(state.detail)renderExplain(state.detail);}).catch(()=>{state.explainInfo={available:false,detail:'Availability unknown.'};});try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(!state.selected){const preferred=state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened')||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id);}setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
+async function boot(){bindFocus();$('svc-replay').addEventListener('click',playServiceReplay);$('explain-button').addEventListener('click',requestExplanation);api('/api/explain').then(info=>{state.explainInfo=info;if(state.detail)renderExplain(state.detail);}).catch(()=>{state.explainInfo={available:false,detail:'Availability unknown.'};});try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(!state.selected){const preferred=state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened')||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id);}setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
 boot();

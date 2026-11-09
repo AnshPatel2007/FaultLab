@@ -95,6 +95,122 @@
       guard:!guard ? 'Unmeasured' : guard.expired === 1 ? 'Watchdog expired'
         : report?.checks?.some(c=>c.name==='evidence_complete'&&c.verdict==='PASS') ? 'Cleanup confirmed' : 'Evidence incomplete'};
   }
-  const api={fixture,services,setServices,launchable,serviceId,serviceTitle,formatRequest,cases,isService,startRequest,faultPlan,rearmAt,caseVerdict,projection};
+  // ---- Visuals for recorded cases. Every fact below comes from the case record or the report. ----
+  const errnoName = e => ERRNO_NAMES[e] || `errno ${e}`;
+  const msText = ms => `${ms.toFixed(3)} ms`;
+  // What QNX recorded for one call, as the replay tells it.
+  function caseStory(row) {
+    const ms = Number(BigInt(row.elapsed_ns ?? '0')) / 1e6, bound = Number(BigInt(row.timeout_ns ?? '0')) / 1e6;
+    const received = row.received === 1, frozen = Number(row.stop_signal) > 0;
+    const blocked = frozen ? (received ? 'REPLY' : 'SEND') : null;
+    const crashed = row.case === 'server_crash' && received && row.exit_signal === 9;
+    const outcome = row.rpc_result === 0 ? {kind:'reply', label:`reply ${row.reply_value}`}
+      : row.errno === 260 ? {kind:'timeout', label:'ETIMEDOUT'}
+      : row.errno === 3 ? {kind:'dead', label:'ESRCH'}
+      : {kind:'error', label:errnoName(row.errno)};          // MsgError from the service, e.g. ERANGE
+    return {case:row.case, ms, bound, received, blocked, crashed, outcome, pid:row.server_pid ?? null,
+      late:blocked === 'REPLY' && row.done === 1 && row.done_errno === 3, killed:row.exit_signal === 9,
+      request:row.request ?? `request ${row.request_value ?? ''}`.trim()};
+  }
+  // Display timeline (slowed, not to scale). The guest clock shown is the recorded duration.
+  const REPLAY = {send:800, enter:350, wait:2600, crash:500, result:800, late:1300, hold:1500};
+  function replaySegments(story) {
+    const s = [['send', REPLAY.send]];
+    if (story.blocked === 'SEND') s.push(['wait', REPLAY.wait]);
+    else {
+      s.push(['enter', REPLAY.enter]);
+      if (story.blocked === 'REPLY') s.push(['wait', REPLAY.wait]);
+      if (story.crashed) s.push(['crash', REPLAY.crash]);
+    }
+    s.push(['result', REPLAY.result]);
+    if (story.late) s.push(['late', REPLAY.late]);
+    s.push(['hold', REPLAY.hold]);
+    return s;
+  }
+  const replayDuration = story => replaySegments(story).reduce((t, [, d]) => t + d, 0);
+  // Token position: 0 client, 0.82 the service's channel (its "door"), 1 inside the service.
+  function replayAt(story, t) {
+    const segs = replaySegments(story);
+    let start = 0, name = 'hold', p = 1;
+    for (const [segment, d] of segs) { if (t < start + d) { name = segment; p = Math.max(0, (t - start) / d); break; } start += d; }
+    const timeline = Object.fromEntries(segs.reduce((acc, [n, d]) => (acc.push([n, (acc.at(-1)?.[1] ?? 0) + d]), acc), []));
+    // The measured call ends with the result arriving (or the timeout firing). A blocked call spends
+    // its time waiting, so the clock runs during the wait; delivery to the frozen service takes microseconds.
+    const clockEnd = story.blocked ? timeline.wait : timeline.result;
+    const clockStart = story.blocked ? timeline.wait - REPLAY.wait : 0;
+    const clockMs = story.ms * Math.min(1, Math.max(0, t - clockStart) / (clockEnd - clockStart));
+    const result = story.outcome.kind;
+    let pos = 1, label = story.request, tone = 'request', visible = true;
+    if (name === 'send') pos = 0.05 + 0.77 * p;
+    else if (name === 'enter') pos = 0.82 + 0.18 * p;
+    else if (name === 'wait') pos = story.blocked === 'SEND' ? 0.82 : 1;
+    else if (name === 'crash') pos = 1;
+    else if (name === 'result' || name === 'late' || name === 'hold') {
+      if (result === 'timeout') { pos = story.blocked === 'SEND' ? 0.82 : 1; visible = name === 'result'; tone = 'timeout'; label = 'ETIMEDOUT'; }
+      else { pos = name === 'result' ? 1 - 0.95 * p : 0.05; label = story.outcome.label; tone = result; }
+    }
+    let late = null;
+    if (name === 'late') late = {pos:1 - 0.45 * p, label:'late MsgReply: ESRCH', visible:p < 0.95};
+    const after = n => t >= (timeline[n] ?? Infinity);
+    const server = story.crashed && (name === 'crash' || after('crash')) ? 'crashed'
+      : story.blocked && (name === 'wait' || name === 'result') ? 'frozen'
+      : story.blocked === 'SEND' && name === 'hold' ? (story.killed ? 'killed' : 'frozen')
+      : name === 'late' ? 'resumed' : 'running';
+    const client = name === 'wait' ? `${story.blocked}-blocked`
+      : ['send', 'enter', 'crash'].includes(name) ? 'waiting for the reply' : story.outcome.label;
+    const timer = story.blocked ? Math.min(1.08, clockMs / (story.bound || 1)) : null;
+    return {segment:name, pos, label, tone, visible, late, server, client, timer, clockMs,
+      door:story.blocked === 'SEND' && name !== 'send', caption:replayCaption(story, name)};
+  }
+  function replayCaption(story, name) {
+    const bound = msText(story.bound);
+    if (name === 'send') return `The client calls MsgSend with the ${story.request}.`;
+    if (name === 'enter') return 'The service receives the request with MsgReceive.';
+    if (name === 'wait') return story.blocked === 'SEND'
+      ? `The service is frozen with SIGSTOP before MsgReceive. The client is SEND-blocked, and TimerTimeout bounds the wait at ${bound}.`
+      : `The service is frozen with SIGSTOP after receiving the request. The client is REPLY-blocked, and TimerTimeout bounds the wait at ${bound}.`;
+    if (name === 'crash') return 'The service is killed with SIGKILL while it holds the request.';
+    if (name === 'late') return 'The service resumes. Its late MsgReply fails with ESRCH, because the client has already given up.';
+    const k = story.outcome.kind, measured = msText(story.ms);
+    const text = k === 'reply' ? `The service replies: ${story.outcome.label}. Measured ${measured}.`
+      : k === 'error' ? `The service rejects the request with MsgError ${story.outcome.label}. Measured ${measured}.`
+      : k === 'timeout' ? `MsgSend fails with ETIMEDOUT after ${measured}, just past the ${bound} bound.`
+      : `The kernel fails the call with ESRCH after ${measured}, because the service is gone.`;
+    return name === 'hold' && story.blocked === 'SEND' && story.killed ? `${text} The frozen service is then killed and reaped.` : text;
+  }
+  // Contract inputs, the required answer, what the service returned, and the evaluator's verdict.
+  function answerTable(rows, report, config) {
+    const vectors = config?.service_contract?.vectors;
+    if (!Array.isArray(vectors) || !vectors.length) return [];
+    const unit = config.service_contract.request_unit ?? services[serviceId(config)]?.request_unit;
+    const answering = ['normal_reply', 'fresh_server_after_crash'];
+    return vectors.map(vector => {
+      const calls = rows.filter(r => answering.includes(r.case) && String(r.request_value) === String(vector.request));
+      const expected = vector.error ? `${vector.error} (rejected)` : `reply ${vector.reply}`;
+      const counts = new Map();
+      for (const r of calls) {
+        const got = r.rpc_result === 0 ? `reply ${r.reply_value}` : `${errnoName(r.errno)} (rejected)`;
+        counts.set(got, (counts.get(got) || 0) + 1);
+      }
+      const returned = [...counts].map(([value, n]) => ({value, n, matches:value === expected}));
+      const checks = calls.map(r => (report?.checks || []).find(c =>
+        c.name === `iteration_${r.iteration}/${r.case}/reply` || c.name === `iteration_${r.iteration}/${r.case}/rejection`));
+      const verdict = !report ? 'AWAITING EVIDENCE' : !calls.length || checks.some(c => !c) ? 'INCONCLUSIVE'
+        : checks.some(c => c.verdict === 'FAIL') ? 'FAIL' : checks.every(c => c.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
+      return {request:formatRequest(String(vector.request), unit), expected, returned, calls:calls.length, verdict};
+    });
+  }
+  // Log time axis from 1 µs to 1 s, for the every-call strip plot.
+  const timeAxis = ms => Math.min(1, Math.max(0, (Math.log10(Math.max(ms, 1e-3)) + 3) / 6));
+  const AXIS_TICKS = [[1e-3, '1 µs'], [1e-2, '10 µs'], [0.1, '0.1 ms'], [1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s']];
+  function timingDots(rows) {
+    return rows.map(r => {
+      const ms = Number(BigInt(r.elapsed_ns ?? '0')) / 1e6;
+      return {case:r.case, lane:cases.findIndex(c => c[0] === r.case), ms, x:timeAxis(ms), verdict:r.measured_verdict,
+        iteration:r.iteration, title:`${r.title ?? r.case} · iteration ${r.iteration} · ${msText(ms)} · ${r.measured_verdict ?? ''}`.trim()};
+    });
+  }
+  const api={fixture,services,setServices,launchable,serviceId,serviceTitle,formatRequest,cases,isService,startRequest,faultPlan,rearmAt,caseVerdict,projection,
+    caseStory,replaySegments,replayDuration,replayAt,answerTable,timeAxis,AXIS_TICKS,timingDots};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabService=api;
 })(globalThis);

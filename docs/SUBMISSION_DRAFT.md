@@ -55,6 +55,9 @@ Proof that it runs on QNX:
   CMake generates the oracle, and five IPC fault cases run automatically. The contract
   can demand a specific QNX errno (`ERANGE`). `python host/new_service.py <name>`
   scaffolds both files.
+  The workbench replays every recorded call, slowed but showing the recorded times: SEND-blocked, REPLY-blocked,
+  the late `MsgReply` failing with `ESRCH`, or a crash. It also shows each contract input's expected answer
+  next to the one the service returned.
 - **Live control from the target itself.** `cat /dev/faultlab/status` and
   `echo rearm > /dev/faultlab/control`. Every request is recorded as evidence with its source.
 - **Honest replay.** Saved runs replay offline, labelled REPLAY. The conveyor scene
@@ -64,7 +67,7 @@ Proof that it runs on QNX:
 - **Operational care.** Each run has its own guest watchdog with a 23 s deadline. Only
   one experiment runs at a time. Guest storage retention removes only evidence verified
   on the host. A source-package builder and a review-packet builder are included, along
-  with 220 Python and 86 browser-model tests that run in CI.
+  with 223 Python and 94 browser-model tests that run in CI.
 - **Documentation** for each audience:
   - a [judge guide](JUDGE_GUIDE.md);
   - [architecture with diagrams](ARCHITECTURE.md);

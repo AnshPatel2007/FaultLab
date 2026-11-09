@@ -53,11 +53,19 @@ If another workbench is already using port 8765, use port 8766 for this separate
 review copy and open that port in the browser.
 
 The existing development dashboard is `http://127.0.0.1:8765`. Search exact run
-IDs from `docs/demo-catalog.json`. For the matched comparison, select baseline
-`web-20261107T013603Z-3f656828` and hardened `web-20261107T013347Z-8bcad8ae`.
-For the slow-reply race, select `comparison-20261109T001252742Z-delay-baseline`
-and `comparison-20261109T001252742Z-delay-hardened`. Press **F** for a larger
-focus view.
+IDs from `docs/demo-catalog.json`.
+
+For comparisons, open **Comparison**. The **Matched pair** list starts with the
+pairs cited here, marked **Featured**. It opens on the headline pair, *Reply withheld
+· fault 5–8 s … baseline FAIL vs hardened PASS* (`web-20261107T013603Z-3f656828` and
+`web-20261107T013347Z-8bcad8ae`). The 60 ms and 5 ms slow-reply pairs come next.
+- Only genuine matched pairs are listed: the same fault, the same fault plan and the
+  same QNX binaries, with only the profile different.
+- With **Run A / Run B** you can choose your own runs. Run B then offers only runs
+  that match Run A.
+- If you ask the API for a pair that doesn't match, it names every reason.
+
+Press **F** for a larger focus view.
 
 ## Scope of the evidence
 
