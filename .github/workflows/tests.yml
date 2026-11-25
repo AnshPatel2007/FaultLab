@@ -1,7 +1,7 @@
 name: tests
 
-# Host-side checks only. Native QNX experiments need an SDK and a target and are
-# recorded separately (see docs/MILESTONE_8.md and docs/OPERATOR_GUIDE.md).
+# Host-side checks only. Native QNX experiments need an SDK and a target; see
+# docs/CI.md for a self-hosted qualification job and docs/history/MILESTONE_8.md.
 on:
   push:
   pull_request:
@@ -21,9 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Evaluator, packaging and workbench tests
+      - name: Evaluator, testbed, packaging and workbench tests
         run: python -m unittest discover -s tests -v
       - name: Browser model tests
         run: node --test "tests/ui-*.test.cjs"
       - name: Deployment storage checks
         run: powershell -NoProfile -NonInteractive -File tests/deployment-storage.ps1
+      - name: Re-check the committed QNX evidence
+        run: python host/reevaluate.py --artifacts evidence/featured

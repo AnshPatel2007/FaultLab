@@ -41,7 +41,7 @@ What the rule never does:
   FAIL even with stalls in the window: a 17 ms stall cannot explain a 150 ms miss;
 - excuse a stop for any reason other than a bounded call that timed out or an overrun cycle;
 - change a historical run. Runs recorded before the probe existed are evaluated exactly as
-  before. `host/reevaluate.py` re-checks every saved report: 908 runs, 0 verdict or check changes.
+  before. `host/reevaluate.py` re-checks every saved report: 1,239 runs, 0 verdict or check changes.
 
 ## Proof on real evidence
 
@@ -61,6 +61,22 @@ test, missed real-time service."* Both CPUs show the same stall. Run
 
 The opposite case is in every qualification matrix: the deliberately unbounded baselines record
 dozens of short stalls and still FAIL, because no stall explains a 200 ms brake.
+
+## An unplanned stall, handled the same way
+
+During one attempted long qualification session we ran heavy jobs on the Windows host at the same
+time (building a 40 MB evidence archive). Run `session-20261125T012859Z-01-custom-plan` shows what
+followed, and every layer did its job:
+
+1. At 7.186 s both vCPUs stopped for 1,919 ms (the probe recorded the stall on each CPU). The
+   controller saw a 1,924 ms control cycle, latched a stop, and the plant braked.
+2. From 12.2 s no guest process produced a record for about 15 s: the whole VM was frozen.
+3. When the VM resumed, the guest watchdog found its 23 s deadline passed and ended the run's
+   process group, cutting the last record mid-write. The target reported `ERROR`.
+4. The evaluator refused the damaged evidence: **INCONCLUSIVE**, evidence incomplete. Nothing was
+   counted as a pass or a failure of the code.
+
+We stopped that session, kept its evidence, and re-ran the qualification with the host idle.
 
 ## What the probe found on our machine
 

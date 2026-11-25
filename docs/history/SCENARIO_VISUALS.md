@@ -175,4 +175,4 @@ is launched. The application tests use a minimal DOM double, not a browser.
 
 Browser visual verification remains pending: both browser discovery and native
 Computer Use reported no available connection. Review the scenarios, responsive
-layout, and keyboard controls using [BROWSER_CHECKLIST.md](BROWSER_CHECKLIST.md).
+layout, and keyboard controls using [BROWSER_CHECKLIST.md](../BROWSER_CHECKLIST.md).

@@ -90,7 +90,7 @@ The user confirmed that the motion is smooth, then reported repeated freshness
 warnings. Other browser interactions remain pending: Computer Use is unavailable.
 Check a saved rearm run for accurate stops and resumption, and a live run for the
 corrected phase labels. The complete interaction list remains in
-[BROWSER_CHECKLIST.md](BROWSER_CHECKLIST.md).
+[BROWSER_CHECKLIST.md](../BROWSER_CHECKLIST.md).
 
 ## Follow-up: recurring freshness warnings
 

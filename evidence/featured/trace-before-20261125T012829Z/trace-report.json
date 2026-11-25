@@ -1,0 +1,9307 @@
+{
+  "schema_version": 1,
+  "run_id": "trace-before-20261125T012829Z",
+  "diagnostic_only": true,
+  "scope": "Diagnostic build with tracing overhead. Correlation checks evidence identity and observed thread states. It is not uninstrumented timing qualification or a worst-case bound.",
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "diagnostic_configuration",
+      "verdict": "PASS",
+      "detail": "Separate diagnostic build; hardened before/after scenarios only."
+    },
+    {
+      "name": "bounded_capture",
+      "verdict": "PASS",
+      "detail": "Logger completed normally below the 1 MiB cap; 3-second limit."
+    },
+    {
+      "name": "trace_run_identity",
+      "verdict": "PASS",
+      "detail": "Trace header and every application event identify the same run."
+    },
+    {
+      "name": "exact_marker_join",
+      "verdict": "PASS",
+      "detail": "All markers match role, generation, sequence, monotonic timestamp, event and owned PID; one nonzero token."
+    },
+    {
+      "name": "marker_fault_requested",
+      "verdict": "PASS",
+      "detail": "Exactly one captured runner / fault_requested"
+    },
+    {
+      "name": "marker_hook_before",
+      "verdict": "PASS",
+      "detail": "Exactly one captured sensor / hook_before"
+    },
+    {
+      "name": "marker_fault_detected",
+      "verdict": "PASS",
+      "detail": "Exactly one captured controller / fault_detected"
+    },
+    {
+      "name": "marker_brake_applied",
+      "verdict": "PASS",
+      "detail": "Exactly one captured plant / brake_applied"
+    },
+    {
+      "name": "marker_stationary",
+      "verdict": "PASS",
+      "detail": "Exactly one captured plant / stationary"
+    },
+    {
+      "name": "ordered_response",
+      "verdict": "PASS",
+      "detail": "Fault request, sensor boundary, detection, brake and stationary are ordered."
+    },
+    {
+      "name": "clock_delta_agreement",
+      "verdict": "PASS",
+      "detail": "Relative trace/application intervals agree within a diagnostic 1 ms tolerance, not a timing contract."
+    },
+    {
+      "name": "controller_blocking_state",
+      "verdict": "PASS",
+      "detail": "Last observed controller PID 209084418, TID 1 IPC block is THSEND, on the correct side of the sensor hook, before timeout detection."
+    },
+    {
+      "name": "application_evidence",
+      "verdict": "PASS",
+      "detail": "Instrumented application contract result: PASS"
+    }
+  ],
+  "captured_span_ns": "988108882",
+  "trace_bytes": 1023188,
+  "cycle_frequency": "3792924000",
+  "marker_count": 6,
+  "decoded_events": 63378,
+  "timeline": [
+    {
+      "event": "fault_requested",
+      "role": "runner",
+      "pid": 209059864,
+      "sequence": 2,
+      "generation": 1,
+      "cpu": 0,
+      "application_delta_ns": "0",
+      "trace_delta_ns": "0",
+      "delta_difference_ns": "0",
+      "trace_line": 34542,
+      "trace_cycles": "11927137273037"
+    },
+    {
+      "event": "hook_before",
+      "role": "sensor",
+      "pid": 209063964,
+      "sequence": 524,
+      "generation": 1,
+      "cpu": 1,
+      "application_delta_ns": "2542445",
+      "trace_delta_ns": "2546662",
+      "delta_difference_ns": "4217",
+      "trace_line": 34679,
+      "trace_cycles": "11927146932334"
+    },
+    {
+      "event": "fault_detected",
+      "role": "controller",
+      "pid": 209084418,
+      "sequence": 529,
+      "generation": 1,
+      "cpu": 1,
+      "application_delta_ns": "6208361",
+      "trace_delta_ns": "6213851",
+      "delta_difference_ns": "5490",
+      "trace_line": 34797,
+      "trace_cycles": "11927160841702"
+    },
+    {
+      "event": "brake_applied",
+      "role": "plant",
+      "pid": 209063963,
+      "sequence": 1050,
+      "generation": 1,
+      "cpu": 1,
+      "application_delta_ns": "6231244",
+      "trace_delta_ns": "6235260",
+      "delta_difference_ns": "4016",
+      "trace_line": 34812,
+      "trace_cycles": "11927160922908"
+    },
+    {
+      "event": "stationary",
+      "role": "plant",
+      "pid": 209063963,
+      "sequence": 1071,
+      "generation": 1,
+      "cpu": 0,
+      "application_delta_ns": "106350787",
+      "trace_delta_ns": "106351778",
+      "delta_difference_ns": "991",
+      "trace_line": 44570,
+      "trace_cycles": "11927540657249"
+    }
+  ],
+  "thread_events": [
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34543,
+      "trace_delta_ns": "6291"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34548,
+      "trace_delta_ns": "9467"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34550,
+      "trace_delta_ns": "55363"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34551,
+      "trace_delta_ns": "58458"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34553,
+      "trace_delta_ns": "62195"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34555,
+      "trace_delta_ns": "62907"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34556,
+      "trace_delta_ns": "64740"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34560,
+      "trace_delta_ns": "75179"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34562,
+      "trace_delta_ns": "76041"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34563,
+      "trace_delta_ns": "77764"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34565,
+      "trace_delta_ns": "79127"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34567,
+      "trace_delta_ns": "79728"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34568,
+      "trace_delta_ns": "80800"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34570,
+      "trace_delta_ns": "81742"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34572,
+      "trace_delta_ns": "82112"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 34574,
+      "trace_delta_ns": "84417"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34582,
+      "trace_delta_ns": "148666"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34589,
+      "trace_delta_ns": "221352"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34590,
+      "trace_delta_ns": "225149"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34592,
+      "trace_delta_ns": "228185"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34594,
+      "trace_delta_ns": "229066"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34595,
+      "trace_delta_ns": "230910"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34599,
+      "trace_delta_ns": "232443"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34601,
+      "trace_delta_ns": "278268"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34602,
+      "trace_delta_ns": "280302"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34604,
+      "trace_delta_ns": "282706"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34606,
+      "trace_delta_ns": "283307"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 34607,
+      "trace_delta_ns": "285241"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34663,
+      "trace_delta_ns": "2464479"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34665,
+      "trace_delta_ns": "2526244"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34666,
+      "trace_delta_ns": "2530482"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34670,
+      "trace_delta_ns": "2534089"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34672,
+      "trace_delta_ns": "2535201"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34673,
+      "trace_delta_ns": "2536543"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34675,
+      "trace_delta_ns": "2537585"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34677,
+      "trace_delta_ns": "2538276"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34682,
+      "trace_delta_ns": "2547964"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34684,
+      "trace_delta_ns": "2549998"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34686,
+      "trace_delta_ns": "2598348"
+    },
+    {
+      "role": "sensor",
+      "pid": 209063964,
+      "tid": 1,
+      "state": "THSTOPPED",
+      "cpu": 1,
+      "trace_line": 34688,
+      "trace_delta_ns": "2613677"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34707,
+      "trace_delta_ns": "3572492"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34709,
+      "trace_delta_ns": "3584535"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34714,
+      "trace_delta_ns": "3589374"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34716,
+      "trace_delta_ns": "3592329"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34718,
+      "trace_delta_ns": "3632724"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34719,
+      "trace_delta_ns": "3635570"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34721,
+      "trace_delta_ns": "3637323"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34723,
+      "trace_delta_ns": "3637934"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 1,
+      "trace_line": 34724,
+      "trace_delta_ns": "3639667"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34792,
+      "trace_delta_ns": "6181560"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34795,
+      "trace_delta_ns": "6202419"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34798,
+      "trace_delta_ns": "6215694"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34802,
+      "trace_delta_ns": "6219561"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34804,
+      "trace_delta_ns": "6220313"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34805,
+      "trace_delta_ns": "6221495"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34807,
+      "trace_delta_ns": "6222727"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34809,
+      "trace_delta_ns": "6223418"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34810,
+      "trace_delta_ns": "6225753"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 34811,
+      "trace_delta_ns": "6225793"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 34813,
+      "trace_delta_ns": "6236312"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 34816,
+      "trace_delta_ns": "6237675"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34817,
+      "trace_delta_ns": "6238296"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34820,
+      "trace_delta_ns": "6241762"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34821,
+      "trace_delta_ns": "6242794"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34823,
+      "trace_delta_ns": "6245199"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34825,
+      "trace_delta_ns": "6245780"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 34826,
+      "trace_delta_ns": "6247563"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34827,
+      "trace_delta_ns": "6247623"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 34828,
+      "trace_delta_ns": "6250108"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34972,
+      "trace_delta_ns": "10339904"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34976,
+      "trace_delta_ns": "10449017"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34979,
+      "trace_delta_ns": "10457182"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34981,
+      "trace_delta_ns": "10466489"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34983,
+      "trace_delta_ns": "10470156"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34986,
+      "trace_delta_ns": "10472801"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34989,
+      "trace_delta_ns": "10475276"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34991,
+      "trace_delta_ns": "10525028"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 34992,
+      "trace_delta_ns": "10526822"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 34994,
+      "trace_delta_ns": "10529026"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 34996,
+      "trace_delta_ns": "10529647"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 34997,
+      "trace_delta_ns": "10531761"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35015,
+      "trace_delta_ns": "11340928"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35022,
+      "trace_delta_ns": "11411289"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35023,
+      "trace_delta_ns": "11418342"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35025,
+      "trace_delta_ns": "11423181"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35028,
+      "trace_delta_ns": "11424754"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35031,
+      "trace_delta_ns": "11435574"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35033,
+      "trace_delta_ns": "11437237"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35035,
+      "trace_delta_ns": "11487170"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35036,
+      "trace_delta_ns": "11490336"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35038,
+      "trace_delta_ns": "11498872"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35040,
+      "trace_delta_ns": "11499793"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35044,
+      "trace_delta_ns": "11510373"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35046,
+      "trace_delta_ns": "11513729"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35048,
+      "trace_delta_ns": "11514651"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35052,
+      "trace_delta_ns": "11520291"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35054,
+      "trace_delta_ns": "11521864"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35056,
+      "trace_delta_ns": "11571116"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35057,
+      "trace_delta_ns": "11576927"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35073,
+      "trace_delta_ns": "11763023"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35075,
+      "trace_delta_ns": "11764065"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35078,
+      "trace_delta_ns": "11770407"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35080,
+      "trace_delta_ns": "11772732"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35082,
+      "trace_delta_ns": "11773493"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35085,
+      "trace_delta_ns": "11778282"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35087,
+      "trace_delta_ns": "11779184"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35089,
+      "trace_delta_ns": "11779735"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35090,
+      "trace_delta_ns": "11780957"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35093,
+      "trace_delta_ns": "11784023"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35095,
+      "trace_delta_ns": "11784463"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35098,
+      "trace_delta_ns": "11785255"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35100,
+      "trace_delta_ns": "11786758"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35102,
+      "trace_delta_ns": "11787209"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35103,
+      "trace_delta_ns": "11791757"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35105,
+      "trace_delta_ns": "11792478"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35107,
+      "trace_delta_ns": "11793069"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35108,
+      "trace_delta_ns": "11797047"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35110,
+      "trace_delta_ns": "11798109"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35112,
+      "trace_delta_ns": "11798670"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35113,
+      "trace_delta_ns": "11802367"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35115,
+      "trace_delta_ns": "11806695"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35117,
+      "trace_delta_ns": "11807086"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35118,
+      "trace_delta_ns": "11808488"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35120,
+      "trace_delta_ns": "11809410"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35122,
+      "trace_delta_ns": "11809851"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35123,
+      "trace_delta_ns": "11813968"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35125,
+      "trace_delta_ns": "11814740"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35127,
+      "trace_delta_ns": "11815171"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35128,
+      "trace_delta_ns": "11818998"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35130,
+      "trace_delta_ns": "11819749"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35132,
+      "trace_delta_ns": "11820100"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35133,
+      "trace_delta_ns": "11820811"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35135,
+      "trace_delta_ns": "11822274"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35137,
+      "trace_delta_ns": "11822614"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35138,
+      "trace_delta_ns": "11823596"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35140,
+      "trace_delta_ns": "11824959"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35142,
+      "trace_delta_ns": "11825309"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35143,
+      "trace_delta_ns": "11826161"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35145,
+      "trace_delta_ns": "11827023"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35147,
+      "trace_delta_ns": "11827333"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35148,
+      "trace_delta_ns": "11828185"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35152,
+      "trace_delta_ns": "11831782"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35154,
+      "trace_delta_ns": "11832282"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35160,
+      "trace_delta_ns": "11838003"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35162,
+      "trace_delta_ns": "11845247"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35164,
+      "trace_delta_ns": "11885732"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35165,
+      "trace_delta_ns": "11889289"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35167,
+      "trace_delta_ns": "11909917"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35169,
+      "trace_delta_ns": "11910558"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35172,
+      "trace_delta_ns": "11912923"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35174,
+      "trace_delta_ns": "11916950"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35176,
+      "trace_delta_ns": "11917361"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35177,
+      "trace_delta_ns": "11918283"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35179,
+      "trace_delta_ns": "11919525"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35181,
+      "trace_delta_ns": "11919996"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35182,
+      "trace_delta_ns": "11921990"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35184,
+      "trace_delta_ns": "11924654"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35186,
+      "trace_delta_ns": "11925015"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35187,
+      "trace_delta_ns": "11925877"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35192,
+      "trace_delta_ns": "11930425"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35196,
+      "trace_delta_ns": "11974016"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35197,
+      "trace_delta_ns": "11976351"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35199,
+      "trace_delta_ns": "11977914"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35201,
+      "trace_delta_ns": "11978415"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35202,
+      "trace_delta_ns": "11979376"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35204,
+      "trace_delta_ns": "11980178"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35206,
+      "trace_delta_ns": "11980659"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 35207,
+      "trace_delta_ns": "11982733"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35268,
+      "trace_delta_ns": "13343717"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35274,
+      "trace_delta_ns": "13428805"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35278,
+      "trace_delta_ns": "13434165"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35280,
+      "trace_delta_ns": "13437331"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35282,
+      "trace_delta_ns": "13486703"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35283,
+      "trace_delta_ns": "13489979"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35285,
+      "trace_delta_ns": "13492143"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35287,
+      "trace_delta_ns": "13492744"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 35288,
+      "trace_delta_ns": "13495049"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35322,
+      "trace_delta_ns": "16082787"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35330,
+      "trace_delta_ns": "16165051"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35333,
+      "trace_delta_ns": "16170250"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35334,
+      "trace_delta_ns": "16170330"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35335,
+      "trace_delta_ns": "16173196"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35336,
+      "trace_delta_ns": "16221516"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35338,
+      "trace_delta_ns": "16224772"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35340,
+      "trace_delta_ns": "16225713"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 35341,
+      "trace_delta_ns": "16227908"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35342,
+      "trace_delta_ns": "16228008"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 35343,
+      "trace_delta_ns": "16230462"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35397,
+      "trace_delta_ns": "20289451"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35404,
+      "trace_delta_ns": "20366694"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35407,
+      "trace_delta_ns": "20370371"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35409,
+      "trace_delta_ns": "20373247"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35411,
+      "trace_delta_ns": "20418581"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35412,
+      "trace_delta_ns": "20420685"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35414,
+      "trace_delta_ns": "20422879"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35416,
+      "trace_delta_ns": "20423460"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35417,
+      "trace_delta_ns": "20424622"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35419,
+      "trace_delta_ns": "20425835"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35421,
+      "trace_delta_ns": "20426666"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 35422,
+      "trace_delta_ns": "20428399"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35459,
+      "trace_delta_ns": "23002222"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35461,
+      "trace_delta_ns": "23030755"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35477,
+      "trace_delta_ns": "23104162"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35482,
+      "trace_delta_ns": "23105695"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35484,
+      "trace_delta_ns": "23106567"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35486,
+      "trace_delta_ns": "23106987"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35487,
+      "trace_delta_ns": "23108470"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35489,
+      "trace_delta_ns": "23109622"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35491,
+      "trace_delta_ns": "23110083"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 35492,
+      "trace_delta_ns": "23111466"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35493,
+      "trace_delta_ns": "23111566"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35494,
+      "trace_delta_ns": "23113580"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35496,
+      "trace_delta_ns": "23114521"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35498,
+      "trace_delta_ns": "23114892"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35499,
+      "trace_delta_ns": "23116595"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35501,
+      "trace_delta_ns": "23119561"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35503,
+      "trace_delta_ns": "23120092"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35504,
+      "trace_delta_ns": "23120743"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35506,
+      "trace_delta_ns": "23121785"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35508,
+      "trace_delta_ns": "23122396"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35511,
+      "trace_delta_ns": "23128307"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35513,
+      "trace_delta_ns": "23129179"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35515,
+      "trace_delta_ns": "23168782"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35516,
+      "trace_delta_ns": "23174784"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35518,
+      "trace_delta_ns": "23176216"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35520,
+      "trace_delta_ns": "23176707"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35521,
+      "trace_delta_ns": "23177659"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35523,
+      "trace_delta_ns": "23179332"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35525,
+      "trace_delta_ns": "23179723"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35526,
+      "trace_delta_ns": "23180364"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35528,
+      "trace_delta_ns": "23181236"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35530,
+      "trace_delta_ns": "23181717"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35533,
+      "trace_delta_ns": "23186365"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35535,
+      "trace_delta_ns": "23187207"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35537,
+      "trace_delta_ns": "23187698"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35538,
+      "trace_delta_ns": "23191755"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35540,
+      "trace_delta_ns": "23192617"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35542,
+      "trace_delta_ns": "23192978"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35543,
+      "trace_delta_ns": "23193979"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35545,
+      "trace_delta_ns": "23194891"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35547,
+      "trace_delta_ns": "23195362"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35548,
+      "trace_delta_ns": "23196053"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35550,
+      "trace_delta_ns": "23197065"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35552,
+      "trace_delta_ns": "23197576"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35556,
+      "trace_delta_ns": "23200081"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35558,
+      "trace_delta_ns": "23240246"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35560,
+      "trace_delta_ns": "23280000"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35561,
+      "trace_delta_ns": "23285039"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35563,
+      "trace_delta_ns": "23286902"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35565,
+      "trace_delta_ns": "23287664"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35566,
+      "trace_delta_ns": "23292222"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35568,
+      "trace_delta_ns": "23293124"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35570,
+      "trace_delta_ns": "23293545"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35571,
+      "trace_delta_ns": "23294537"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35573,
+      "trace_delta_ns": "23296190"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35575,
+      "trace_delta_ns": "23296550"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35576,
+      "trace_delta_ns": "23297382"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35580,
+      "trace_delta_ns": "23305207"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35582,
+      "trace_delta_ns": "23305748"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35583,
+      "trace_delta_ns": "23309915"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35585,
+      "trace_delta_ns": "23312841"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35587,
+      "trace_delta_ns": "23313211"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35590,
+      "trace_delta_ns": "23314794"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35593,
+      "trace_delta_ns": "23322809"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35595,
+      "trace_delta_ns": "23362173"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35596,
+      "trace_delta_ns": "23364447"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35598,
+      "trace_delta_ns": "23366270"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35600,
+      "trace_delta_ns": "23366761"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35601,
+      "trace_delta_ns": "23367843"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35603,
+      "trace_delta_ns": "23368625"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35605,
+      "trace_delta_ns": "23368965"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35606,
+      "trace_delta_ns": "23370909"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35608,
+      "trace_delta_ns": "23373123"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35610,
+      "trace_delta_ns": "23373464"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35611,
+      "trace_delta_ns": "23374516"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35615,
+      "trace_delta_ns": "23381899"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35617,
+      "trace_delta_ns": "23382551"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35618,
+      "trace_delta_ns": "23383753"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35620,
+      "trace_delta_ns": "23384634"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35622,
+      "trace_delta_ns": "23384965"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35623,
+      "trace_delta_ns": "23385857"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35625,
+      "trace_delta_ns": "23386598"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35627,
+      "trace_delta_ns": "23386909"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 35628,
+      "trace_delta_ns": "23388562"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35677,
+      "trace_delta_ns": "26269025"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35684,
+      "trace_delta_ns": "26351770"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35685,
+      "trace_delta_ns": "26356679"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35686,
+      "trace_delta_ns": "26356819"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35688,
+      "trace_delta_ns": "26359404"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35690,
+      "trace_delta_ns": "26360195"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35691,
+      "trace_delta_ns": "26360776"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35693,
+      "trace_delta_ns": "26363732"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35695,
+      "trace_delta_ns": "26364463"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 35696,
+      "trace_delta_ns": "26365315"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 35698,
+      "trace_delta_ns": "26366377"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35736,
+      "trace_delta_ns": "30242615"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35743,
+      "trace_delta_ns": "30318236"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35746,
+      "trace_delta_ns": "30322313"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35748,
+      "trace_delta_ns": "30325499"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35750,
+      "trace_delta_ns": "30371054"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35751,
+      "trace_delta_ns": "30373528"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35753,
+      "trace_delta_ns": "30375743"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35755,
+      "trace_delta_ns": "30376394"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35756,
+      "trace_delta_ns": "30377376"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35758,
+      "trace_delta_ns": "30378408"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35760,
+      "trace_delta_ns": "30378979"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 35761,
+      "trace_delta_ns": "30380992"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35804,
+      "trace_delta_ns": "33323031"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35811,
+      "trace_delta_ns": "33408419"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35812,
+      "trace_delta_ns": "33412697"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35816,
+      "trace_delta_ns": "33415733"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35818,
+      "trace_delta_ns": "33462560"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 35819,
+      "trace_delta_ns": "33464885"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35821,
+      "trace_delta_ns": "33467029"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 35823,
+      "trace_delta_ns": "33467590"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 35824,
+      "trace_delta_ns": "33470024"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35835,
+      "trace_delta_ns": "34459407"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35850,
+      "trace_delta_ns": "34499551"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35851,
+      "trace_delta_ns": "34502707"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35855,
+      "trace_delta_ns": "34505683"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35857,
+      "trace_delta_ns": "34551889"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35858,
+      "trace_delta_ns": "34553953"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35860,
+      "trace_delta_ns": "34557559"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35862,
+      "trace_delta_ns": "34558160"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35863,
+      "trace_delta_ns": "34559042"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35865,
+      "trace_delta_ns": "34560705"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35867,
+      "trace_delta_ns": "34561427"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35870,
+      "trace_delta_ns": "34568981"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35872,
+      "trace_delta_ns": "34570033"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35874,
+      "trace_delta_ns": "34570493"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35875,
+      "trace_delta_ns": "34571375"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35877,
+      "trace_delta_ns": "34572507"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35879,
+      "trace_delta_ns": "34572988"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35880,
+      "trace_delta_ns": "34573639"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35882,
+      "trace_delta_ns": "34574862"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35884,
+      "trace_delta_ns": "34575613"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35885,
+      "trace_delta_ns": "34580522"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35887,
+      "trace_delta_ns": "34581955"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35890,
+      "trace_delta_ns": "34582546"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35893,
+      "trace_delta_ns": "34587245"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35895,
+      "trace_delta_ns": "34588767"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35897,
+      "trace_delta_ns": "34634162"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35898,
+      "trace_delta_ns": "34635845"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35900,
+      "trace_delta_ns": "34637809"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35902,
+      "trace_delta_ns": "34638360"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35903,
+      "trace_delta_ns": "34639221"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35905,
+      "trace_delta_ns": "34640925"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35907,
+      "trace_delta_ns": "34641385"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35908,
+      "trace_delta_ns": "34642297"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35910,
+      "trace_delta_ns": "34643479"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35912,
+      "trace_delta_ns": "34643850"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35913,
+      "trace_delta_ns": "34645152"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35920,
+      "trace_delta_ns": "34669909"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35922,
+      "trace_delta_ns": "34715924"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35923,
+      "trace_delta_ns": "34722877"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35925,
+      "trace_delta_ns": "34727105"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35927,
+      "trace_delta_ns": "34727676"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35928,
+      "trace_delta_ns": "34729690"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35932,
+      "trace_delta_ns": "34741632"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35934,
+      "trace_delta_ns": "34742283"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35935,
+      "trace_delta_ns": "34744137"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35940,
+      "trace_delta_ns": "34745830"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35942,
+      "trace_delta_ns": "34791595"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35943,
+      "trace_delta_ns": "34794130"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35945,
+      "trace_delta_ns": "34795733"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35947,
+      "trace_delta_ns": "34796274"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35948,
+      "trace_delta_ns": "34798708"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35950,
+      "trace_delta_ns": "34801273"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35952,
+      "trace_delta_ns": "34801774"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35953,
+      "trace_delta_ns": "34803107"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35957,
+      "trace_delta_ns": "34812404"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35959,
+      "trace_delta_ns": "34812955"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35960,
+      "trace_delta_ns": "34814468"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35962,
+      "trace_delta_ns": "34815620"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35964,
+      "trace_delta_ns": "34816001"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 35965,
+      "trace_delta_ns": "34817053"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 35967,
+      "trace_delta_ns": "34817834"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 35970,
+      "trace_delta_ns": "34818335"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 35973,
+      "trace_delta_ns": "34820218"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 35994,
+      "trace_delta_ns": "36458449"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36002,
+      "trace_delta_ns": "36534290"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36005,
+      "trace_delta_ns": "36539510"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36006,
+      "trace_delta_ns": "36539590"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36007,
+      "trace_delta_ns": "36541824"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36008,
+      "trace_delta_ns": "36587500"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36010,
+      "trace_delta_ns": "36590505"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36012,
+      "trace_delta_ns": "36591347"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 36013,
+      "trace_delta_ns": "36593481"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36014,
+      "trace_delta_ns": "36593581"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 36015,
+      "trace_delta_ns": "36595404"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36063,
+      "trace_delta_ns": "40230894"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36065,
+      "trace_delta_ns": "40247635"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36068,
+      "trace_delta_ns": "40252133"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36070,
+      "trace_delta_ns": "40256201"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36072,
+      "trace_delta_ns": "40312746"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36073,
+      "trace_delta_ns": "40315221"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36075,
+      "trace_delta_ns": "40317425"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36077,
+      "trace_delta_ns": "40318096"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36078,
+      "trace_delta_ns": "40319148"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36080,
+      "trace_delta_ns": "40320220"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36082,
+      "trace_delta_ns": "40320701"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 36083,
+      "trace_delta_ns": "40322614"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36120,
+      "trace_delta_ns": "43627479"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36128,
+      "trace_delta_ns": "44116209"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36129,
+      "trace_delta_ns": "44129364"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36136,
+      "trace_delta_ns": "44139372"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36138,
+      "trace_delta_ns": "44140264"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36139,
+      "trace_delta_ns": "44141917"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36141,
+      "trace_delta_ns": "44143470"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36143,
+      "trace_delta_ns": "44144041"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 1,
+      "trace_line": 36144,
+      "trace_delta_ns": "44145934"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36156,
+      "trace_delta_ns": "45580836"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36162,
+      "trace_delta_ns": "45610291"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36163,
+      "trace_delta_ns": "45614759"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36165,
+      "trace_delta_ns": "45617694"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36167,
+      "trace_delta_ns": "45618436"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36168,
+      "trace_delta_ns": "45620149"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36170,
+      "trace_delta_ns": "45623335"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36172,
+      "trace_delta_ns": "45623976"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36173,
+      "trace_delta_ns": "45624828"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36175,
+      "trace_delta_ns": "45625910"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36177,
+      "trace_delta_ns": "45626581"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36183,
+      "trace_delta_ns": "45634396"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36193,
+      "trace_delta_ns": "45636700"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36194,
+      "trace_delta_ns": "45636921"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36198,
+      "trace_delta_ns": "45638954"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36203,
+      "trace_delta_ns": "45642000"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36207,
+      "trace_delta_ns": "45642771"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36210,
+      "trace_delta_ns": "45643873"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36212,
+      "trace_delta_ns": "45645366"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36214,
+      "trace_delta_ns": "45691442"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36215,
+      "trace_delta_ns": "45699086"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36217,
+      "trace_delta_ns": "45700759"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36219,
+      "trace_delta_ns": "45701451"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36220,
+      "trace_delta_ns": "45706500"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36224,
+      "trace_delta_ns": "45707512"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36226,
+      "trace_delta_ns": "45708103"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36227,
+      "trace_delta_ns": "45709245"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36229,
+      "trace_delta_ns": "45711149"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36231,
+      "trace_delta_ns": "45711760"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36232,
+      "trace_delta_ns": "45712621"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36234,
+      "trace_delta_ns": "45713904"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36236,
+      "trace_delta_ns": "45714465"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36237,
+      "trace_delta_ns": "45719494"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36239,
+      "trace_delta_ns": "45720526"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36242,
+      "trace_delta_ns": "45721047"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36245,
+      "trace_delta_ns": "45722169"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36247,
+      "trace_delta_ns": "45723191"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36249,
+      "trace_delta_ns": "45769347"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36250,
+      "trace_delta_ns": "45771311"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36254,
+      "trace_delta_ns": "45785487"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36256,
+      "trace_delta_ns": "45786269"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36257,
+      "trace_delta_ns": "45792350"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36261,
+      "trace_delta_ns": "45796728"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36265,
+      "trace_delta_ns": "45797269"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36267,
+      "trace_delta_ns": "45801727"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36269,
+      "trace_delta_ns": "45816234"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36271,
+      "trace_delta_ns": "45863182"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36272,
+      "trace_delta_ns": "45866127"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36274,
+      "trace_delta_ns": "45869053"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36276,
+      "trace_delta_ns": "45869684"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36277,
+      "trace_delta_ns": "45870876"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36279,
+      "trace_delta_ns": "45871968"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36281,
+      "trace_delta_ns": "45872369"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36282,
+      "trace_delta_ns": "45875124"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36284,
+      "trace_delta_ns": "45878099"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36286,
+      "trace_delta_ns": "45878540"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36287,
+      "trace_delta_ns": "45879772"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36291,
+      "trace_delta_ns": "45889020"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36293,
+      "trace_delta_ns": "45889551"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36294,
+      "trace_delta_ns": "45890973"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36296,
+      "trace_delta_ns": "45892035"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36298,
+      "trace_delta_ns": "45892436"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36299,
+      "trace_delta_ns": "45893498"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36301,
+      "trace_delta_ns": "45894219"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36303,
+      "trace_delta_ns": "45894600"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 36304,
+      "trace_delta_ns": "45896754"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36334,
+      "trace_delta_ns": "47227552"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36336,
+      "trace_delta_ns": "47241749"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36339,
+      "trace_delta_ns": "47245826"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36340,
+      "trace_delta_ns": "47245896"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36341,
+      "trace_delta_ns": "47247920"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36342,
+      "trace_delta_ns": "47286742"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36344,
+      "trace_delta_ns": "47289447"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36346,
+      "trace_delta_ns": "47290199"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 36347,
+      "trace_delta_ns": "47292012"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36348,
+      "trace_delta_ns": "47292082"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 36349,
+      "trace_delta_ns": "47293695"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36390,
+      "trace_delta_ns": "50581928"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36392,
+      "trace_delta_ns": "50596856"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36395,
+      "trace_delta_ns": "50600573"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36397,
+      "trace_delta_ns": "50603429"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36399,
+      "trace_delta_ns": "50604160"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36400,
+      "trace_delta_ns": "50605643"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36402,
+      "trace_delta_ns": "50607186"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36404,
+      "trace_delta_ns": "50607727"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36405,
+      "trace_delta_ns": "50608668"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36407,
+      "trace_delta_ns": "50609710"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36409,
+      "trace_delta_ns": "50610251"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 36410,
+      "trace_delta_ns": "50611945"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36442,
+      "trace_delta_ns": "53237984"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36448,
+      "trace_delta_ns": "53319606"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36452,
+      "trace_delta_ns": "53323233"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36454,
+      "trace_delta_ns": "53326439"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36456,
+      "trace_delta_ns": "53373507"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36457,
+      "trace_delta_ns": "53375741"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36459,
+      "trace_delta_ns": "53377815"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36461,
+      "trace_delta_ns": "53378366"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 36462,
+      "trace_delta_ns": "53380269"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36550,
+      "trace_delta_ns": "56087911"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36553,
+      "trace_delta_ns": "56135329"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36567,
+      "trace_delta_ns": "56176526"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36569,
+      "trace_delta_ns": "56176697"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36570,
+      "trace_delta_ns": "56181946"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36571,
+      "trace_delta_ns": "56182106"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36572,
+      "trace_delta_ns": "56185302"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36573,
+      "trace_delta_ns": "56186735"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36575,
+      "trace_delta_ns": "56189661"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36577,
+      "trace_delta_ns": "56190492"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 36578,
+      "trace_delta_ns": "56192215"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36579,
+      "trace_delta_ns": "56192305"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 36580,
+      "trace_delta_ns": "56193828"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36582,
+      "trace_delta_ns": "56194299"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36584,
+      "trace_delta_ns": "56196944"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36586,
+      "trace_delta_ns": "56197906"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36587,
+      "trace_delta_ns": "56200220"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36589,
+      "trace_delta_ns": "56204909"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36591,
+      "trace_delta_ns": "56205490"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36592,
+      "trace_delta_ns": "56206402"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36594,
+      "trace_delta_ns": "56207584"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36596,
+      "trace_delta_ns": "56208426"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36597,
+      "trace_delta_ns": "56217753"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36599,
+      "trace_delta_ns": "56218735"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36601,
+      "trace_delta_ns": "56219296"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36602,
+      "trace_delta_ns": "56220218"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36604,
+      "trace_delta_ns": "56221771"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36606,
+      "trace_delta_ns": "56222191"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36607,
+      "trace_delta_ns": "56222933"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36609,
+      "trace_delta_ns": "56224275"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36612,
+      "trace_delta_ns": "56225017"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36613,
+      "trace_delta_ns": "56230657"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36615,
+      "trace_delta_ns": "56231569"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36617,
+      "trace_delta_ns": "56232270"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36618,
+      "trace_delta_ns": "56237570"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36620,
+      "trace_delta_ns": "56238602"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36622,
+      "trace_delta_ns": "56239063"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36623,
+      "trace_delta_ns": "56239904"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36625,
+      "trace_delta_ns": "56241237"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36633,
+      "trace_delta_ns": "56242740"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36634,
+      "trace_delta_ns": "56243561"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36638,
+      "trace_delta_ns": "56244623"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36646,
+      "trace_delta_ns": "56254111"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36648,
+      "trace_delta_ns": "56255053"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36650,
+      "trace_delta_ns": "56256245"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36654,
+      "trace_delta_ns": "56256886"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36655,
+      "trace_delta_ns": "56260032"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36673,
+      "trace_delta_ns": "56291961"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36679,
+      "trace_delta_ns": "56298102"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36682,
+      "trace_delta_ns": "56306408"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36684,
+      "trace_delta_ns": "56312499"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36686,
+      "trace_delta_ns": "56313100"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36687,
+      "trace_delta_ns": "56315375"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36697,
+      "trace_delta_ns": "56327808"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36699,
+      "trace_delta_ns": "56328519"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36700,
+      "trace_delta_ns": "56330833"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36702,
+      "trace_delta_ns": "56333228"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36704,
+      "trace_delta_ns": "56333679"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36705,
+      "trace_delta_ns": "56334801"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36707,
+      "trace_delta_ns": "56336103"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36709,
+      "trace_delta_ns": "56336524"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36712,
+      "trace_delta_ns": "56338097"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36714,
+      "trace_delta_ns": "56340031"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 36716,
+      "trace_delta_ns": "56340461"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 36717,
+      "trace_delta_ns": "56341894"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 36720,
+      "trace_delta_ns": "56346543"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36723,
+      "trace_delta_ns": "56347124"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36727,
+      "trace_delta_ns": "56349929"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36729,
+      "trace_delta_ns": "56352173"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36732,
+      "trace_delta_ns": "56352644"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 36735,
+      "trace_delta_ns": "56353927"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 36737,
+      "trace_delta_ns": "56355059"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 36739,
+      "trace_delta_ns": "56355480"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 36742,
+      "trace_delta_ns": "56357513"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 37610,
+      "trace_delta_ns": "60030583"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 37615,
+      "trace_delta_ns": "60032577"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 37616,
+      "trace_delta_ns": "60037246"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 37618,
+      "trace_delta_ns": "60042255"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 37620,
+      "trace_delta_ns": "60042946"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 37623,
+      "trace_delta_ns": "60044710"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 37625,
+      "trace_delta_ns": "60047014"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 37627,
+      "trace_delta_ns": "60047385"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 37628,
+      "trace_delta_ns": "60048196"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 37630,
+      "trace_delta_ns": "60049208"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 37632,
+      "trace_delta_ns": "60049549"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 37633,
+      "trace_delta_ns": "60051683"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38308,
+      "trace_delta_ns": "63145704"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38316,
+      "trace_delta_ns": "63240761"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38322,
+      "trace_delta_ns": "63258113"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38326,
+      "trace_delta_ns": "63277870"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38328,
+      "trace_delta_ns": "63279262"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38332,
+      "trace_delta_ns": "63284452"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38336,
+      "trace_delta_ns": "63291074"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38338,
+      "trace_delta_ns": "63344444"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 38339,
+      "trace_delta_ns": "63350395"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38380,
+      "trace_delta_ns": "66442092"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38388,
+      "trace_delta_ns": "66522892"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38391,
+      "trace_delta_ns": "66531949"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38392,
+      "trace_delta_ns": "66532410"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THMUON_MUTEX",
+      "cpu": 0,
+      "trace_line": 38393,
+      "trace_delta_ns": "66535335"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38398,
+      "trace_delta_ns": "66544433"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38401,
+      "trace_delta_ns": "66548911"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38403,
+      "trace_delta_ns": "66549452"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38405,
+      "trace_delta_ns": "66550704"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38408,
+      "trace_delta_ns": "66551706"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38411,
+      "trace_delta_ns": "66558929"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 38412,
+      "trace_delta_ns": "66563949"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38414,
+      "trace_delta_ns": "66573597"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38416,
+      "trace_delta_ns": "66574448"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38419,
+      "trace_delta_ns": "66576312"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 38420,
+      "trace_delta_ns": "66577925"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 38422,
+      "trace_delta_ns": "66578746"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38728,
+      "trace_delta_ns": "67457523"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38738,
+      "trace_delta_ns": "67473262"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38743,
+      "trace_delta_ns": "67484563"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38745,
+      "trace_delta_ns": "67486957"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38747,
+      "trace_delta_ns": "67487558"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38748,
+      "trace_delta_ns": "67491897"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38755,
+      "trace_delta_ns": "67499170"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38757,
+      "trace_delta_ns": "67500142"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38758,
+      "trace_delta_ns": "67501785"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38762,
+      "trace_delta_ns": "67504991"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38765,
+      "trace_delta_ns": "67505963"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38770,
+      "trace_delta_ns": "67521281"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38772,
+      "trace_delta_ns": "67522884"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38774,
+      "trace_delta_ns": "67523456"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38775,
+      "trace_delta_ns": "67524467"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38777,
+      "trace_delta_ns": "67526150"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38779,
+      "trace_delta_ns": "67526551"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38780,
+      "trace_delta_ns": "67527623"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38782,
+      "trace_delta_ns": "67530078"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38784,
+      "trace_delta_ns": "67530759"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38785,
+      "trace_delta_ns": "67536039"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38787,
+      "trace_delta_ns": "67537161"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38789,
+      "trace_delta_ns": "67537892"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38790,
+      "trace_delta_ns": "67543132"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38792,
+      "trace_delta_ns": "67543994"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38794,
+      "trace_delta_ns": "67544565"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38795,
+      "trace_delta_ns": "67545326"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38797,
+      "trace_delta_ns": "67546799"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38799,
+      "trace_delta_ns": "67547169"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38800,
+      "trace_delta_ns": "67547991"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38802,
+      "trace_delta_ns": "67549895"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38804,
+      "trace_delta_ns": "67550315"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38805,
+      "trace_delta_ns": "67551407"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38807,
+      "trace_delta_ns": "67552439"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38809,
+      "trace_delta_ns": "67552970"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38810,
+      "trace_delta_ns": "67554563"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38812,
+      "trace_delta_ns": "67573028"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38814,
+      "trace_delta_ns": "67573609"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38815,
+      "trace_delta_ns": "67581634"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38817,
+      "trace_delta_ns": "67585942"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38819,
+      "trace_delta_ns": "67586382"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38820,
+      "trace_delta_ns": "67588597"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38822,
+      "trace_delta_ns": "67606280"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38824,
+      "trace_delta_ns": "67607251"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38825,
+      "trace_delta_ns": "67609656"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38827,
+      "trace_delta_ns": "67618021"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38829,
+      "trace_delta_ns": "67618583"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38830,
+      "trace_delta_ns": "67619664"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38832,
+      "trace_delta_ns": "67621297"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38834,
+      "trace_delta_ns": "67621859"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38835,
+      "trace_delta_ns": "67623411"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38837,
+      "trace_delta_ns": "67625225"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38839,
+      "trace_delta_ns": "67625976"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38840,
+      "trace_delta_ns": "67626928"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38842,
+      "trace_delta_ns": "67632468"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38844,
+      "trace_delta_ns": "67632909"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38845,
+      "trace_delta_ns": "67634392"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38847,
+      "trace_delta_ns": "67635394"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38849,
+      "trace_delta_ns": "67635925"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38850,
+      "trace_delta_ns": "67636967"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38852,
+      "trace_delta_ns": "67637608"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38854,
+      "trace_delta_ns": "67638139"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 38855,
+      "trace_delta_ns": "67639491"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38918,
+      "trace_delta_ns": "70103169"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38925,
+      "trace_delta_ns": "70190442"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 38926,
+      "trace_delta_ns": "70197946"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38932,
+      "trace_delta_ns": "70202434"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38934,
+      "trace_delta_ns": "70203165"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 38935,
+      "trace_delta_ns": "70205530"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38937,
+      "trace_delta_ns": "70207964"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38939,
+      "trace_delta_ns": "70208426"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 38940,
+      "trace_delta_ns": "70209617"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 38942,
+      "trace_delta_ns": "70210840"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 38944,
+      "trace_delta_ns": "70211421"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 38945,
+      "trace_delta_ns": "70214386"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38987,
+      "trace_delta_ns": "73268543"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 38993,
+      "trace_delta_ns": "73346879"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 38997,
+      "trace_delta_ns": "73352970"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 38999,
+      "trace_delta_ns": "73356888"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39001,
+      "trace_delta_ns": "73402743"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39002,
+      "trace_delta_ns": "73405328"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39004,
+      "trace_delta_ns": "73408494"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39006,
+      "trace_delta_ns": "73409245"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 39007,
+      "trace_delta_ns": "73411540"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39497,
+      "trace_delta_ns": "76142856"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39502,
+      "trace_delta_ns": "76172491"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39503,
+      "trace_delta_ns": "76176468"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39504,
+      "trace_delta_ns": "76176789"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39505,
+      "trace_delta_ns": "76181277"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39506,
+      "trace_delta_ns": "76182730"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39508,
+      "trace_delta_ns": "76185665"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39510,
+      "trace_delta_ns": "76186186"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 39511,
+      "trace_delta_ns": "76188440"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39512,
+      "trace_delta_ns": "76188701"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 39513,
+      "trace_delta_ns": "76190063"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39801,
+      "trace_delta_ns": "78257423"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39813,
+      "trace_delta_ns": "78274846"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39814,
+      "trace_delta_ns": "78284724"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39816,
+      "trace_delta_ns": "78286317"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39818,
+      "trace_delta_ns": "78286678"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39821,
+      "trace_delta_ns": "78289323"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39826,
+      "trace_delta_ns": "78291868"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39828,
+      "trace_delta_ns": "78292429"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39829,
+      "trace_delta_ns": "78293631"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39831,
+      "trace_delta_ns": "78294853"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39833,
+      "trace_delta_ns": "78295805"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39834,
+      "trace_delta_ns": "78308429"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39836,
+      "trace_delta_ns": "78309210"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39838,
+      "trace_delta_ns": "78309801"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39839,
+      "trace_delta_ns": "78310532"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39841,
+      "trace_delta_ns": "78311665"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39843,
+      "trace_delta_ns": "78311995"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39844,
+      "trace_delta_ns": "78312757"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39846,
+      "trace_delta_ns": "78314330"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39848,
+      "trace_delta_ns": "78314911"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39851,
+      "trace_delta_ns": "78320160"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39853,
+      "trace_delta_ns": "78321042"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39855,
+      "trace_delta_ns": "78321643"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39856,
+      "trace_delta_ns": "78326572"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39858,
+      "trace_delta_ns": "78327294"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39860,
+      "trace_delta_ns": "78327805"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39861,
+      "trace_delta_ns": "78328466"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39863,
+      "trace_delta_ns": "78329478"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39865,
+      "trace_delta_ns": "78329798"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39866,
+      "trace_delta_ns": "78330510"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39868,
+      "trace_delta_ns": "78332093"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39870,
+      "trace_delta_ns": "78332443"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39871,
+      "trace_delta_ns": "78333465"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39873,
+      "trace_delta_ns": "78334427"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39875,
+      "trace_delta_ns": "78334908"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39876,
+      "trace_delta_ns": "78336190"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39900,
+      "trace_delta_ns": "78409817"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39902,
+      "trace_delta_ns": "78411050"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39915,
+      "trace_delta_ns": "78419996"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 39917,
+      "trace_delta_ns": "78423904"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 39919,
+      "trace_delta_ns": "78424355"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 39920,
+      "trace_delta_ns": "78426458"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39949,
+      "trace_delta_ns": "78477713"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39951,
+      "trace_delta_ns": "78478585"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39953,
+      "trace_delta_ns": "78481059"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39955,
+      "trace_delta_ns": "78482693"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39957,
+      "trace_delta_ns": "78483053"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39958,
+      "trace_delta_ns": "78484025"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39960,
+      "trace_delta_ns": "78485047"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39962,
+      "trace_delta_ns": "78485368"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39963,
+      "trace_delta_ns": "78487922"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39965,
+      "trace_delta_ns": "78490126"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39967,
+      "trace_delta_ns": "78490467"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39969,
+      "trace_delta_ns": "78491799"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39971,
+      "trace_delta_ns": "78496989"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39973,
+      "trace_delta_ns": "78497400"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39974,
+      "trace_delta_ns": "78498622"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39976,
+      "trace_delta_ns": "78499364"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39978,
+      "trace_delta_ns": "78499684"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 39979,
+      "trace_delta_ns": "78500576"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 39981,
+      "trace_delta_ns": "78501097"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 39983,
+      "trace_delta_ns": "78501417"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 39984,
+      "trace_delta_ns": "78503141"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 40230,
+      "trace_delta_ns": "80046104"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 40232,
+      "trace_delta_ns": "80048488"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 40233,
+      "trace_delta_ns": "80053648"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 40235,
+      "trace_delta_ns": "80057105"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 40237,
+      "trace_delta_ns": "80058247"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 40240,
+      "trace_delta_ns": "80059900"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 40242,
+      "trace_delta_ns": "80061443"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 40244,
+      "trace_delta_ns": "80061833"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 40245,
+      "trace_delta_ns": "80062625"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 40247,
+      "trace_delta_ns": "80063827"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 40249,
+      "trace_delta_ns": "80064188"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 40250,
+      "trace_delta_ns": "80066242"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 41031,
+      "trace_delta_ns": "83059445"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 41036,
+      "trace_delta_ns": "83077609"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 41037,
+      "trace_delta_ns": "83083009"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 41039,
+      "trace_delta_ns": "83087106"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 41041,
+      "trace_delta_ns": "83087678"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 41042,
+      "trace_delta_ns": "83089581"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 41044,
+      "trace_delta_ns": "83091314"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 41046,
+      "trace_delta_ns": "83091795"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 1,
+      "trace_line": 41049,
+      "trace_delta_ns": "83094951"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 41703,
+      "trace_delta_ns": "86357847"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 41710,
+      "trace_delta_ns": "86420904"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 41713,
+      "trace_delta_ns": "86425343"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 41714,
+      "trace_delta_ns": "86425493"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 41718,
+      "trace_delta_ns": "86428478"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 41720,
+      "trace_delta_ns": "86429611"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 41725,
+      "trace_delta_ns": "86431044"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 41726,
+      "trace_delta_ns": "86432085"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 41728,
+      "trace_delta_ns": "86432796"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 41729,
+      "trace_delta_ns": "86433508"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 41731,
+      "trace_delta_ns": "86434399"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 42585,
+      "trace_delta_ns": "89296289"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42602,
+      "trace_delta_ns": "89338337"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42606,
+      "trace_delta_ns": "89345902"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42608,
+      "trace_delta_ns": "89348767"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42610,
+      "trace_delta_ns": "89349378"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42611,
+      "trace_delta_ns": "89351722"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42613,
+      "trace_delta_ns": "89355960"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42615,
+      "trace_delta_ns": "89356401"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42616,
+      "trace_delta_ns": "89357193"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42618,
+      "trace_delta_ns": "89358515"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42620,
+      "trace_delta_ns": "89359166"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42621,
+      "trace_delta_ns": "89368954"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42623,
+      "trace_delta_ns": "89369796"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42625,
+      "trace_delta_ns": "89370247"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42626,
+      "trace_delta_ns": "89371359"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42628,
+      "trace_delta_ns": "89372591"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42630,
+      "trace_delta_ns": "89373252"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42637,
+      "trace_delta_ns": "89374465"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42639,
+      "trace_delta_ns": "89375737"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42645,
+      "trace_delta_ns": "89389453"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42646,
+      "trace_delta_ns": "89393801"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42648,
+      "trace_delta_ns": "89394752"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42660,
+      "trace_delta_ns": "89432463"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42661,
+      "trace_delta_ns": "89436871"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42663,
+      "trace_delta_ns": "89437803"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42669,
+      "trace_delta_ns": "89439646"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42670,
+      "trace_delta_ns": "89440808"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42673,
+      "trace_delta_ns": "89442752"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42677,
+      "trace_delta_ns": "89443724"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42679,
+      "trace_delta_ns": "89444365"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42682,
+      "trace_delta_ns": "89445307"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42684,
+      "trace_delta_ns": "89445707"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42685,
+      "trace_delta_ns": "89446379"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42687,
+      "trace_delta_ns": "89447350"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42691,
+      "trace_delta_ns": "89447691"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42692,
+      "trace_delta_ns": "89448763"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42696,
+      "trace_delta_ns": "89462328"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42699,
+      "trace_delta_ns": "89463000"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42702,
+      "trace_delta_ns": "89468289"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42704,
+      "trace_delta_ns": "89471706"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42706,
+      "trace_delta_ns": "89472096"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42709,
+      "trace_delta_ns": "89473920"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42716,
+      "trace_delta_ns": "89484650"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42718,
+      "trace_delta_ns": "89485161"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42719,
+      "trace_delta_ns": "89486864"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42721,
+      "trace_delta_ns": "89488507"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42723,
+      "trace_delta_ns": "89488838"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42724,
+      "trace_delta_ns": "89489830"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42726,
+      "trace_delta_ns": "89490962"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42728,
+      "trace_delta_ns": "89491282"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42729,
+      "trace_delta_ns": "89492565"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42731,
+      "trace_delta_ns": "89494007"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42733,
+      "trace_delta_ns": "89494338"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42734,
+      "trace_delta_ns": "89495230"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42736,
+      "trace_delta_ns": "89499117"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42738,
+      "trace_delta_ns": "89499588"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42739,
+      "trace_delta_ns": "89500870"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42741,
+      "trace_delta_ns": "89501882"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42743,
+      "trace_delta_ns": "89502413"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 42744,
+      "trace_delta_ns": "89503535"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 42746,
+      "trace_delta_ns": "89504246"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 42748,
+      "trace_delta_ns": "89504747"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 1,
+      "trace_line": 42749,
+      "trace_delta_ns": "89509406"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 43238,
+      "trace_delta_ns": "90462370"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 43245,
+      "trace_delta_ns": "90501222"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 43248,
+      "trace_delta_ns": "90506743"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 43250,
+      "trace_delta_ns": "90509638"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 43252,
+      "trace_delta_ns": "90510330"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 43253,
+      "trace_delta_ns": "90511952"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 43255,
+      "trace_delta_ns": "90513415"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 43257,
+      "trace_delta_ns": "90513936"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 43258,
+      "trace_delta_ns": "90514858"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 43260,
+      "trace_delta_ns": "90515840"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 43262,
+      "trace_delta_ns": "90516280"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 43263,
+      "trace_delta_ns": "90517923"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 43956,
+      "trace_delta_ns": "93360657"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 43958,
+      "trace_delta_ns": "93377999"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 43959,
+      "trace_delta_ns": "93384451"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 43961,
+      "trace_delta_ns": "93390803"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 43963,
+      "trace_delta_ns": "93391925"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 43964,
+      "trace_delta_ns": "93394210"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 43966,
+      "trace_delta_ns": "93396283"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 43968,
+      "trace_delta_ns": "93396765"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 1,
+      "trace_line": 43971,
+      "trace_delta_ns": "93399710"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44159,
+      "trace_delta_ns": "96043813"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44165,
+      "trace_delta_ns": "96129804"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44168,
+      "trace_delta_ns": "96135905"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44169,
+      "trace_delta_ns": "96136065"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THMUON_MUTEX",
+      "cpu": 1,
+      "trace_line": 44170,
+      "trace_delta_ns": "96136977"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44175,
+      "trace_delta_ns": "96145803"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44178,
+      "trace_delta_ns": "96198141"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44180,
+      "trace_delta_ns": "96198631"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44187,
+      "trace_delta_ns": "96200174"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44193,
+      "trace_delta_ns": "96221574"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44197,
+      "trace_delta_ns": "96228647"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44198,
+      "trace_delta_ns": "96279743"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44200,
+      "trace_delta_ns": "96284702"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44202,
+      "trace_delta_ns": "96285734"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 0,
+      "trace_line": 44203,
+      "trace_delta_ns": "96288419"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44204,
+      "trace_delta_ns": "96288529"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 44205,
+      "trace_delta_ns": "96291174"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44257,
+      "trace_delta_ns": "100343871"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44260,
+      "trace_delta_ns": "100357646"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44266,
+      "trace_delta_ns": "100381811"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44267,
+      "trace_delta_ns": "100385949"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44269,
+      "trace_delta_ns": "100389195"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44271,
+      "trace_delta_ns": "100390077"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44272,
+      "trace_delta_ns": "100391670"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44274,
+      "trace_delta_ns": "100393623"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44276,
+      "trace_delta_ns": "100394164"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44277,
+      "trace_delta_ns": "100395136"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44280,
+      "trace_delta_ns": "100396509"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THMUON_MUTEX",
+      "cpu": 1,
+      "trace_line": 44287,
+      "trace_delta_ns": "100402299"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44298,
+      "trace_delta_ns": "100404173"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44299,
+      "trace_delta_ns": "100406547"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44301,
+      "trace_delta_ns": "100406848"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44303,
+      "trace_delta_ns": "100407880"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44310,
+      "trace_delta_ns": "100412158"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44312,
+      "trace_delta_ns": "100412879"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRECEIVE",
+      "cpu": 1,
+      "trace_line": 44313,
+      "trace_delta_ns": "100414512"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44314,
+      "trace_delta_ns": "100414833"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44315,
+      "trace_delta_ns": "100415023"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44317,
+      "trace_delta_ns": "100417408"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44323,
+      "trace_delta_ns": "100423709"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44324,
+      "trace_delta_ns": "100425743"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44328,
+      "trace_delta_ns": "100428949"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44330,
+      "trace_delta_ns": "100429460"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44331,
+      "trace_delta_ns": "100430462"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44333,
+      "trace_delta_ns": "100431834"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44335,
+      "trace_delta_ns": "100432526"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44338,
+      "trace_delta_ns": "100443135"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44340,
+      "trace_delta_ns": "100444067"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44342,
+      "trace_delta_ns": "100444498"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44343,
+      "trace_delta_ns": "100445400"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44345,
+      "trace_delta_ns": "100446752"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44347,
+      "trace_delta_ns": "100447143"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44348,
+      "trace_delta_ns": "100447844"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44350,
+      "trace_delta_ns": "100449107"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44352,
+      "trace_delta_ns": "100449728"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44353,
+      "trace_delta_ns": "100454937"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44355,
+      "trace_delta_ns": "100455809"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44357,
+      "trace_delta_ns": "100456320"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44358,
+      "trace_delta_ns": "100461379"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44360,
+      "trace_delta_ns": "100462231"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44362,
+      "trace_delta_ns": "100462812"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44363,
+      "trace_delta_ns": "100467481"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 1,
+      "trace_line": 44365,
+      "trace_delta_ns": "100468403"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 1,
+      "trace_line": 44367,
+      "trace_delta_ns": "100469004"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 1,
+      "trace_line": 44368,
+      "trace_delta_ns": "100472390"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44384,
+      "trace_delta_ns": "100546257"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44388,
+      "trace_delta_ns": "100548602"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44389,
+      "trace_delta_ns": "100555545"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44391,
+      "trace_delta_ns": "100558290"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44394,
+      "trace_delta_ns": "100558941"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44397,
+      "trace_delta_ns": "100560504"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44399,
+      "trace_delta_ns": "100563239"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44401,
+      "trace_delta_ns": "100609425"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44402,
+      "trace_delta_ns": "100610978"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44404,
+      "trace_delta_ns": "100613382"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44406,
+      "trace_delta_ns": "100614024"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44407,
+      "trace_delta_ns": "100615206"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44409,
+      "trace_delta_ns": "100617029"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44411,
+      "trace_delta_ns": "100617500"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44412,
+      "trace_delta_ns": "100618883"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44416,
+      "trace_delta_ns": "100628461"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44418,
+      "trace_delta_ns": "100629112"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44419,
+      "trace_delta_ns": "100636526"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44424,
+      "trace_delta_ns": "100640413"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44426,
+      "trace_delta_ns": "100686008"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44427,
+      "trace_delta_ns": "100688552"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44431,
+      "trace_delta_ns": "100707237"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44433,
+      "trace_delta_ns": "100708009"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44434,
+      "trace_delta_ns": "100709882"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44437,
+      "trace_delta_ns": "100712397"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44439,
+      "trace_delta_ns": "100712858"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44442,
+      "trace_delta_ns": "100713960"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44444,
+      "trace_delta_ns": "100715473"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44446,
+      "trace_delta_ns": "100761188"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44447,
+      "trace_delta_ns": "100764494"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44449,
+      "trace_delta_ns": "100767379"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44451,
+      "trace_delta_ns": "100767930"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44452,
+      "trace_delta_ns": "100769754"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44456,
+      "trace_delta_ns": "100779051"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44458,
+      "trace_delta_ns": "100779802"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44459,
+      "trace_delta_ns": "100781255"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44461,
+      "trace_delta_ns": "100782547"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44463,
+      "trace_delta_ns": "100782958"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44464,
+      "trace_delta_ns": "100784030"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44466,
+      "trace_delta_ns": "100784812"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44468,
+      "trace_delta_ns": "100785283"
+    },
+    {
+      "role": "runner",
+      "pid": 209059864,
+      "tid": 1,
+      "state": "THNANOSLEEP",
+      "cpu": 0,
+      "trace_line": 44469,
+      "trace_delta_ns": "100787246"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44502,
+      "trace_delta_ns": "103406223"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44506,
+      "trace_delta_ns": "103493726"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44509,
+      "trace_delta_ns": "103503043"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44511,
+      "trace_delta_ns": "103506450"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44513,
+      "trace_delta_ns": "103507321"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44514,
+      "trace_delta_ns": "103508914"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44516,
+      "trace_delta_ns": "103510698"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44518,
+      "trace_delta_ns": "103511209"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THSEND",
+      "cpu": 0,
+      "trace_line": 44519,
+      "trace_delta_ns": "103513102"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREADY",
+      "cpu": 0,
+      "trace_line": 44553,
+      "trace_delta_ns": "106253755"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44562,
+      "trace_delta_ns": "106340557"
+    },
+    {
+      "role": "controller",
+      "pid": 209084418,
+      "tid": 1,
+      "state": "THREPLY",
+      "cpu": 0,
+      "trace_line": 44568,
+      "trace_delta_ns": "106345155"
+    },
+    {
+      "role": "plant",
+      "pid": 209063963,
+      "tid": 1,
+      "state": "THRUNNING",
+      "cpu": 0,
+      "trace_line": 44569,
+      "trace_delta_ns": "106345236"
+    }
+  ],
+  "thread_state_counts": {
+    "THREPLY": 283,
+    "THREADY": 334,
+    "THRUNNING": 342,
+    "THNANOSLEEP": 20,
+    "THRECEIVE": 21,
+    "THSTOPPED": 1,
+    "THSEND": 11,
+    "THMUON_MUTEX": 3
+  },
+  "application_verdict": "PASS",
+  "sha256": {
+    "diagnostic.kev": "7ddf510e71cc831756abaccaa87d0c1a41b866c03fb9bf815ab30653ccda999e",
+    "diagnostic.txt": "a1adc9422bd6d45f49decf2075cbbd0e684c1355f67a0fdb510cf003dc5bd068",
+    "trace.json": "8f2828ca471f13b6816be0a63fecd495456f8724d0304d50c5d3e0c12a0b3a6d",
+    "config.json": "f60c191cffd4529eb1d60ba23f4b151f770d489d60a3af4d4285c49c24ee6225",
+    "status.json": "f509da034cbac2e4592e759e66fce7b3aef6e4a4ceb8141109dc454c57769058",
+    "events.jsonl": "dd8b8cf9d26e2dbd74cbe87342ab11aeb3da34d1248bef78f5c9bc6f7f5f6d7f"
+  },
+  "analysis_sources": {
+    "trace_correlate.py": "b9a0596d959a65eb336a3dfb88c1fd2b7927a1fee6478212a43bffa9ff622d5f",
+    "evaluate.py": "e71b2b67a7162a6a9836af7201792783a2b0030d4cb68123b09c4a1a11d6252e",
+    "contracts.py": "c8cb4cd300dfcb92a86dbd5e8edccdf0b247cc1cd1e2d2902a1504d59e2fc73a"
+  }
+}

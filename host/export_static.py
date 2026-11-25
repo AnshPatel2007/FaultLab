@@ -143,22 +143,19 @@ def export(run_ids: list[str], sources: list[Path], output: Path, catalog: dict 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--evidence", type=Path, help="Folder of run directories (for example evidence/featured)")
-    source.add_argument("--catalog", type=Path, help="Demo catalog naming runs to take from artifacts/")
+    parser.add_argument("--evidence", type=Path, help="Folder of run directories (for example evidence/featured); "
+                                                       "default: artifacts/ for the runs the catalog names")
+    parser.add_argument("--catalog", type=Path, default=ROOT / "docs" / "demo-catalog.json",
+                        help="Demo catalog: featured pairs, and the runs to take when --evidence is not given")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--repo-url", help="Public repository URL for the page's 'run it yourself' link")
     args = parser.parse_args(argv)
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8")) if args.catalog and args.catalog.is_file() else None
     if args.evidence:
         sources = [args.evidence]
         run_ids = sorted(p.name for p in args.evidence.iterdir() if (p / "config.json").is_file())
-        catalog_path = args.evidence / "demo-catalog.json"
     else:
         sources = [ROOT / "artifacts", ROOT / "artifacts" / "retained"]
-        catalog_path = args.catalog
-        run_ids = None
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path and catalog_path.is_file() else None
-    if run_ids is None:
         run_ids = [row["run_id"] for row in (catalog or {}).get("runs", [])]
     if not run_ids:
         parser.error("No runs selected")

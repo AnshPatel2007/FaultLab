@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "run_id": "adapter-boundary-bug-20261125T012715Z",
+  "milestone": "reusable-service-contracts",
+  "target": "192.168.120.129",
+  "created_utc": "2026-11-25T01:27:24.371518+00:00",
+  "guest_directory": "/data/home/root/faultlab/runs/adapter-boundary-bug-20261125T012715Z",
+  "deployment_directory": "/data/home/root/faultlab/deploy/adapter-boundary-bug-20261125T012715Z",
+  "binaries": [
+    {
+      "file": "faultlab_ipc_check",
+      "build_file": "faultlab_ipc_check",
+      "sha256": "49362c08e7504835e3366956a10024169f1a7f2668b850bce248ff07b2d72e75"
+    },
+    {
+      "file": "faultlab_ipc_server",
+      "build_file": "faultlab_temperature_boundary_bug",
+      "sha256": "e8f5d9c559a3f75173ba515174c37f77cf52092b63127babb13dee22ece3e6aa"
+    }
+  ],
+  "sources": [
+    {
+      "sha256": "998241133e7b746fb1a0d46d327d31e3d8957a4a87ae0a3c27312a0099c2d2be",
+      "file": "CMakeLists.txt"
+    },
+    {
+      "sha256": "3a1e2d23c8a1e17d966bf24a8718f4073a55b2fe7cc408b1a4514030e68a5f19",
+      "file": "cmake/qnx-x86_64.cmake"
+    },
+    {
+      "sha256": "e156ec07bc8b3e5f31c391c5b4cca8d39a3232c2b8c4626466094db478993364",
+      "file": "cmake/faultlab_services.cmake"
+    },
+    {
+      "sha256": "766c557720914c9645188e4f910ffd2eb16cef017f4eb8ad8772c1df8dafd494",
+      "file": "src/ipc_protocol.h"
+    },
+    {
+      "sha256": "6e5a5278e8df14c12d51e391c34ad6fc6322311b38b7dc5f0dfa437b716fc68a",
+      "file": "src/ipc_check.c"
+    },
+    {
+      "sha256": "f36874e94ea42ac6dad0800a9d7d3262cc7a747ee3f6220d9082a653a28ef733",
+      "file": "src/ipc_server.c"
+    },
+    {
+      "sha256": "a2908bfd1dfed0d9439f8801400b13e7bcb2b01b3a1f6b38ac8ca98d21d5918c",
+      "file": "src/service_adapter.h"
+    },
+    {
+      "sha256": "bffe7c995259757c511b29dd671cccc5dcf338e77faba3bc6319ae91d246ce93",
+      "file": "src/service_vectors.h"
+    },
+    {
+      "sha256": "4123d009a60f42b192274b9fce547c835651f927a1fe72372910f3ef753ae2c9",
+      "file": "build/qnx-x86_64/generated/faultlab_service_contracts.h"
+    },
+    {
+      "sha256": "00743c78242541a839d6f2763cd05e9f7150e9babcb21f1ff42041f2c02687df",
+      "file": "examples/temperature-alarm/service.c"
+    },
+    {
+      "sha256": "95b220feec1b74f4ce68385f708f211141c07fd964f201a040b1925b77e3afe3",
+      "file": "contracts/services/temperature-alarm-v2.json"
+    },
+    {
+      "sha256": "c8cb4cd300dfcb92a86dbd5e8edccdf0b247cc1cd1e2d2902a1504d59e2fc73a",
+      "file": "host/contracts.py"
+    },
+    {
+      "sha256": "12455522d4e5a59e16c9a8417a59e08f1263b36ccbfc7fef7960bd569e12f9df",
+      "file": "host/service.py"
+    },
+    {
+      "sha256": "e71b2b67a7162a6a9836af7201792783a2b0030d4cb68123b09c4a1a11d6252e",
+      "file": "host/evaluate.py"
+    },
+    {
+      "sha256": "4f4e156dd3ab0fa5fdbd2f26d6e772aa7ab960561af1f25e01a7d64b3276c2ea",
+      "file": "host/reporting.py"
+    },
+    {
+      "sha256": "06263c3a67b73084b62868d3fb2851f15c8402445cb54f77951f6c2cee7738a1",
+      "file": "host/report.py"
+    },
+    {
+      "sha256": "704d7ef437b43e1c08e3199a85dbeb5d1916a9778501949447c5d7ddc528adad",
+      "file": "contracts/ipc-service-v1.json"
+    },
+    {
+      "sha256": "4f17ab7a366a1dd961497abeb2b27f4f67c728cd559c6356b236585730b39aa6",
+      "file": "scripts/common.ps1"
+    },
+    {
+      "sha256": "5e5b11f906f5b8104c9034e01a1bb2a2e1e83dca252173ab55fbfbd981ae5ff1",
+      "file": "scripts/build.ps1"
+    },
+    {
+      "sha256": "8b365311f3e7afc2a19b268c60774cab4287dd249b0d222cf338ace1ea8b8227",
+      "file": "scripts/run-service.ps1"
+    },
+    {
+      "file": "tests/fixtures/temperature-boundary-bug.c",
+      "sha256": "10bdaa233771204a76bbe7f600028578fb4fa8ca0837c06c1d058fc4e51709ef"
+    },
+    {
+      "file": "tests/target-service-adapter.py",
+      "sha256": "3b24610d2edb05e4a48d5e03f5f6304d06d35bfd3f3e1b6cda7847e46af7abde"
+    }
+  ],
+  "validation_fixture": "temperature-boundary-bug"
+}

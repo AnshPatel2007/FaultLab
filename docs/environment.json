@@ -1,27 +1,31 @@
 {
   "schema_version": 1,
-  "verified_local_date": "2026-11-04",
+  "verified_local_date": "2026-11-24",
   "timezone": "America/Chicago",
-  "host": {"os": "Windows", "architecture": "x86_64", "powershell": "5.1"},
+  "note": "The development PC was completely reinstalled on 2026-11-24; the current environment was rebuilt from docs/FRESH_SETUP.md and re-qualified. The original environment is kept for the historical runs.",
+  "host": {"os": "Windows 11", "architecture": "x86_64", "powershell": "5.1", "hypervisor_platform": "Hyper-V present; VMware monitor mode ULM",
+           "power_mode": "Best performance (AC)"},
   "qnx": {
     "sdp_relative_to_user_profile": "qnx800",
     "runtime_release": "8.0.0",
-    "runtime_build_tag": "QNXOS_805-145",
-    "package": "com.qnx.qnx800.target.microkernel.core/2.6.0.00145T202606051700L",
+    "kernel": "procnto-smp-instr",
+    "kernel_build": "2026/10/30-09:10:05-EDT",
     "compiler": "qcc / GCC 12.2.0",
-    "compiler_variant": "gcc_ntox86_64",
-    "kernel": "procnto-smp-instr"
+    "compiler_variant": "gcc_ntox86_64"
   },
   "vm": {
     "product": "VMware Workstation 26H1u1",
     "version": "26.0.1",
     "build": "25688693",
     "name": "vmware-qnx800-x86_64",
+    "image": "mkqnximage --type=vmware --arch=x86_64 --policy=none --data-size=1024 --data-inodes=30000 --ssh-ident=<public key>",
     "vcpus": 2,
     "memory_mib": 1024,
     "network": "NAT",
+    "data_partition": "1 GiB, 30,000 file entries",
+    "vmx_changes": ["mks.enable3d = FALSE", "sound.present = FALSE", "vhv.enable removed"],
     "nested_virtualization": false,
-    "baseline_snapshot": "FaultLab-m1-20261104"
+    "started": "vmrun -T ws start <vmx> nogui"
   },
   "tools": {
     "cmake": {
@@ -34,8 +38,19 @@
       "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
       "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
     },
-    "git": "2.54.0.windows.1",
+    "python": "3.15.2",
+    "node": "27.0.0-alpha",
     "ssh": "OpenSSH_for_Windows_9.5p2 / LibreSSL 3.8.2",
     "connection_mac": "hmac-sha2-256-etm@openssh.com"
+  },
+  "original": {
+    "verified_local_date": "2026-11-04",
+    "qnx_runtime_build_tag": "QNXOS_805-145",
+    "qnx_package": "com.qnx.qnx800.target.microkernel.core/2.6.0.00145T202606051700L",
+    "vm_data_partition": "60 MB, 3,000 file entries",
+    "baseline_snapshot": "FaultLab-m1-20261104",
+    "python": "3.13.9",
+    "node": "24.11.0",
+    "git": "2.54.0.windows.1"
   }
 }

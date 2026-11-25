@@ -1,0 +1,123 @@
+﻿{
+    "schema_version":  1,
+    "run_id":  "qual-20261125T011246Z-02-trace-after",
+    "milestone":  "cpu-diagnostics",
+    "target":  "192.168.120.129",
+    "created_utc":  "2026-11-25T01:21:25.8283374Z",
+    "profile":  "hardened",
+    "hook":  "after",
+    "rearm_ms":  0,
+    "restart_failures":  0,
+    "restart_failure_mode":  "exit",
+    "live_evidence":  false,
+    "fault_ms":  5000,
+    "release_ms":  8000,
+    "delay_ns":  "0",
+    "diagnostic_trace":  true,
+    "guest_directory":  "/data/home/root/faultlab/runs/qual-20261125T011246Z-02-trace-after",
+    "deployment_directory":  "/data/home/root/faultlab/deploy/qual-20261125T011246Z-02-trace-after",
+    "binaries":  [
+                     {
+                         "sha256":  "8d58900506c4a40cfe7637ea1a5d31d533e4a42e00e36ad21015ecadeba95b6e",
+                         "file":  "faultlab_runner"
+                     },
+                     {
+                         "sha256":  "95aff7dcb5c952baae68add511f403278612cd6143c08a0a0c78f2dffd232508",
+                         "file":  "faultlab_sensor"
+                     },
+                     {
+                         "sha256":  "7a7e770e7f3a48d8bda0b5249feb21019cc2267a31069cc356a2106652c2bebf",
+                         "file":  "faultlab_controller"
+                     },
+                     {
+                         "sha256":  "883fae02a97478e425dd24909e5947353f736cb364267f4b152f50f170b3b51a",
+                         "file":  "faultlab_plant"
+                     },
+                     {
+                         "sha256":  "7fedda5770fe4b7c04fe033cafe5b0fc44f001ba362bfa81983ddf96b54153fd",
+                         "file":  "faultlab_load"
+                     },
+                     {
+                         "sha256":  "0b2fb84405ab5bd5102734b9a2b19940183fb75b2607de40ecb3a31cd8ffc21e",
+                         "file":  "faultlab_probe"
+                     }
+                 ],
+    "sources":  [
+                    {
+                        "sha256":  "998241133e7b746fb1a0d46d327d31e3d8957a4a87ae0a3c27312a0099c2d2be",
+                        "file":  "CMakeLists.txt"
+                    },
+                    {
+                        "sha256":  "3a1e2d23c8a1e17d966bf24a8718f4073a55b2fe7cc408b1a4514030e68a5f19",
+                        "file":  "cmake/qnx-x86_64.cmake"
+                    },
+                    {
+                        "sha256":  "19608869a5062d81a404952ac15b2552c4e610097be18ca4f26227028636d704",
+                        "file":  "src/conveyor.h"
+                    },
+                    {
+                        "sha256":  "ce294eb71311ec92fda35a8a19b7fe8eda3e7ab3c9db8ecb4bcc6318d9161cdb",
+                        "file":  "src/conveyor_common.c"
+                    },
+                    {
+                        "sha256":  "a113b0f8a7983d29bb4871a89f87463a76cfff19fa2d8ed3eb574e726766f22d",
+                        "file":  "src/runner.c"
+                    },
+                    {
+                        "sha256":  "4e4d002249fc4592d90540ce1358e33e323060d4a82f457a7cfb9f787a0dd9f4",
+                        "file":  "src/runner_resmgr.c"
+                    },
+                    {
+                        "sha256":  "9b9cc083447be2ad8a4428c282becd13da3e332bad5e47d913596c347ba3eac5",
+                        "file":  "src/runner_resmgr.h"
+                    },
+                    {
+                        "sha256":  "14e98ad77f19a0d37fdc79bd9ad57a78757c4e16cc9798a24620c3a25521470f",
+                        "file":  "src/sensor.c"
+                    },
+                    {
+                        "sha256":  "85ea5573fbcfa7f78a41d176a74abeb21e003498bb9cf871e412a803105042d8",
+                        "file":  "src/controller.c"
+                    },
+                    {
+                        "sha256":  "93ac6e6d988fc3b8e062f2c73d47073934a0340bc1d8815a948cc5b670cd1ec6",
+                        "file":  "src/plant.c"
+                    },
+                    {
+                        "sha256":  "77aa520c1d90f72946802dd1ec8ce90e5fd8d4c4d05904c7217a26f57ca76334",
+                        "file":  "src/load.c"
+                    },
+                    {
+                        "sha256":  "0ccd72f8250567110e884c523f060d19e4e6a7518bb36f7ac801519d0944e8e3",
+                        "file":  "src/probe.c"
+                    },
+                    {
+                        "sha256":  "e71b2b67a7162a6a9836af7201792783a2b0030d4cb68123b09c4a1a11d6252e",
+                        "file":  "host/evaluate.py"
+                    },
+                    {
+                        "sha256":  "c8cb4cd300dfcb92a86dbd5e8edccdf0b247cc1cd1e2d2902a1504d59e2fc73a",
+                        "file":  "host/contracts.py"
+                    },
+                    {
+                        "sha256":  "69ff630305811900e6d90e389422aee262b818fb0c1ab06a52c771c488d520bb",
+                        "file":  "scripts/run-conveyor.ps1"
+                    },
+                    {
+                        "sha256":  "4f17ab7a366a1dd961497abeb2b27f4f67c728cd559c6356b236585730b39aa6",
+                        "file":  "scripts/common.ps1"
+                    },
+                    {
+                        "sha256":  "5e5b11f906f5b8104c9034e01a1bb2a2e1e83dca252173ab55fbfbd981ae5ff1",
+                        "file":  "scripts/build.ps1"
+                    },
+                    {
+                        "sha256":  "4a526a1e5e0c9822f4da2056ed786d4fa20f0705ed536f259717bedbcdb642c6",
+                        "file":  "src/conveyor_trace.c"
+                    },
+                    {
+                        "sha256":  "b9a0596d959a65eb336a3dfb88c1fd2b7927a1fee6478212a43bffa9ff622d5f",
+                        "file":  "host/trace_correlate.py"
+                    }
+                ]
+}

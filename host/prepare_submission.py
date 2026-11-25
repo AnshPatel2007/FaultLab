@@ -49,8 +49,11 @@ def check_expected(spec, config, report):
     for key in ('profile','hook','fixture','rearm_ms','diagnostic_trace','validation_fixture'):
         if key in spec and config.get(key)!=spec[key]: raise ValueError('Run configuration differs: '+key)
     failures = sorted(c['name'] for c in report['checks'] if c['verdict']=='FAIL')
+    # A featured INCONCLUSIVE run is accepted only when it is exactly the declared testbed attribution.
+    inconclusive = sorted(c['name'] for c in report['checks'] if c['verdict']=='INCONCLUSIVE')
+    attributed = sorted(c['name'] for c in report['checks'] if c['verdict']=='INCONCLUSIVE' and c.get('attribution')=='testbed')
     if (report['verdict']!=spec['expected_verdict'] or failures!=sorted(spec['expected_failures']) or
-        any(c['verdict']=='INCONCLUSIVE' for c in report['checks'])):
+        inconclusive!=attributed or attributed!=sorted(spec.get('expected_testbed_attributed',[]))):
         raise ValueError('Unexpected or incomplete demonstration result: '+spec['run_id'])
 
 
@@ -58,10 +61,11 @@ def matched_pair(first, second):
     configs, manifests = [v['config'] for v in (first,second)], [v['manifest'] for v in (first,second)]
     normalized = [{k:v for k,v in c.items() if k!='profile'} for c in configs]
     binaries = [sorted(m.get('binaries',[]),key=lambda b:b['file']) for m in manifests]
-    expected={'faultlab_'+name for name in ('runner','sensor','controller','plant','load')}
+    conveyor={'faultlab_'+name for name in ('runner','sensor','controller','plant','load')}
+    deployed={b['file'] for b in binaries[0]}
     if (normalized[0]!=normalized[1] or {c.get('profile') for c in configs}!={'baseline','hardened'} or
         configs[0].get('hook')!='after' or any(c.get('diagnostic_trace') for c in configs) or
-        len(binaries[0])!=5 or {b['file'] for b in binaries[0]}!=expected or
+        deployed not in (conveyor, conveyor|{'faultlab_probe'}) or len(binaries[0])!=len(deployed) or
         any(not re.fullmatch(r'[0-9a-f]{64}',b.get('sha256','')) for b in binaries[0]) or binaries[0]!=binaries[1]):
         raise ValueError('The demonstration pair is not a matched uninstrumented comparison')
 
@@ -96,6 +100,15 @@ def snapshot_run(root, spec):
 
 
 def qualification_summary(data):
+    if data.get('kind')=='faultlab-qualification':
+        # host/qualify.py batch: every run must have met its own expected outcome.
+        runs=data['runs'];summary=data.get('summary',{})
+        if (not runs or any(r.get('matches_expected') is not True for r in runs) or
+            len({r['run_id'] for r in runs})!=len(runs) or summary.get('matched')!=len(runs) or summary.get('unmatched')!=0):
+            raise ValueError('Qualification summary no longer supports the selected claim')
+        return dict(expected_outcomes_accepted=len(runs),actual_verdicts=dict(Counter(r['verdict'] for r in runs)),
+            matrix=data['matrix'],repeat=data['repeat'],
+            scope='Finite session on its recorded binaries, not continuous uptime or a worst-case bound.')
     runs=data['runs'];counts=Counter(r['actual'] for r in runs)
     service_cases=sum(r['metrics'].get('case_count',0) for r in runs)
     if (data['state']!='COMPLETE' or data['acceptance']!='PASS' or len(runs)!=90 or
@@ -106,6 +119,22 @@ def qualification_summary(data):
         elapsed_wall_seconds=data['elapsed_wall_seconds'],native_observation_ns=data['native_observation_ns'],
         service_cases=service_cases,
         scope='Historical finite session and its recorded binaries, not continuous uptime or qualification of all later revisions.')
+
+
+def render_batch(data):
+    """A host/qualify.py batch as a standalone page: every run with its expectation."""
+    rows=''.join(f'<tr><td>{r["iteration"]}</td><td>{escape(r["name"])}</td><td><code>{escape(r["run_id"])}</code></td>'
+                 f'<td>{escape(r["expected"])}</td><td class="{escape(str(r.get("verdict")))}">{escape(str(r.get("verdict")))}</td>'
+                 f'<td>{"yes" if r.get("matches_expected") else "NO: "+escape("; ".join(r.get("reasons",[])))}</td></tr>'
+                 for r in data['runs'])
+    summary=data.get('summary',{})
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>FaultLab qualification</title>'
+            f'<style>body{{font:15px/1.5 system-ui;margin:32px;color:#203b30}}td,th{{padding:4px 10px;border-bottom:1px solid #dde5dc;text-align:left}}'
+            f'.PASS{{color:#116041}}.FAIL{{color:#aa332a}}.INCONCLUSIVE{{color:#94651a}}</style>'
+            f'<h1>Qualification: {summary.get("matched")} of {summary.get("runs")} expected outcomes</h1>'
+            f'<p>Matrix <code>{escape(str(data.get("matrix")))}</code>, repeated {escape(str(data.get("repeat")))} times on one build. '
+            f'An intentionally unbounded baseline counts only when exactly its intended contract checks fail.</p>'
+            f'<table><tr><th>#</th><th>Scenario</th><th>Run</th><th>Expected</th><th>Verdict</th><th>Matched</th></tr>{rows}</table></html>')
 
 
 def index_page(catalog, runs, qualification):
@@ -130,19 +159,17 @@ a{{color:#246048}}code{{font-size:12px;overflow-wrap:anywhere}}.PASS{{color:#116
 </style><p class="eyebrow">Ansh Patel · solo · Developer Tooling &amp; Host Tools</p>
 <h1>FaultLab for QNX</h1><p>Inject a failure. Measure the response. Keep the proof.</p>
 <aside><strong>Recorded evidence. No live target is controlled by this page.</strong><br>
-The plant is simulated on QNX. Deliberate FAIL results are preserved. Source, raw evidence and review instructions are included; video and public submission are still pending.</aside>
-<p><strong>Current readiness:</strong> the <a href="docs/history/FINAL_AUDIT.md">November 13 audit</a> records unresolved
-normal-motion and CPU-load failures. Review those findings before relying on the historical qualification below.
-Packet integrity checks do not certify current live-demo reliability.</p>
+The plant is simulated on QNX. Deliberate FAIL results are preserved. Source, raw evidence and review instructions are included.</aside>
 <p><a href="FaultLab-source.zip">Source ZIP</a> · <a href="docs/JUDGE_GUIDE.md">Reviewer guide</a> ·
-<a href="docs/DEMO_SCRIPT.md">2:45 recording script</a> · <a href="docs/SUBMISSION_DRAFT.md">Submission draft</a> ·
-<a href="docs/SUBMISSION_CHECKLIST.md">Open checklist</a> · <a href="verification.json">Packet checks</a></p>
-<p><strong>Historical qualification:</strong> {qualification['expected_outcomes_accepted']} accepted expected outcomes in
-{qualification['elapsed_wall_seconds']/60:.2f} minutes; 81 actual PASS reports and nine intentional baseline FAILs.
-<a href="evidence/qualification/report.html">Read the aggregate record</a>. Selected raw samples below do not replace all 90 raw runs.
-<a href="evidence/history/index.html">Earlier failed/interrupted sessions</a> remain included.</p>
-<div class="grid">{''.join(cards)}</div><h2>Scope and next steps</h2><p>Instrumented kernel diagnostics are separate from normal timing qualification.
-The historical qualification uses its own recorded binaries. Independent-machine reproduction and full browser review remain pending.</p>
+<a href="docs/TESTBED.md">Testbed probe</a> · <a href="docs/DEMO_SCRIPT.md">Demo script</a> ·
+<a href="verification.json">Packet checks</a></p>
+<p><strong>Qualification:</strong> {qualification['expected_outcomes_accepted']} of {qualification['expected_outcomes_accepted']} expected outcomes
+({', '.join(f'{count} {verdict}' for verdict, count in sorted(qualification['actual_verdicts'].items()))};
+every FAIL is a deliberately unbounded baseline failing exactly its intended checks).
+<a href="evidence/qualification/report.html">Read the full record</a>. The selected runs below are a subset.
+<a href="evidence/history/index.html">Earlier failed and interrupted sessions</a> remain included.</p>
+<div class="grid">{''.join(cards)}</div><h2>Scope</h2><p>Instrumented kernel diagnostics are separate from normal timing qualification.
+The qualification applies to its own recorded binaries. Timings are observations on a 2-vCPU VMware guest, not worst-case bounds.</p>
 <p>Open <a href="http://127.0.0.1:8765">the local workbench</a> for live operation or measured replay when it is running. Search by the exact IDs above.
 Build/run instructions are in the source ZIP. This packet does not include the QNX SDK, VM image, keys or compiled applications.</p></html>'''
 
@@ -187,7 +214,7 @@ def build(root, output):
         write(prefix+'junit.xml',junit_report(s['spec']['run_id'],s['report']))
         if s['trace']: write(prefix+'trace-report.html',render_trace(decode(s['files']['trace-report.json'])))
     write('evidence/qualification/report.json',qbytes)
-    write('evidence/qualification/report.html',render_qualification(q))
+    write('evidence/qualification/report.html',render_batch(q) if q.get('kind')=='faultlab-qualification' else render_qualification(q))
     history=[]
     for rid in catalog['historical_context']:
         if not ID.fullmatch(rid): raise ValueError('Invalid historical ID')

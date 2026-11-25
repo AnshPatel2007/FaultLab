@@ -71,11 +71,11 @@ Proof that it runs on QNX:
   on the host. A source-package builder and a review-packet builder are included, along
   with 233 Python and 99 browser-model tests that run in CI.
 - **Documentation** for each audience:
-  - a [judge guide](JUDGE_GUIDE.md);
-  - [architecture with diagrams](ARCHITECTURE.md);
-  - an [operator guide](OPERATOR_GUIDE.md);
-  - a [service tutorial](SERVICE_INTEGRATION.md);
-  - a [QNX codelab](codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md).
+  - a [judge guide](../JUDGE_GUIDE.md);
+  - [architecture with diagrams](../ARCHITECTURE.md);
+  - an [operator guide](../OPERATOR_GUIDE.md);
+  - a [service tutorial](../SERVICE_INTEGRATION.md);
+  - a [QNX codelab](../codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md).
 
 ### Potential impact
 
@@ -156,7 +156,7 @@ browser closes.
 - **Current audit limits:** the November 10 native matrix met 9 of 13 expected outcomes.
   Subsequent no-fault motion and CPU-load checks still failed; worker activity improved
   to about 40%/43% but remains below the 50% requirement. These are unresolved reliability
-  findings, documented in the [final audit](history/FINAL_AUDIT.md). On November 13 the VM could
+  findings, documented in the [final audit](FINAL_AUDIT.md). On November 13 the VM could
   not restart after a VMware graphics crash, blocking remaining live browser checks.
 - **Slow replies.**
   - At 60 ms per reply, the unbounded baseline overruns its 40 ms control cycle (71.8 ms)
@@ -174,7 +174,7 @@ browser closes.
 - Kernel traces confirm the controller is REPLY-blocked for one stall and SEND-blocked for
   the other.
 - **History is retained and re-checked.** The November 9 final audit compared 404 saved
-  reports without changing their verdicts or checks; see [the audit](history/FINAL_AUDIT.md).
+  reports without changing their verdicts or checks; see [the audit](FINAL_AUDIT.md).
 
 ## How it is built
 
@@ -233,14 +233,14 @@ runtime controller, its timing decisions or any verdict.
 | --- | --- |
 | Are the IPC calls native? | `src/conveyor_common.c`, `src/ipc_check.c`, `src/ipc_server.c` |
 | Who owns fault timing and cleanup? | `src/runner.c` (`watchdog()`, `run_experiment()`), final status and events |
-| Is it a real resource manager? | `src/runner_resmgr.c`; `ls -l /dev/faultlab` and `pidin` output in [Milestone 15](history/MILESTONE_15.md) |
+| Is it a real resource manager? | `src/runner_resmgr.c`; `ls -l /dev/faultlab` and `pidin` output in [Milestone 15](MILESTONE_15.md) |
 | Is a restart a new sensor? | `src/controller.c`: generation and endpoint checks |
 | Does it build for QNX? | `cmake/qnx-x86_64.cmake`, `cmake/qnx-aarch64le.cmake`, `scripts/build.ps1` |
 | Can a real defect fail? | `tests/fixtures/temperature-boundary-bug.c`, with the unchanged service contract |
 | Are the kernel observations genuine? | `src/conveyor_trace.c`, the `.kev` capture, decoded trace and correlation hashes |
-| Can I repeat it? | [Fresh setup](FRESH_SETUP.md), [judge guide](JUDGE_GUIDE.md), [architecture](ARCHITECTURE.md) |
+| Can I repeat it? | [Fresh setup](../FRESH_SETUP.md), [judge guide](../JUDGE_GUIDE.md), [architecture](../ARCHITECTURE.md) |
 
-Tutorial entry: the [QNX codelab](codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md) (pull
+Tutorial entry: the [QNX codelab](../codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md) (pull
 request to `qnx/codelabs` pending).
 
 Public repository URL: not published yet.

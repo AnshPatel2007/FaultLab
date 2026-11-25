@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "verdict": "FAIL",
+  "exit_code": 1,
+  "checks": [
+    {
+      "name": "evidence_complete",
+      "verdict": "PASS",
+      "detail": "Ordered cases, QNX identities, monotonic endpoints, owned exits, and independent guard verified"
+    },
+    {
+      "name": "iteration_1/normal_reply/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/normal_reply/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/normal_reply/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/normal_reply/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 79000, expected 0, observed 0 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_1/normal_reply/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "6843",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "51445908",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "51445908",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "50949994",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "50949994",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_1/server_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/server_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/server_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/server_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "8856",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 79000, expected 0, observed 0 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "46005",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_2/normal_reply/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_2/normal_reply/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_2/normal_reply/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_2/normal_reply/reply",
+      "verdict": "FAIL",
+      "detail": "Wire fields and application reply: request 80000, expected 1, observed 0 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_2/normal_reply/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "6051",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_2/send_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_2/send_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_2/send_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_2/send_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "51559880",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_2/send_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "51559880",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_2/reply_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_2/reply_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_2/reply_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_2/reply_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "51448222",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_2/reply_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "51448222",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_2/server_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_2/server_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_2/server_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_2/server_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "9909",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_2/fresh_server_after_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_2/fresh_server_after_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_2/fresh_server_after_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_2/fresh_server_after_crash/reply",
+      "verdict": "FAIL",
+      "detail": "Wire fields and application reply: request 80000, expected 1, observed 0 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_2/fresh_server_after_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "5981",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_3/normal_reply/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_3/normal_reply/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_3/normal_reply/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_3/normal_reply/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 81000, expected 1, observed 1 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_3/normal_reply/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "5821",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_3/send_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_3/send_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_3/send_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_3/send_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "51973099",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_3/send_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "51973099",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_3/reply_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_3/reply_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_3/reply_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_3/reply_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "50750673",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_3/reply_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "50750673",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_3/server_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_3/server_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_3/server_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_3/server_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "63137",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_3/fresh_server_after_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_3/fresh_server_after_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_3/fresh_server_after_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_3/fresh_server_after_crash/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 81000, expected 1, observed 1 (temperature-alarm-v1)"
+    },
+    {
+      "name": "iteration_3/fresh_server_after_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "5731",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    }
+  ],
+  "metrics": {
+    "case_count": 15,
+    "iterations": 3,
+    "cases": {
+      "normal_reply": {
+        "samples": 3,
+        "min_ns": "5821",
+        "max_ns": "6843",
+        "p50_ns": "6051",
+        "p95_ns": "6843"
+      },
+      "send_blocked_timeout": {
+        "samples": 3,
+        "min_ns": "51445908",
+        "max_ns": "51973099",
+        "p50_ns": "51559880",
+        "p95_ns": "51973099"
+      },
+      "reply_blocked_timeout": {
+        "samples": 3,
+        "min_ns": "50750673",
+        "max_ns": "51448222",
+        "p50_ns": "50949994",
+        "p95_ns": "51448222"
+      },
+      "server_crash": {
+        "samples": 3,
+        "min_ns": "8856",
+        "max_ns": "63137",
+        "p50_ns": "9909",
+        "p95_ns": "63137"
+      },
+      "fresh_server_after_crash": {
+        "samples": 3,
+        "min_ns": "5731",
+        "max_ns": "46005",
+        "p50_ns": "5981",
+        "p95_ns": "46005"
+      }
+    },
+    "service_id": "temperature-alarm-v1",
+    "service_title": "Temperature alarm",
+    "request_vectors": [
+      "79000",
+      "80000",
+      "81000"
+    ]
+  },
+  "run_id": "adapter-boundary-bug-20261125T012715Z",
+  "fixture": "ipc-service-v1"
+}

@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "evidence_complete",
+      "verdict": "PASS",
+      "detail": "Ordered cases, QNX identities, monotonic endpoints, owned exits, and independent guard verified"
+    },
+    {
+      "name": "iteration_1/normal_reply/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/normal_reply/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/normal_reply/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/normal_reply/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 41, expected 42, observed 42 (increment-v1)"
+    },
+    {
+      "name": "iteration_1/normal_reply/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "6612",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "50960674",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/send_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "50960674",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "51408929",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/reply_blocked_timeout/timeout_not_early",
+      "verdict": "PASS",
+      "detail": "A blocked call cannot complete before its declared timeout",
+      "measured_ns": "51408929",
+      "limit_ns": "50000000",
+      "comparison": "at_least"
+    },
+    {
+      "name": "iteration_1/server_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/server_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/server_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/server_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "11673",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/ipc_result",
+      "verdict": "PASS",
+      "detail": "Measured MsgSend result and QNX errno match the injected case"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/fault_boundary",
+      "verdict": "PASS",
+      "detail": "Native readiness, receive, stop and late-reply facts match the case"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/owned_exit",
+      "verdict": "PASS",
+      "detail": "The owned service exited with the expected status or SIGKILL"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/reply",
+      "verdict": "PASS",
+      "detail": "Wire fields and application reply: request 41, expected 42, observed 42 (increment-v1)"
+    },
+    {
+      "name": "iteration_1/fresh_server_after_crash/rpc_deadline",
+      "verdict": "PASS",
+      "detail": "Guest monotonic duration across TimerTimeout and MsgSend",
+      "measured_ns": "7795",
+      "limit_ns": "250000000",
+      "comparison": "at_most"
+    }
+  ],
+  "metrics": {
+    "case_count": 5,
+    "iterations": 1,
+    "cases": {
+      "normal_reply": {
+        "samples": 1,
+        "min_ns": "6612",
+        "max_ns": "6612",
+        "p50_ns": "6612",
+        "p95_ns": "6612"
+      },
+      "send_blocked_timeout": {
+        "samples": 1,
+        "min_ns": "50960674",
+        "max_ns": "50960674",
+        "p50_ns": "50960674",
+        "p95_ns": "50960674"
+      },
+      "reply_blocked_timeout": {
+        "samples": 1,
+        "min_ns": "51408929",
+        "max_ns": "51408929",
+        "p50_ns": "51408929",
+        "p95_ns": "51408929"
+      },
+      "server_crash": {
+        "samples": 1,
+        "min_ns": "11673",
+        "max_ns": "11673",
+        "p50_ns": "11673",
+        "p95_ns": "11673"
+      },
+      "fresh_server_after_crash": {
+        "samples": 1,
+        "min_ns": "7795",
+        "max_ns": "7795",
+        "p50_ns": "7795",
+        "p95_ns": "7795"
+      }
+    },
+    "service_id": "increment-v1",
+    "service_title": "Increment service",
+    "request_vectors": [
+      "41"
+    ]
+  },
+  "run_id": "adapter-increment-20261125T012715Z",
+  "fixture": "ipc-service-v1"
+}

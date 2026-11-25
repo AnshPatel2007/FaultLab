@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "fixture": "ipc-service-v1",
+  "run_id": "adapter-boundary-bug-20261125T012715Z",
+  "iterations": 3,
+  "contract": {
+    "schema_version": 1,
+    "fixture": "ipc-service-v1",
+    "description": "Native QNX request/reply service, bounded stalls, crash, and a fresh endpoint",
+    "clock": "CLOCK_MONOTONIC",
+    "client_priority": 40,
+    "server_priority": 30,
+    "rpc_timeout_ns": "50000000",
+    "max_elapsed_ns": "250000000",
+    "cases": [
+      "normal_reply",
+      "send_blocked_timeout",
+      "reply_blocked_timeout",
+      "server_crash",
+      "fresh_server_after_crash"
+    ]
+  },
+  "service_contract": {
+    "schema_version": 1,
+    "id": "temperature-alarm-v1",
+    "title": "Temperature alarm",
+    "request_unit": "milli-degrees Celsius",
+    "reply_meaning": "0 = below 80 C; 1 = at or above 80 C",
+    "vectors": [
+      {
+        "request": "79000",
+        "reply": "0"
+      },
+      {
+        "request": "80000",
+        "reply": "1"
+      },
+      {
+        "request": "81000",
+        "reply": "1"
+      }
+    ]
+  },
+  "validation_fixture": "temperature-boundary-bug"
+}

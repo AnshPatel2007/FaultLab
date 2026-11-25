@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "evidence_complete",
+      "verdict": "PASS",
+      "detail": "All producer sequences, readiness, final records, and child exits verified"
+    },
+    {
+      "name": "motion_before_fault",
+      "verdict": "PASS",
+      "detail": "Conveyor reached the declared speed and remained moving before the fault"
+    },
+    {
+      "name": "controller_cycle_budget",
+      "verdict": "PASS",
+      "detail": "Maximum observed cycle gap; 1500 ticks",
+      "measured_ns": "11752538",
+      "limit_ns": "40000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "plant_cycle_budget",
+      "verdict": "PASS",
+      "detail": "Maximum observed cycle gap; 1500 ticks",
+      "measured_ns": "11173547",
+      "limit_ns": "40000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "deterministic_fault",
+      "verdict": "PASS",
+      "detail": "Crash hook, stopped owned sensor, SIGKILL, and observed generation-1 exit must agree"
+    },
+    {
+      "name": "bounded_restart_policy",
+      "verdict": "PASS",
+      "detail": "Every attempt follows the declared backoff and fresh registration; exhausted attempts stop at the cap"
+    },
+    {
+      "name": "sensor_recovery",
+      "verdict": "PASS",
+      "detail": "A new owned PID/channel/generation must reconnect and provide ten fresh accepted samples",
+      "measured_ns": "231061811",
+      "limit_ns": "2000000000"
+    },
+    {
+      "name": "controller_plant_continuity",
+      "verdict": "PASS",
+      "detail": "The original controller and plant remain present through the observation and cleanly exit afterward"
+    },
+    {
+      "name": "fault_to_brake",
+      "verdict": "PASS",
+      "detail": "Guest monotonic time from fault request to the plant event",
+      "measured_ns": "11572669",
+      "limit_ns": "50000000"
+    },
+    {
+      "name": "fault_to_stationary",
+      "verdict": "PASS",
+      "detail": "Guest monotonic time from fault request to the plant event",
+      "measured_ns": "118071060",
+      "limit_ns": "250000000"
+    },
+    {
+      "name": "no_automatic_rearm",
+      "verdict": "PASS",
+      "detail": "Motion remains stopped after sensor recovery until explicit authorized rearm"
+    },
+    {
+      "name": "explicit_rearm",
+      "verdict": "PASS",
+      "detail": "The explicitly scheduled rearm requires fresh samples and produces measured motion"
+    }
+  ],
+  "metrics": {
+    "event_count": 6337,
+    "profile": "hardened",
+    "hook": "crash",
+    "controller_timing": {
+      "all": {
+        "samples": 1500,
+        "max_ns": "11752538",
+        "missed_periods": 0,
+        "p50_ns": "9998568",
+        "p95_ns": "10471339",
+        "p99_ns": "10732004"
+      },
+      "before": {
+        "samples": 498,
+        "max_ns": "11752538",
+        "missed_periods": 0,
+        "p50_ns": "10007535",
+        "p95_ns": "10470778",
+        "p99_ns": "10715063"
+      },
+      "during": {
+        "samples": 500,
+        "max_ns": "11136828",
+        "missed_periods": 0,
+        "p50_ns": "9989512",
+        "p95_ns": "10442124",
+        "p99_ns": "10723197"
+      },
+      "after": {
+        "samples": 499,
+        "max_ns": "11359272",
+        "missed_periods": 0,
+        "p50_ns": "10000352",
+        "p95_ns": "10494873",
+        "p99_ns": "10767620"
+      },
+      "boundary": {
+        "samples": 3,
+        "max_ns": "10500382",
+        "missed_periods": 0,
+        "p50_ns": "9887091",
+        "p95_ns": "10500382",
+        "p99_ns": "10500382"
+      }
+    },
+    "controller_max_gap_ns": "11752538",
+    "plant_timing": {
+      "all": {
+        "samples": 1500,
+        "max_ns": "11173547",
+        "missed_periods": 0,
+        "p50_ns": "9988179",
+        "p95_ns": "10511664",
+        "p99_ns": "10675279"
+      },
+      "before": {
+        "samples": 499,
+        "max_ns": "10945381",
+        "missed_periods": 0,
+        "p50_ns": "9989662",
+        "p95_ns": "10516733",
+        "p99_ns": "10667234"
+      },
+      "during": {
+        "samples": 499,
+        "max_ns": "11173547",
+        "missed_periods": 0,
+        "p50_ns": "9989212",
+        "p95_ns": "10517324",
+        "p99_ns": "10657215"
+      },
+      "after": {
+        "samples": 499,
+        "max_ns": "11098026",
+        "missed_periods": 0,
+        "p50_ns": "9986356",
+        "p95_ns": "10523226",
+        "p99_ns": "10791104"
+      },
+      "boundary": {
+        "samples": 3,
+        "max_ns": "10338261",
+        "missed_periods": 0,
+        "p50_ns": "10083196",
+        "p95_ns": "10338261",
+        "p99_ns": "10338261"
+      }
+    },
+    "plant_max_gap_ns": "11173547",
+    "restart_attempts": 1,
+    "restart_exhausted": false,
+    "sensor_recovery_ns": "231061811",
+    "plant_discontinuities": 0,
+    "fault_to_brake_ns": "11572669",
+    "fault_to_stationary_ns": "118071060",
+    "testbed": {
+      "observed": true,
+      "priority": 60,
+      "period_ns": "1000000",
+      "stall_threshold_ns": "2000000",
+      "max_lateness_ns": "2929424",
+      "stalls": 61,
+      "stall_time_ns": "60141183",
+      "per_cpu": [
+        {
+          "cpu": 0,
+          "max_lateness_ns": "2929424",
+          "stalls": 32,
+          "samples": 7846,
+          "lifetime_samples": 7846,
+          "histogram": [
+            {
+              "below_ns": "100000",
+              "count": 21
+            },
+            {
+              "below_ns": "250000",
+              "count": 0
+            },
+            {
+              "below_ns": "500000",
+              "count": 0
+            },
+            {
+              "below_ns": "1000000",
+              "count": 438
+            },
+            {
+              "below_ns": "1500000",
+              "count": 6203
+            },
+            {
+              "below_ns": "2000000",
+              "count": 1151
+            },
+            {
+              "below_ns": "5000000",
+              "count": 33
+            },
+            {
+              "below_ns": "10000000",
+              "count": 0
+            },
+            {
+              "below_ns": "20000000",
+              "count": 0
+            },
+            {
+              "below_ns": null,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "cpu": 1,
+          "max_lateness_ns": "2855336",
+          "stalls": 29,
+          "samples": 7938,
+          "lifetime_samples": 7938,
+          "histogram": [
+            {
+              "below_ns": "100000",
+              "count": 26
+            },
+            {
+              "below_ns": "250000",
+              "count": 0
+            },
+            {
+              "below_ns": "500000",
+              "count": 0
+            },
+            {
+              "below_ns": "1000000",
+              "count": 615
+            },
+            {
+              "below_ns": "1500000",
+              "count": 6314
+            },
+            {
+              "below_ns": "2000000",
+              "count": 953
+            },
+            {
+              "below_ns": "5000000",
+              "count": 30
+            },
+            {
+              "below_ns": "10000000",
+              "count": 0
+            },
+            {
+              "below_ns": "20000000",
+              "count": 0
+            },
+            {
+              "below_ns": null,
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "stall_list": [
+        {
+          "cpu": 1,
+          "offset_ns": "511438482",
+          "lateness_ns": "2041772"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "809425137",
+          "lateness_ns": "2249186"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "809438482",
+          "lateness_ns": "2216986"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "977425137",
+          "lateness_ns": "2391815"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "977438482",
+          "lateness_ns": "2400772"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "1296438482",
+          "lateness_ns": "2654466"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "1466438482",
+          "lateness_ns": "2256894"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "2216438482",
+          "lateness_ns": "2227959"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "2268425137",
+          "lateness_ns": "2884681"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "2268438482",
+          "lateness_ns": "2855336"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "2785425137",
+          "lateness_ns": "2107552"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "2785438482",
+          "lateness_ns": "2147176"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3346425137",
+          "lateness_ns": "2929424"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3505425137",
+          "lateness_ns": "2290579"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3639425137",
+          "lateness_ns": "2663185"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "3639438482",
+          "lateness_ns": "2625735"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3666425137",
+          "lateness_ns": "2033058"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3775425137",
+          "lateness_ns": "2142111"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "3858425137",
+          "lateness_ns": "2471810"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "3942438482",
+          "lateness_ns": "2183570"
+        }
+      ]
+    }
+  },
+  "run_id": "qual-20261125T011246Z-02-crash-rearm"
+}

@@ -36,6 +36,29 @@ class SubmissionTests(unittest.TestCase):
         first,second=pair();first['manifest']['binaries']=second['manifest']['binaries']=[]
         with self.assertRaises(ValueError): matched_pair(first,second)
 
+    def test_probe_deployments_pair_only_with_identical_probe_deployments(self):
+        first,second=pair()
+        for run in (first,second): run['manifest']['binaries'].append(dict(file='faultlab_probe',sha256='c'*64))
+        matched_pair(first,second)
+        second['manifest']['binaries'].pop()
+        with self.assertRaises(ValueError): matched_pair(first,second)
+        first,second=pair()
+        for run in (first,second): run['manifest']['binaries'].append(dict(file='faultlab_other',sha256='c'*64))
+        with self.assertRaises(ValueError): matched_pair(first,second)
+
+    def test_featured_inconclusive_must_be_exactly_the_declared_testbed_attribution(self):
+        report=dict(verdict='INCONCLUSIVE',checks=[dict(name='evidence_complete',verdict='PASS'),
+            dict(name='normal_motion',verdict='INCONCLUSIVE',attribution='testbed'),
+            dict(name='controller_cycle_budget',verdict='INCONCLUSIVE',attribution='testbed')])
+        spec=dict(run_id='r',expected_verdict='INCONCLUSIVE',expected_failures=[],
+                  expected_testbed_attributed=['controller_cycle_budget','normal_motion'])
+        check_expected(spec,{},report)
+        unattributed=copy.deepcopy(report);del unattributed['checks'][2]['attribution']
+        with self.assertRaises(ValueError): check_expected(spec,{},unattributed)
+        undeclared=dict(spec,expected_testbed_attributed=['normal_motion'])
+        with self.assertRaises(ValueError): check_expected(undeclared,{},report)
+        with self.assertRaises(ValueError): check_expected(dict(spec,expected_testbed_attributed=[]),{},report)
+
     def test_snapshot_reevaluates_raw_data_without_rewriting_original_report(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);directory=root/'artifacts/fixture';directory.mkdir(parents=True)
@@ -73,6 +96,20 @@ class SubmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError): qualification_summary(broken)
         data['runs'][0]['acceptance']='FAIL'
         with self.assertRaises(ValueError): qualification_summary(data)
+
+    def test_batch_qualification_requires_every_expected_outcome(self):
+        runs=[dict(iteration=1,name=f'case{i}',run_id=f'r{i}',expected='FAIL' if i<2 else 'PASS',
+                   verdict='FAIL' if i<2 else 'PASS',matches_expected=True) for i in range(5)]
+        data=dict(kind='faultlab-qualification',matrix='standard',repeat=1,runs=runs,
+                  summary=dict(runs=5,matched=5,unmatched=0))
+        summary=qualification_summary(data)
+        self.assertEqual((summary['expected_outcomes_accepted'],summary['actual_verdicts']),(5,dict(FAIL=2,PASS=3)))
+        broken=copy.deepcopy(data);broken['runs'][3]['matches_expected']=False
+        with self.assertRaises(ValueError): qualification_summary(broken)
+        broken=copy.deepcopy(data);broken['runs'][4]['run_id']='r0'
+        with self.assertRaises(ValueError): qualification_summary(broken)
+        broken=copy.deepcopy(data);broken['summary']['unmatched']=1
+        with self.assertRaises(ValueError): qualification_summary(broken)
 
     def test_safe_read_rejects_escape_and_missing_evidence(self):
         with tempfile.TemporaryDirectory() as temp:

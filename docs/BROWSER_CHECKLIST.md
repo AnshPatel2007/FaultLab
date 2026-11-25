@@ -26,7 +26,7 @@ freshness warnings. The follow-up fixes archive-scan overhead, event-page freshn
 and preparation/final-collection status handling. All 118 host tests, 40 Node tests,
 five preserved-run checks and one native live capture passed. Visual confirmation
 of the corrected warning behavior and the remaining interactions is pending. See
-[CONVEYOR_PLAYBACK.md](CONVEYOR_PLAYBACK.md) for scope and retained validation.
+[CONVEYOR_PLAYBACK.md](history/CONVEYOR_PLAYBACK.md) for scope and retained validation.
 
 Open http://127.0.0.1:8765 on the Windows host. Keep the workbench running. During
 an automated reliability session, inspect saved runs only; do not launch or
@@ -55,7 +55,7 @@ Record browser/version, viewport, run IDs, and a screenshot for each issue.
 | Comparison | A matching baseline/hardened stall pair is identified; incompatible pairs explain the mismatch; service runs are excluded | Featured matched pair passes browser check; mismatch logic covered by host/UI tests |
 | Scenario boundaries | Replay before/after stalls; the request path versus reply path is held, and sensor pause/beam indicators agree with guest time | Saved browser checks pass |
 | Crash identity | Inspect fault at one-tenth speed; lost sensor, restart PID/generation, replacement, and validation appear in recorded order | Saved browser check and captures pass |
-| CPU pressure | Worker cards begin/end at recorded events; measured CPU time updates while successful conveyor motion remains smooth | Historical passing run replay verified; current native CPU failures remain unresolved |
+| CPU pressure | Worker cards begin/end at recorded events; measured CPU time updates while successful conveyor motion remains smooth | Saved CPU runs replay; the current build passes its CPU scenario (workers at 0.87 to 0.94 of a CPU) |
 | Recovery stages | Hold runs remain awaiting rearm; accepted rearm resumes measured motion; seeking backward removes future milestones | Saved browser check passes; live UI rearm pending |
 | Slow comparison | Play a compatible saved pair; both clocks align at their own fault, use equal distance scales, and show different braking times; pause/seek work | Matched replay and model tests pass; complete human timing review pending |
 | Long history | Search by run ID, scenario, and service; refresh finds new completed runs | Pending |

@@ -127,8 +127,10 @@ def summarize(config, select, start: int, finish: int, intervals: list[dict]) ->
             "max_lateness_ns": str(max((int(c["max_lateness_ns"]) for c in per_cpu), default=0)),
             "stalls": len(intervals), "stall_time_ns": str(overlap(intervals, start, finish)),
             "per_cpu": per_cpu,
+            # Every recorded stall in the window (the probe publishes at most 256 per run), so a
+            # chart of them never suggests a quiet platform where stalls were simply left out.
             "stall_list": [{"cpu": i["cpu"], "offset_ns": str(i["scheduled"] - start), "lateness_ns": str(i["lateness"])}
-                           for i in intervals[:20]]}
+                           for i in sorted(intervals, key=lambda i: i["scheduled"])]}
 
 
 def explain(intervals: list[dict], begin: int, end: int, excess: int, cpu: int | None = None) -> dict | None:

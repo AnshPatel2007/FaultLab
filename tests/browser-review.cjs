@@ -189,7 +189,12 @@ async function main() {
     await page.locator('#compare-button').click();
     await page.locator('#comparison-motion').waitFor({state:'visible'});
     const text=await page.locator('#comparison-results').innerText();
-    assert.match(text,/FAIL/);assert.match(text,/PASS/);assert.match(text,/206\.1/);assert.match(text,/10\.4/);
+    assert.match(text,/FAIL/);assert.match(text,/PASS/);
+    // Each card shows its own recorded brake time, as the evaluator measured it.
+    for(const id of [runs.baseline,runs.hardened]){
+      const brake=(await json(`/api/runs/${id}`)).report.metrics.fault_to_brake_ns;
+      assert.ok(text.includes((Number(brake)/1e6).toFixed(1)),`recorded brake of ${id}`);
+    }
     await page.locator('#compare-play').click();
     await page.waitForFunction(()=>Number(document.querySelector('#compare-position').value)>100);
     await page.locator('#compare-play').click();
@@ -206,7 +211,8 @@ async function main() {
     await page.locator('#compare-pair').selectOption(`${runs['slow-60-baseline']}|${runs['slow-60-hardened']}`);
     assert.match(await page.locator('#compare-pair option:checked').textContent(),/^Featured · Slow reply 60 ms · fault 5–8 s · .+ — baseline FAIL vs hardened PASS$/);
     await page.locator('#compare-button').click();await page.locator('#comparison-motion').waitFor({state:'visible'});
-    assert.match(await page.locator('#comparison-results').innerText(),/71\.5/);
+    const slowBrake=(await json(`/api/runs/${runs['slow-60-baseline']}`)).report.metrics.fault_to_brake_ns;
+    assert.ok((await page.locator('#comparison-results').innerText()).includes((Number(slowBrake)/1e6).toFixed(1)));
     // The server still names the reason for any mismatched request.
     const mismatch=await page.evaluate(async([a,b])=>(await fetch(`/api/compare?first=${a}&second=${b}`)).json(),[runs.baseline,runs['slow-60-hardened']]);
     assert.equal(mismatch.compatible,false);assert.match(mismatch.reasons.join(' '),/Different faults: reply withheld versus slow reply/);

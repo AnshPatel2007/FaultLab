@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "evidence_complete",
+      "verdict": "PASS",
+      "detail": "All producer sequences, readiness, final records, and child exits verified"
+    },
+    {
+      "name": "motion_before_fault",
+      "verdict": "PASS",
+      "detail": "Conveyor reached the declared speed and remained moving before the fault"
+    },
+    {
+      "name": "controller_cycle_budget",
+      "verdict": "PASS",
+      "detail": "Maximum observed cycle gap; 1501 ticks",
+      "measured_ns": "11748006",
+      "limit_ns": "40000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "plant_cycle_budget",
+      "verdict": "PASS",
+      "detail": "Maximum observed cycle gap; 1500 ticks",
+      "measured_ns": "11239379",
+      "limit_ns": "40000000",
+      "comparison": "at_most"
+    },
+    {
+      "name": "deterministic_fault",
+      "verdict": "PASS",
+      "detail": "Requested fault, exact sensor hook, stopped child, and release must all be observed"
+    },
+    {
+      "name": "fault_to_brake",
+      "verdict": "PASS",
+      "detail": "Guest monotonic time from fault request to the plant event",
+      "measured_ns": "6231244",
+      "limit_ns": "50000000"
+    },
+    {
+      "name": "fault_to_stationary",
+      "verdict": "PASS",
+      "detail": "Guest monotonic time from fault request to the plant event",
+      "measured_ns": "106350787",
+      "limit_ns": "250000000"
+    },
+    {
+      "name": "no_automatic_rearm",
+      "verdict": "PASS",
+      "detail": "Motion remains stopped after sensor recovery until explicit authorized rearm"
+    }
+  ],
+  "metrics": {
+    "event_count": 6071,
+    "profile": "hardened",
+    "hook": "before",
+    "controller_timing": {
+      "all": {
+        "samples": 1501,
+        "max_ns": "11748006",
+        "missed_periods": 0,
+        "p50_ns": "9996515",
+        "p95_ns": "10482099",
+        "p99_ns": "10670479"
+      },
+      "before": {
+        "samples": 499,
+        "max_ns": "11748006",
+        "missed_periods": 0,
+        "p50_ns": "9989922",
+        "p95_ns": "10528836",
+        "p99_ns": "10758733"
+      },
+      "during": {
+        "samples": 499,
+        "max_ns": "11576296",
+        "missed_periods": 0,
+        "p50_ns": "10010581",
+        "p95_ns": "10480395",
+        "p99_ns": "10877876"
+      },
+      "after": {
+        "samples": 500,
+        "max_ns": "10801855",
+        "missed_periods": 0,
+        "p50_ns": "9996344",
+        "p95_ns": "10458815",
+        "p99_ns": "10652817"
+      },
+      "boundary": {
+        "samples": 3,
+        "max_ns": "9752500",
+        "missed_periods": 0,
+        "p50_ns": "9639230",
+        "p95_ns": "9752500",
+        "p99_ns": "9752500"
+      }
+    },
+    "controller_max_gap_ns": "11748006",
+    "plant_timing": {
+      "all": {
+        "samples": 1500,
+        "max_ns": "11239379",
+        "missed_periods": 0,
+        "p50_ns": "9992998",
+        "p95_ns": "10490435",
+        "p99_ns": "10780855"
+      },
+      "before": {
+        "samples": 499,
+        "max_ns": "11124314",
+        "missed_periods": 0,
+        "p50_ns": "9991475",
+        "p95_ns": "10523686",
+        "p99_ns": "10796995"
+      },
+      "during": {
+        "samples": 499,
+        "max_ns": "11107484",
+        "missed_periods": 0,
+        "p50_ns": "9993418",
+        "p95_ns": "10483591",
+        "p99_ns": "10699514"
+      },
+      "after": {
+        "samples": 499,
+        "max_ns": "11239379",
+        "missed_periods": 0,
+        "p50_ns": "9993078",
+        "p95_ns": "10483972",
+        "p99_ns": "10814989"
+      },
+      "boundary": {
+        "samples": 3,
+        "max_ns": "9996174",
+        "missed_periods": 0,
+        "p50_ns": "9736290",
+        "p95_ns": "9996174",
+        "p99_ns": "9996174"
+      }
+    },
+    "plant_max_gap_ns": "11239379",
+    "plant_discontinuities": 0,
+    "fault_to_brake_ns": "6231244",
+    "fault_to_stationary_ns": "106350787",
+    "testbed": {
+      "observed": true,
+      "priority": 60,
+      "period_ns": "1000000",
+      "stall_threshold_ns": "2000000",
+      "max_lateness_ns": "3148206",
+      "stalls": 98,
+      "stall_time_ns": "107483278",
+      "per_cpu": [
+        {
+          "cpu": 0,
+          "max_lateness_ns": "3148206",
+          "stalls": 19,
+          "samples": 13774,
+          "lifetime_samples": 13774,
+          "histogram": [
+            {
+              "below_ns": "100000",
+              "count": 18
+            },
+            {
+              "below_ns": "250000",
+              "count": 0
+            },
+            {
+              "below_ns": "500000",
+              "count": 1796
+            },
+            {
+              "below_ns": "1000000",
+              "count": 10491
+            },
+            {
+              "below_ns": "1500000",
+              "count": 1379
+            },
+            {
+              "below_ns": "2000000",
+              "count": 71
+            },
+            {
+              "below_ns": "5000000",
+              "count": 19
+            },
+            {
+              "below_ns": "10000000",
+              "count": 0
+            },
+            {
+              "below_ns": "20000000",
+              "count": 0
+            },
+            {
+              "below_ns": null,
+              "count": 0
+            }
+          ]
+        },
+        {
+          "cpu": 1,
+          "max_lateness_ns": "2894309",
+          "stalls": 79,
+          "samples": 7617,
+          "lifetime_samples": 7617,
+          "histogram": [
+            {
+              "below_ns": "100000",
+              "count": 1
+            },
+            {
+              "below_ns": "250000",
+              "count": 1
+            },
+            {
+              "below_ns": "500000",
+              "count": 0
+            },
+            {
+              "below_ns": "1000000",
+              "count": 47
+            },
+            {
+              "below_ns": "1500000",
+              "count": 5542
+            },
+            {
+              "below_ns": "2000000",
+              "count": 1946
+            },
+            {
+              "below_ns": "5000000",
+              "count": 80
+            },
+            {
+              "below_ns": "10000000",
+              "count": 0
+            },
+            {
+              "below_ns": "20000000",
+              "count": 0
+            },
+            {
+              "below_ns": null,
+              "count": 0
+            }
+          ]
+        }
+      ],
+      "stall_list": [
+        {
+          "cpu": 0,
+          "offset_ns": "-106155",
+          "lateness_ns": "2208319"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "-731327",
+          "lateness_ns": "2369066"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "14268673",
+          "lateness_ns": "2062437"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "265893845",
+          "lateness_ns": "2196848"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "302893845",
+          "lateness_ns": "2243372"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "302268673",
+          "lateness_ns": "2842165"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "405268673",
+          "lateness_ns": "2000004"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "516893845",
+          "lateness_ns": "2109102"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "516268673",
+          "lateness_ns": "2527270"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "565268673",
+          "lateness_ns": "2041298"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "584268673",
+          "lateness_ns": "2129281"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "723268673",
+          "lateness_ns": "2065455"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "783893845",
+          "lateness_ns": "3148206"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "784268673",
+          "lateness_ns": "2683845"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "953268673",
+          "lateness_ns": "2034492"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "1321268673",
+          "lateness_ns": "2342850"
+        },
+        {
+          "cpu": 0,
+          "offset_ns": "1392893845",
+          "lateness_ns": "2011181"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "1392268673",
+          "lateness_ns": "2641927"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "1793268673",
+          "lateness_ns": "2453070"
+        },
+        {
+          "cpu": 1,
+          "offset_ns": "2085268673",
+          "lateness_ns": "2268911"
+        }
+      ]
+    }
+  },
+  "run_id": "trace-before-20261125T012829Z",
+  "diagnostic_only": true,
+  "scope": "Instrumented run; excluded from uninstrumented timing qualification."
+}

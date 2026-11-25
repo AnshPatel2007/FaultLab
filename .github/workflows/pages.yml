@@ -1,0 +1,50 @@
+name: hosted replay
+
+# Publishes the zero-install replay of the featured QNX evidence to GitHub Pages.
+# Every page is produced by host/export_static.py, which runs the same workbench
+# and evaluator code over evidence/featured; nothing here talks to a QNX target.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'evidence/featured/**'
+      - 'docs/demo-catalog.json'
+      - 'ui/**'
+      - 'host/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Re-check the committed evidence
+        run: python host/reevaluate.py --artifacts evidence/featured
+      - name: Export the static replay
+        run: python host/export_static.py --evidence evidence/featured --output site --repo-url "https://github.com/${{ github.repository }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

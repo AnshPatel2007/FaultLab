@@ -23,12 +23,14 @@ flowchart LR
     WD["Watchdog<br/>faultlab_runner start<br/>target lock · 23 s deadline"]
     RN["Runner (FIFO 20)<br/>fault injection · evidence"]
     CV["Conveyor processes<br/>sensor · controller · plant · load"]
+    PR["Testbed probe (FIFO 60)<br/>one thread per CPU"]
     DEV["/dev/faultlab<br/>status · control"]
   end
   WB --> PS
   PS -- "build: qcc via CMake<br/>deploy: SCP + SHA-256 manifest" --> WD
   WD -- "fork, own process group" --> RN
   RN -- "fork / exec, pipes" --> CV
+  RN -- "starts first" --> PR
   RN -. "resource manager" .- DEV
   RN -- "events.jsonl, status.json" --> PS
   PS --> EV --> RP --> WB
@@ -44,7 +46,8 @@ flowchart LR
 | Sensor | 30 | Answers sample requests | `ChannelCreate(_NTO_CHF_FIXED_PRIORITY)`, `MsgReceive`/`MsgReply` |
 | Controller | 40 | 10 ms cycle: sample, decide, command | `MsgSend` to sensor (bounded by `TimerTimeout` when hardened) and to plant (always bounded) |
 | Plant | 50 | Integrates motion; brakes on command or when its 200 ms command lease expires | `MsgReceive`/`MsgReply` |
-| Load workers | 5 | CPU pressure, one per vCPU, runmask-pinned | `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET)` |
+| Load workers | 5 | CPU pressure, one per vCPU, runmask-pinned; also measure their own execution continuity with `ClockCycles()` | `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET)` |
+| Testbed probe | 60 | One pinned thread per CPU wakes every 1 ms and records how late; the evaluator weighs measured stalls against failed timing checks ([testbed](TESTBED.md)) | `clock_nanosleep(TIMER_ABSTIME)`, `ThreadCtl` runmask, pthreads at explicit `SCHED_FIFO` |
 
 Each process verifies that it was actually granted its priority, and exits if not.
 Every child writes fixed-size, sequence-numbered event records to a pipe that only the
@@ -180,7 +183,8 @@ flowchart LR
 | One experiment at a time, with a bounded lifetime | Shared target lock and owned process-group cleanup; conveyor watchdog: 23 s; service supervisor: `2 + 2 × iterations` seconds |
 | Missing or damaged evidence is never a PASS | Sequence, token and generation checks in `drain()`; `evaluate.py` completeness checks |
 | Recovery never restarts motion by itself | Controller state machine; `no_automatic_rearm` and `premature_rearm_rejected` contracts |
-| Saved results are reproducible | Self-contained run directories; re-evaluation is compared after every change |
+| A platform stall is never mistaken for a code failure, and never excuses one | `src/probe.c` measures every CPU at FIFO 60; `host/testbed.py` turns a FAIL into INCONCLUSIVE only when measured stalls cover the whole excess, and never produces a PASS |
+| Saved results are reproducible | Self-contained run directories; `host/reevaluate.py` compares every saved report after each evaluator change |
 | Deployed binaries are identifiable | SHA-256 of every binary and source in `manifest.json` |
 | AI can never change a result | The verdict comes from deterministic evaluation of native evidence; `host/explain.py` supplies advisory prose only |
 | The core needs no third-party packages | Python standard library and plain browser JavaScript; the `anthropic` SDK is optional and imported lazily |

@@ -12,6 +12,8 @@ start at the [README](../../README.md).
 | [Milestones 9–13](MILESTONE_9.md) | Service contracts, clean-source rebuild, kernel tracing, browser review |
 | [Milestones 14–17](MILESTONE_14.md) | Slow replies and error paths, `/dev/faultlab`, explainer and codelab, final verification |
 | [November 13 audit](FINAL_AUDIT.md) | Two open reliability findings, later traced to the test platform |
+| [Conveyor playback](CONVEYOR_PLAYBACK.md), [scenario visuals](SCENARIO_VISUALS.md) | How replay motion and the scenario diagrams were derived from recorded evidence |
+| [Earlier submission draft](SUBMISSION_DRAFT.md) | The write-up before the November 25 requalification; replaced by [DEVPOST.md](../DEVPOST.md) |
 
 The November 13 audit's open findings (a no-fault stop and weak CPU pressure) were
 investigated on November 24–25. The stop was a 2 ms sensor timeout inside a multi-millisecond

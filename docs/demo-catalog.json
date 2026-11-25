@@ -5,22 +5,222 @@
   "project": "FaultLab for QNX",
   "category": "Developer Tooling & Host Tools",
   "runs": [
-    {"key":"normal","run_id":"trace-normal-regression-20261108T1608Z","title":"Normal motion, tracing disabled","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"none"},
-    {"key":"baseline","run_id":"web-20261107T013603Z-3f656828","title":"Unbounded reply stall: intentional baseline failure","expected_verdict":"FAIL","expected_failures":["controller_cycle_budget","fault_to_brake","fault_to_stationary"],"profile":"baseline","hook":"after"},
-    {"key":"hardened","run_id":"web-20261107T013347Z-8bcad8ae","title":"Bounded reply stall: matched hardened run","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"after"},
-    {"key":"crash-rearm","run_id":"web-20261107T013516Z-d458af47","title":"Crash, replacement sensor and explicit rearm","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"crash","rearm_ms":11000},
-    {"key":"resmgr-rearm","run_id":"conveyor-resmgr-rearm-20261109T014603Z","title":"Crash recovery rearmed from a QNX shell via /dev/faultlab/control","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"crash","rearm_ms":0},
-    {"key":"temperature","run_id":"adapter-temperature-20261108T020606Z","title":"Correct temperature adapter: 15 cases","expected_verdict":"PASS","expected_failures":[],"fixture":"ipc-service-v1"},
-    {"key":"temperature-bug","run_id":"adapter-boundary-bug-20261108T020606Z","title":"Deliberate 80 C boundary defect: two failures","expected_verdict":"FAIL","expected_failures":["iteration_2/normal_reply/reply","iteration_2/fresh_server_after_crash/reply"],"fixture":"ipc-service-v1","validation_fixture":"temperature-boundary-bug"},
-    {"key":"slow-60-baseline","run_id":"comparison-20261109T001252742Z-delay-baseline","title":"Slow reply 60 ms, unbounded: cycle overrun and late brake (intentional FAIL)","expected_verdict":"FAIL","expected_failures":["controller_cycle_budget","fault_to_brake"],"profile":"baseline","hook":"delay"},
-    {"key":"slow-60-hardened","run_id":"comparison-20261109T001252742Z-delay-hardened","title":"Slow reply 60 ms, bounded: timeout stops the line in time","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"delay"},
-    {"key":"slow-5-baseline","run_id":"comparison-20261109T001127197Z-delay-baseline","title":"Slow reply 5 ms, unbounded: delay tolerated, conveyor keeps moving","expected_verdict":"PASS","expected_failures":[],"profile":"baseline","hook":"delay"},
-    {"key":"slow-5-hardened","run_id":"comparison-20261109T001127197Z-delay-hardened","title":"Slow reply 5 ms, bounded: strict timeout stops the line","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"delay"},
-    {"key":"temperature-v2","run_id":"service-20261109T002838659Z-24005734","title":"Temperature alarm v2: 20 cases including the 151 C ERANGE rejection","expected_verdict":"PASS","expected_failures":[],"fixture":"ipc-service-v1"},
-    {"key":"trace-before","run_id":"trace-before-20261108T1601Z","title":"Kernel diagnostic: SEND blocking","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"before","diagnostic_trace":true},
-    {"key":"trace-after","run_id":"trace-after-20261108T1551Z","title":"Kernel diagnostic: REPLY blocking","expected_verdict":"PASS","expected_failures":[],"profile":"hardened","hook":"after","diagnostic_trace":true}
+    {
+      "key": "normal",
+      "run_id": "qual-20261125T011246Z-02-normal",
+      "title": "Normal motion, no fault: the control run",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "none",
+      "rearm_ms": 0
+    },
+    {
+      "key": "baseline",
+      "run_id": "qual-20261125T011246Z-02-after-baseline",
+      "title": "Reply withheld, unbounded IPC: intentional baseline failure",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "controller_cycle_budget",
+        "fault_to_brake",
+        "fault_to_stationary"
+      ],
+      "profile": "baseline",
+      "hook": "after",
+      "rearm_ms": 0
+    },
+    {
+      "key": "hardened",
+      "run_id": "qual-20261125T011246Z-02-after-hardened",
+      "title": "Reply withheld, bounded IPC: the matched hardened run",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "after",
+      "rearm_ms": 0
+    },
+    {
+      "key": "before-baseline",
+      "run_id": "qual-20261125T011246Z-02-before-baseline",
+      "title": "Request not received, unbounded IPC: intentional baseline failure",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "controller_cycle_budget",
+        "fault_to_brake",
+        "fault_to_stationary"
+      ],
+      "profile": "baseline",
+      "hook": "before",
+      "rearm_ms": 0
+    },
+    {
+      "key": "before-hardened",
+      "run_id": "qual-20261125T011246Z-02-before-hardened",
+      "title": "Request not received, bounded IPC: matched hardened run",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "before",
+      "rearm_ms": 0
+    },
+    {
+      "key": "slow-60-baseline",
+      "run_id": "qual-20261125T011246Z-02-delay60-baseline",
+      "title": "Slow reply 60 ms, unbounded: cycle overrun and late brake (intentional FAIL)",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "controller_cycle_budget",
+        "fault_to_brake"
+      ],
+      "profile": "baseline",
+      "hook": "delay",
+      "rearm_ms": 0
+    },
+    {
+      "key": "slow-60-hardened",
+      "run_id": "qual-20261125T011246Z-02-delay60-hardened",
+      "title": "Slow reply 60 ms, bounded: the timeout stops the line in time",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "delay",
+      "rearm_ms": 0
+    },
+    {
+      "key": "slow-5-baseline",
+      "run_id": "qual-20261125T011246Z-02-delay5-baseline",
+      "title": "Slow reply 5 ms, unbounded: delay tolerated, conveyor keeps moving",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "baseline",
+      "hook": "delay",
+      "rearm_ms": 0
+    },
+    {
+      "key": "slow-5-hardened",
+      "run_id": "qual-20261125T011246Z-02-delay5-hardened",
+      "title": "Slow reply 5 ms, bounded: the strict timeout stops the line",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "delay",
+      "rearm_ms": 0
+    },
+    {
+      "key": "crash-rearm",
+      "run_id": "qual-20261125T011246Z-02-crash-rearm",
+      "title": "Sensor crash, replacement generation and scheduled explicit rearm",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "crash",
+      "rearm_ms": 11000
+    },
+    {
+      "key": "resmgr-rearm",
+      "run_id": "resmgr-rearm-20261125T012756Z",
+      "title": "Crash recovery rearmed from a QNX shell via /dev/faultlab/control",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "crash",
+      "rearm_ms": 0
+    },
+    {
+      "key": "cpu",
+      "run_id": "qual-20261125T011246Z-02-cpu",
+      "title": "CPU pressure: a priority-5 worker on every vCPU",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "cpu",
+      "rearm_ms": 0
+    },
+    {
+      "key": "custom-plan",
+      "run_id": "qual-20261125T011246Z-02-custom-plan",
+      "title": "Custom fault plan: stall at 2 s for 1 s, rearm at 6 s",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "after",
+      "rearm_ms": 6000
+    },
+    {
+      "key": "testbed-vm-pause",
+      "run_id": "stress-vmpause-20261125T010343Z",
+      "title": "VM paused from Windows: the stall is attributed to the testbed, not the code",
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_failures": [],
+      "expected_testbed_attributed": [
+        "controller_cycle_budget",
+        "normal_motion",
+        "plant_cycle_budget"
+      ],
+      "profile": "hardened",
+      "hook": "none",
+      "rearm_ms": 0
+    },
+    {
+      "key": "trace-before",
+      "run_id": "trace-before-20261125T012829Z",
+      "title": "Kernel diagnostic: SEND blocking",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "before",
+      "rearm_ms": 0,
+      "diagnostic_trace": true
+    },
+    {
+      "key": "trace-after",
+      "run_id": "qual-20261125T011246Z-02-trace-after",
+      "title": "Kernel diagnostic: REPLY blocking",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "after",
+      "rearm_ms": 0,
+      "diagnostic_trace": true
+    },
+    {
+      "key": "temperature",
+      "run_id": "adapter-temperature-20261125T012715Z",
+      "title": "Temperature alarm v2: 20 cases including the 151 C ERANGE rejection",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "fixture": "ipc-service-v1"
+    },
+    {
+      "key": "temperature-bug",
+      "run_id": "adapter-boundary-bug-20261125T012715Z",
+      "title": "Deliberate 80 C boundary defect: exactly two failures",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "iteration_2/fresh_server_after_crash/reply",
+        "iteration_2/normal_reply/reply"
+      ],
+      "fixture": "ipc-service-v1",
+      "validation_fixture": "temperature-boundary-bug"
+    },
+    {
+      "key": "increment",
+      "run_id": "adapter-increment-20261125T012715Z",
+      "title": "Increment service: the smallest two-file adapter",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "fixture": "ipc-service-v1"
+    }
   ],
-  "qualification": "reliability-20261107T013301Z",
-  "historical_context": ["reliability-20261106T033704Z", "reliability-20261106T195806Z"],
-  "open_items": ["resolve current nominal-motion and CPU-load failures (docs/history/FINAL_AUDIT.md)","restore QNX VM and finish live browser rearm/abort checks","human browser review","record and review demonstration video","independent-machine reproduction","public repository URL","public YouTube URL","eligibility and registration confirmation","Devpost submission"]
+  "qualification": "session-20261125T051736Z",
+  "historical_context": [
+    "reliability-20261106T033704Z",
+    "reliability-20261106T195806Z"
+  ],
+  "open_items": [
+    "public repository URL",
+    "public YouTube URL",
+    "codelab pull request URL",
+    "Devpost submission"
+  ]
 }

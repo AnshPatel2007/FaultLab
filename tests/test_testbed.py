@@ -90,6 +90,13 @@ class TestbedAttributionTests(unittest.TestCase):
         self.assertEqual([c["name"] for c in report["checks"]], [c["name"] for c in plain["checks"]])
         self.assertNotIn("testbed", plain["metrics"])
 
+    def test_every_stall_in_the_window_is_listed_in_time_order(self):
+        stalls = [(k % 2, 1200 * MS + (1000 + 400 * k) * MS, 2_500_000) for k in range(30)]
+        report = evaluator.evaluate(*with_probe(*fixture(hook="none"), stalls=stalls))
+        listed = report["metrics"]["testbed"]["stall_list"]
+        self.assertEqual(len(listed), 30)
+        self.assertEqual([int(s["offset_ns"]) for s in listed], sorted(int(s["offset_ns"]) for s in listed))
+
     def test_false_trip_inside_a_measured_stall_is_attributed(self):
         config, status, events, tick = false_trip(*fixture(hook="none"))
         self.assertEqual(check(evaluator.evaluate(config, status, events), "normal_motion")["verdict"], "FAIL")

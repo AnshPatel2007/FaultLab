@@ -407,6 +407,43 @@ is idle, `tests/target-boundaries.ps1` tests storage startup guards using explic
 API fault injection and recovery after terminating an owned host collector.
 See [Milestone 8](history/MILESTONE_8.md) for acceptance rules and limits.
 
+## Qualify a build: the scenario matrix
+
+`host/qualify.py` runs the 13-scenario matrix through `run-conveyor.ps1` with the binaries already
+built, checks each report against its expected outcome, and archives each run's guest copies:
+
+```powershell
+python host\qualify.py --target <vm-address>                       # all 13 scenarios once
+python host\qualify.py --target <vm-address> --repeat 3            # three repeats
+python host\qualify.py --target <vm-address> --matrix no-fault --repeat 20
+```
+
+Matrices: `standard`, `no-fault`, `pairs`, `cpu`. An intentionally unbounded baseline counts as
+expected only when exactly its intended checks fail. The batch report is
+`artifacts/<tag>-<timestamp>/report.json`. A run that cannot be collected stops the batch, so
+nothing is stacked on an unknown guest state. **Keep the host idle during a session**: heavy host
+work can freeze the VM (see [testbed](TESTBED.md)).
+
+After changing the evaluator, `python host\reevaluate.py` re-evaluates every saved run and lists
+any verdict or check that changed.
+
+## Testbed probe
+
+Every conveyor run starts `faultlab_probe` before the other processes: one `SCHED_FIFO` 60 thread
+per CPU wakes every millisecond and records how late it ran. The report's `metrics.testbed` holds
+the worst wake-up, the stalls (2 ms or more late) and a histogram per CPU, and the workbench shows
+a testbed line and stall markers under the control-cycle chart. A failed timing check is marked
+`"attribution": "testbed"` and becomes INCONCLUSIVE only when measured stalls cover its whole
+excess. The rule and its limits are in [TESTBED.md](TESTBED.md).
+
+## Hosted replay
+
+`python host\export_static.py --evidence evidence\featured --output site` writes a static copy of
+the workbench that replays the featured runs with no server: every answer comes from the real
+workbench code. `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main`
+that changes the evidence, UI or host code. `node tests\static-review.cjs` checks an exported site
+in headless Chrome (see the header of that file).
+
 ## AI explanation (optional)
 
 FaultLab can ask Claude to explain one saved run in plain language. This is optional,
@@ -561,7 +598,7 @@ The recurring-warning follow-up speeds up run lookup and distinguishes preparati
 active telemetry and final collection. All 118 host tests, 40 Node tests, five
 preserved-run checks and one native live capture passed; visual confirmation of
 the corrected messages is pending. Refresh the local dashboard with Ctrl+F5. See
-[Conveyor playback](CONVEYOR_PLAYBACK.md) for behavior and validation.
+[Conveyor playback](history/CONVEYOR_PLAYBACK.md) for behavior and validation.
 
 The subsequent [timing collection study](TIMING_STUDY.md) passed all 24
 paired CLI experiments on a mostly idle host, with unchanged 40 ms cycle limits.
@@ -637,15 +674,11 @@ Scenario visuals now distinguish SEND/REPLY stalls, lost and replacement sensors
 CPU workers, and recovery/rearm stages at the conveyor's displayed guest time.
 Saved runs support **Inspect fault** at one-tenth speed and a synchronized
 baseline/hardened comparison. See [scenario visuals and the verified example
-pair](SCENARIO_VISUALS.md). Refresh the browser with Ctrl+F5 to load the update.
+pair](history/SCENARIO_VISUALS.md). Refresh the browser with Ctrl+F5 to load the update.
 
 The historical November 7 repeatability session passed all 90 expected outcomes across
-31.22 minutes on a mostly idle host, with unchanged timing limits. Earlier tests
-exposed intermittent conveyor cycle-budget violations under different host
-conditions; their cause remains unisolated and their evidence is preserved.
-See [Milestone 8](history/MILESTONE_8.md) for the complete session records
-and [the browser checklist](BROWSER_CHECKLIST.md) for pending visual review.
-The subsequent [final audit](history/FINAL_AUDIT.md) found only 9 of 13 expected native
-outcomes; nominal-motion and CPU-load failures remain unresolved. Use that audit
-for current readiness, rather than treating the historical session as qualification
-of the current revision.
+31.22 minutes ([Milestone 8](history/MILESTONE_8.md)). The [November 13 audit](history/FINAL_AUDIT.md)
+then recorded a no-fault stop and weak CPU pressure on the original VM. Both were traced to the
+test platform: a virtual CPU that stalled inside a 2 ms bounded call. Every run now measures its
+platform with the [testbed probe](TESTBED.md). The current build's qualification (39 of 39
+matrix outcomes, 20 of 20 no-fault runs) is summarized in the [README](../README.md#qualification).
