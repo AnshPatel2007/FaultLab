@@ -59,6 +59,10 @@ The report reads: *"Testbed stall: CPU 0 was unavailable to the FIFO 60 probe fo
 test, missed real-time service."* Both CPUs show the same stall. Run
 `stress-vmpause-20261125T010343Z` is included in the featured evidence.
 
+![The VM-freeze run's control-cycle chart: a violet testbed-stall band covers the controller's 603 ms cycle gap](images/testbed-chart.png)
+
+![Contract results of the VM-freeze run: normal motion and both cycle budgets INCONCLUSIVE with a testbed tag and the measured stall](images/testbed-attribution.png)
+
 The opposite case is in every qualification matrix: the deliberately unbounded baselines record
 dozens of short stalls and still FAIL, because no stall explains a 200 ms brake.
 

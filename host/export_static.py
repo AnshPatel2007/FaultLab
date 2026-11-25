@@ -96,8 +96,7 @@ def export(run_ids: list[str], sources: list[Path], output: Path, catalog: dict 
         write(api / "health.json", {"ok": True, "session_token": "", "active_run": None, "recoverable_runs": [],
                                     "static": True})
         write(api / "target.json", {"state": "recorded", "address": "recorded evidence", "start_allowed": False,
-                                    "detail": "Hosted replay of saved QNX 8 runs. Nothing runs here; "
-                                              "install FaultLab with your own QNX target to launch experiments."})
+                                    "detail": "Read-only. Run FaultLab with your own QNX target to launch experiments."})
         write(api / "scenarios.json", SCENARIOS)
         write(api / "fixtures.json", FIXTURES)
         write(api / "services.json", SERVICE_CATALOG)

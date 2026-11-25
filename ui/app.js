@@ -15,7 +15,11 @@ const STATIC=globalThis.document?.documentElement?.dataset?.static==='1';
 function staticPath(path){const [base,query]=path.split('?');if(base==='/api/compare'){const q=new URLSearchParams(query||'');return `api/compare/${q.get('first')}__${q.get('second')}.json`;}return `${base.slice(1)}.json`;}
 function link(path){if(!STATIC)return path;const file=path.slice(1);return file.endsWith('/report')?`${file}.json`:file;}
 async function api(path,body){if(STATIC){if(body!==undefined)throw new Error('This hosted page replays recorded QNX evidence. Run FaultLab with your own QNX target to launch experiments.');const response=await fetch(staticPath(path),{cache:'no-store'});if(!response.ok)throw new Error(path.startsWith('/api/compare?')?'That pair is not part of the hosted replay. Choose one of the listed matched pairs.':`Not included in the hosted replay (HTTP ${response.status}).`);return response.json();}const options={cache:'no-store'};if(body!==undefined){options.method='POST';options.headers={'Content-Type':'application/json','X-FaultLab-Token':state.token};options.body=JSON.stringify(body);}const response=await fetch(path,options);const value=await response.json();if(!response.ok)throw new Error(value.error||`HTTP ${response.status}`);return value;}
-function setView(comparison){$('experiment-view').hidden=comparison;$('comparison-view').hidden=!comparison;if(!comparison)stopComparison();for(const [id,active] of [['experiment-tab',!comparison],['comparison-tab',comparison]]){$(id).classList.toggle('active',active);$(id).setAttribute('aria-selected',String(active));}}
+// Shareable addresses: ?run=<id> opens a saved run, ?compare=<a>,<b> a comparison. #focus is kept.
+function linkState(){try{const q=new URLSearchParams(location.search);return {run:q.get('run'),compare:q.has('compare')?q.get('compare'):null};}catch{return {run:null,compare:null};}}
+function setUrl(key,value){if(!globalThis.location||!globalThis.history?.replaceState)return;try{const url=new URL(location.href);url.search='';if(key)url.searchParams.set(key,value??'');history.replaceState(null,'',url.href);}catch{}}
+function runTitle(row){if(row?.title)return row.title;if(S.isService(row))return S.serviceTitle(row);return titles[row?.hook]||row?.hook||'Saved run';}
+function setView(comparison){$('experiment-view').hidden=comparison;$('comparison-view').hidden=!comparison;if(!comparison)stopComparison();for(const [id,active] of [['experiment-tab',!comparison],['comparison-tab',comparison]]){$(id).classList.toggle('active',active);$(id).setAttribute('aria-selected',String(active));}markTour();}
 function fixtureChanged(){const service=$('fixture').value===S.fixture;$('conveyor-options').hidden=service;$('service-options').hidden=!service;$('service-iterations').disabled=!service;$('service-implementation').disabled=!service;scenarioChanged();serviceIterationsChanged();}
 function serviceIterationsChanged(){const service=S.services[$('service-implementation').value];if(!service){text('service-description','No launchable service is registered.');return;}$('service-iterations').min=service.minimum;text('service-description',service.detail);const count=Number($('service-iterations').value);text('service-run-spec',Number.isInteger(count)&&count>=service.minimum&&count<=20?`${count*5} cases. Independent watchdog: ${2+2*count} seconds. Results arrive after retrieval.`:`Choose ${service.minimum} through 20 iterations to cover every input.`);}
 function conveyorPlan(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value);if(!scenario?.timed)return null;return S.faultPlan(scenario.hook,$('fault-at').value,scenario.hook==='crash'?3:$('fault-duration').value,$('reply-delay').value);}
@@ -27,7 +31,7 @@ function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scen
   text('fault-plan-hint',error||(!plan?'':hook==='crash'?`Sensor killed at ${s(plan.fault_ms)} s.`:`Fault ${s(plan.fault_ms)}–${s(plan.fault_ms+plan.fault_duration_ms)} s${hook==='delay'?` · each reply held ${plan.delay_ms} ms`:''}.`));
   $('fault-plan-hint').className=`hint${error?' plan-error':''}`;
   text('rearm-label',plan?`Request rearm at ${s(S.rearmAt(hook,plan))} seconds`:'Request rearm at 11 seconds');}
-function renderHistory(){const filter=$('history-filter').value.toLowerCase();const list=$('history');list.replaceChildren();for(const item of state.history.filter(r=>`${r.run_id} ${r.hook} ${r.profile} ${r.fixture} ${r.service_id||''} ${S.isService(r)?S.serviceTitle(r):titles[r.hook]}`.toLowerCase().includes(filter)).slice(0,100)){const button=node('button',null,'history-item'+(state.selected===item.run_id?' selected':''));const title=node('div',null,'history-title');title.append(node('span',S.isService(item)?S.serviceTitle(item):titles[item.hook]||item.hook),node('span',item.state==='NOT_STARTED'?'NOT STARTED':item.state==='RECOVERABLE'?'FETCH NEEDED':['STARTING','RUNNING','FETCHING'].includes(item.state)?item.state:item.verdict==='UNREVIEWED'?'SAVED':item.verdict,`history-verdict ${item.verdict}`));button.append(title,node('small',`${item.diagnostic_trace?'Diagnostic / ':''}${S.isService(item)?`${item.iterations??'?'} iterations`:item.profile} / ${item.run_id}`));button.addEventListener('click',()=>selectRun(item.run_id));list.append(button);}if(!list.childElementCount)list.append(node('p','No saved runs match.','hint'));}
+function renderHistory(){const filter=$('history-filter').value.toLowerCase();const list=$('history');list.replaceChildren();for(const item of state.history.filter(r=>`${r.run_id} ${r.hook} ${r.profile} ${r.fixture} ${r.service_id||''} ${r.title||''} ${S.isService(r)?S.serviceTitle(r):titles[r.hook]}`.toLowerCase().includes(filter)).slice(0,100)){const button=node('button',null,'history-item'+(state.selected===item.run_id?' selected':''));if(STATIC)button.title=item.run_id;const title=node('div',null,'history-title');title.append(node('span',runTitle(item)),node('span',item.state==='NOT_STARTED'?'NOT STARTED':item.state==='RECOVERABLE'?'FETCH NEEDED':['STARTING','RUNNING','FETCHING'].includes(item.state)?item.state:item.verdict==='UNREVIEWED'?'SAVED':item.verdict,`history-verdict ${item.verdict}`));button.append(title,node('small',STATIC?M.runKind(item):`${item.diagnostic_trace?'Diagnostic / ':''}${S.isService(item)?`${item.iterations??'?'} iterations`:item.profile} / ${item.run_id}`));button.addEventListener('click',()=>selectRun(item.run_id));list.append(button);}if(!list.childElementCount)list.append(node('p','No saved runs match.','hint'));markTour();}
 const compareTime=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'unknown time':d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
 // Matched-pair picker: the server lists eligible runs and ready-made pairs; /api/compare stays the authority.
 function comparisonOptions(){
@@ -63,8 +67,8 @@ function syncComparePair(){
   const value=run?.profile==='baseline'?`${a}|${b}`:`${b}|${a}`;
   $('compare-pair').value=[...$('compare-pair').options].some(o=>o.value===value)?value:'custom';
 }
-async function refreshHistory(){state.history=await api('/api/runs');renderHistory();try{state.compare=await api('/api/compare/candidates');}catch(e){state.compare={runs:[],pairs:[]};}comparisonOptions();}
-async function selectRun(id){state.selection++;const selection=state.selection;state.selected=id;state.events=[];state.cursor=0;state.detail=null;state.position=15000;state.livePlayback=null;state.inspectEnd=null;state.replayRate=1;$('replay-rate').value='1';stopReplay();setView(false);renderHistory();$('run-view').hidden=true;$('empty-state').hidden=true;text('run-id',id);notice('');try{await loadSelected(selection);}catch(e){notice(e.message,'error');}}
+async function refreshHistory(){state.history=await api('/api/runs');if(STATIC)state.history.sort((a,b)=>(a.featured_order??1e9)-(b.featured_order??1e9));renderHistory();try{state.compare=await api('/api/compare/candidates');}catch(e){state.compare={runs:[],pairs:[]};}comparisonOptions();}
+async function selectRun(id,record=true){if(record)setUrl('run',id);state.selection++;const selection=state.selection;state.selected=id;state.events=[];state.cursor=0;state.detail=null;state.position=15000;state.livePlayback=null;state.inspectEnd=null;state.replayRate=1;$('replay-rate').value='1';stopReplay();setView(false);renderHistory();$('run-view').hidden=true;$('empty-state').hidden=true;text('run-id',id);text('run-title','');text('result-summary','');$('result-summary').hidden=true;verdictBadge($('verdict'),'AWAITING EVIDENCE');notice('');try{await loadSelected(selection);}catch(e){notice(e.message,'error');}}
 async function loadSelected(selection=state.selection){
   if(state.loading?.selection===selection)return state.loading.promise;
   const promise=loadSelectedOnce(selection);state.loading={selection,promise};
@@ -87,6 +91,9 @@ function renderRun(){
   const planText=`${delayNs?` ${delayNs} ms`:''}${Number.isInteger(d.config.fault_ms)&&(d.config.fault_ms!==5000||d.config.release_ms!==8000)?` · fault ${d.config.fault_ms/1000}–${d.config.release_ms/1000} s`:''}`;
   text('hook-label',service?`${S.serviceTitle(d.config)} / ${d.config.iterations??'?'} iterations`:`${titles[d.config.hook]||'Preparing experiment'}${planText} / ${d.config.profile||''}`);
   if(d.config.diagnostic_trace)text('mode-badge','KERNEL TRACE / DIAGNOSTIC');
+  const row=state.history.find(r=>r.run_id===d.run_id),profileText=d.config.profile==='baseline'?'unbounded IPC (baseline)':d.config.profile==='hardened'?'bounded IPC (hardened)':String(d.config.profile||'');
+  text('run-title',row?.title||(service?`${S.serviceTitle(d.config)} · ${d.config.iterations??'?'} iterations`:`${titles[d.config.hook]||'Experiment'}${planText} · ${profileText}`));
+  if(!service){const summary=d.report&&state.index.ended?M.resultSummary(d.config,d.report,M.scenario(state.index,state.index.endMs)):'';$('result-summary').hidden=!summary;text('result-summary',summary);}
   text('run-id',d.run_id);verdictBadge($('verdict'),d.state==='NOT_STARTED'?'NOT STARTED':d.report?.verdict||(d.state==='STARTING'?'PREPARING':'COLLECTING EVIDENCE'));
   $('live-warning').hidden=!stale&&!d.error;
   if(d.state==='NOT_STARTED')text('mode-badge','NOT STARTED / NO MEASUREMENTS');
@@ -251,13 +258,14 @@ function renderService(){
   for(const item of view.rows.slice(-16)){const row=node('div',null,'timeline-item');const description=node('div',`${item.title} / ${item.response}`);description.append(node('small',`Iteration ${item.iteration} / PID ${item.server_pid} / ${item.exit}`));row.append(node('time',`${(item.relative_ms/1000).toFixed(3)} s`),description);$('timeline').append(row);}
   if(!view.rows.length)$('timeline').append(node('p',live?'Final case completion times will appear here.':'No valid case completion times were recorded.','hint'));
   text('event-count',`${state.events.length} raw records / ${view.rows.length} measured cases`);
+  const summary=S.resultSummary(view.rows,d.report,d.config);$('result-summary').hidden=!summary;text('result-summary',summary);
   renderServiceStrip(view);renderServiceAnswers(view,d);renderServiceDots(view,d);prepareServiceReplay(view,d);
 }
 // Advisory AI explanation. The server substitutes every number and verdict word;
 // this view only displays text (textContent), and the verdict badge above is untouched.
 function renderExplain(d){
   const e=state.explain,info=state.explainInfo,saved=!!d.report&&d.mode!=='live';
-  $('explain-panel').hidden=!saved;if(!saved)return;
+  $('explain-panel').hidden=!saved||STATIC;if(!saved||STATIC)return;
   if(e.run!==state.selected){e.run=state.selected;e.data=null;e.error='';e.pending=false;e.shown=null;loadExplanation(state.selected);}
   const ok=!!info?.available;
   $('explain-button').disabled=!ok||e.pending;
@@ -316,7 +324,7 @@ function renderScene(now=performance.now()){
   text('speed',frame.sample?`${(frame.speedUmS/1e6).toFixed(2)} m/s`:'—');
   text('elapsed',state.index.start==null?'—':`${(position/1000).toFixed(2)} s`);
   text('generation',frame.sensor?String(frame.sensor.generation):'—');
-  text('controller-state',['DISARMED','RUNNING','STOP LATCHED','RECOVERING'][Number(frame.controller?.a)]||'UNMEASURED');
+  text('controller-state',(s=>s?`CONTROLLER · ${s}`:'UNMEASURED')(['DISARMED','RUNNING','STOP LATCHED','RECOVERING'][Number(frame.controller?.a)]));
   const journey=M.journey(state.index,position,reducedMotion.matches);
   $('parcel').style.visibility=journey?'visible':'hidden';
   if(journey){
@@ -371,9 +379,14 @@ function renderObservation(force=true){
   $('timeline').replaceChildren();for(const event of obs.timeline.slice(-16)){const row=node('div',null,'timeline-item');row.append(node('time',obs.start==null?'—':`${(M.relativeMs(event,obs.start)/1000).toFixed(3)} s`));const cleanup=state.events.find(e=>e.event==='cleanup');const phase=cleanup&&BigInt(event.time_ns)>=BigInt(cleanup.time_ns)?' · cleanup':'';const detail=node('div',M.label(event.event)+phase);detail.append(node('small',`${event.role} · gen ${event.generation} · record ${event.receive_sequence}`));row.append(detail);$('timeline').append(row);}text('event-count',`${state.events.length.toLocaleString()} received records`);
 }
 const SVG='http://www.w3.org/2000/svg';function svg(tag,attrs,content){const el=document.createElementNS(SVG,tag);for(const [key,val] of Object.entries(attrs))el.setAttribute(key,String(val));if(content!=null)el.textContent=content;return el;}
-function renderChart(obs){const chart=$('timing-chart');chart.replaceChildren();const max=Math.max(50,...obs.ticks.map(e=>M.nsMs(e.a)))*1.08;const x=t=>48+t/15000*570,y=v=>160-v/max*135;for(const value of [0,max/2,max]){chart.append(svg('line',{x1:48,x2:618,y1:y(value),y2:y(value),stroke:'#e8eee3'}),svg('text',{x:40,y:y(value)+3,'text-anchor':'end',fill:'#85917b','font-size':9},`${value.toFixed(0)}`));}for(const t of [0,5000,10000,15000])chart.append(svg('text',{x:x(t),y:180,'text-anchor':'middle',fill:'#85917b','font-size':9},`${t/1000}s`));chart.append(svg('text',{x:8,y:13,fill:'#85917b','font-size':9},'ms'),svg('line',{x1:48,x2:618,y1:y(40),y2:y(40),stroke:'#c88963','stroke-dasharray':'4 4'}),svg('text',{x:615,y:y(40)-5,'text-anchor':'end',fill:'#b47b56','font-size':9},'40 ms budget'));
+function renderChart(obs){const chart=$('timing-chart');chart.replaceChildren();const max=Math.max(50,...obs.ticks.map(e=>M.nsMs(e.a)))*1.08;const x=t=>48+t/15000*570,y=v=>160-v/max*135;for(const value of [0,max/2,max]){chart.append(svg('line',{x1:48,x2:618,y1:y(value),y2:y(value),stroke:'#e8eee3'}),svg('text',{x:40,y:y(value)+3,'text-anchor':'end',fill:'#85917b','font-size':9},`${value.toFixed(0)}`));}for(const t of [0,5000,10000,15000])chart.append(svg('text',{x:x(t),y:180,'text-anchor':'middle',fill:'#85917b','font-size':9},`${t/1000}s`));
+  const report=state.detail?.report,stalls=M.testbedStalls(report).filter(s=>s.offsetMs>=0&&s.offsetMs<=15000);
+  for(const stall of stalls){const x0=x(stall.offsetMs),width=x(Math.min(15000,stall.offsetMs+stall.latenessMs))-x0,tip=`Testbed stall: CPU ${stall.cpu} woke ${stall.latenessMs.toFixed(1)} ms late at ${(stall.offsetMs/1000).toFixed(3)} s`;
+    if(width>=2){const band=svg('rect',{x:x0.toFixed(1),y:y(max).toFixed(1),width:width.toFixed(1),height:(y(0)-y(max)).toFixed(1),class:'testbed-band'});band.append(svg('title',{},tip));chart.append(band);}
+    const height=Math.min(28,6+8*Math.log10(Math.max(1,stall.latenessMs/2)));const mark=svg('line',{x1:x0,x2:x0,y1:y(0),y2:y(0)-height,class:'testbed-stall'});mark.append(svg('title',{},tip));chart.append(mark);}
+  $('stall-legend').hidden=!stalls.length;
+  chart.append(svg('text',{x:8,y:13,fill:'#85917b','font-size':9},'ms'),svg('line',{x1:48,x2:618,y1:y(40),y2:y(40),stroke:'#c88963','stroke-dasharray':'4 4'}),svg('text',{x:615,y:y(40)-5,'text-anchor':'end',fill:'#b47b56','font-size':9},'40 ms budget'));
   for(const [role,color] of [['plant','#608cac'],['controller','#288966']]){const ticks=obs.ticks.filter(e=>e.role===role);if(ticks.length)chart.append(svg('polyline',{points:ticks.map(e=>`${x(M.relativeMs(e,obs.start)).toFixed(1)},${y(M.nsMs(e.a)).toFixed(1)}`).join(' '),fill:'none',stroke:color,'stroke-width':1.3}));}
-  const report=state.detail?.report;for(const stall of M.testbedStalls(report)){if(stall.offsetMs<0||stall.offsetMs>15000)continue;const mark=svg('line',{x1:x(stall.offsetMs),x2:x(stall.offsetMs),y1:y(0),y2:y(0)-10,class:'testbed-stall'});mark.append(svg('title',{},`Testbed stall: CPU ${stall.cpu} woke ${stall.latenessMs.toFixed(1)} ms late at ${(stall.offsetMs/1000).toFixed(3)} s`));chart.append(mark);}
   $('testbed-summary').hidden=!report;text('testbed-summary',M.testbedSummary(report));
   const timing=state.detail?.report?.metrics?.controller_timing?.all;text('timing-summary',timing?`Controller p50 ${M.metricText(timing.p50_ns)} · p99 ${M.metricText(timing.p99_ns)} · ${timing.samples} ticks · ${timing.missed_periods} additional whole periods`:'Observed gaps only. Final statistics appear after evidence retrieval.');
 }
@@ -390,11 +403,40 @@ function animationFrame(now){
   if(!live&&state.playing&&state.position>=(state.inspectEnd??state.index.endMs)){stopReplay();state.inspectEnd=null;renderObservation();}
   scheduleAnimation();
 }
-async function refresh(){if(state.refreshing)return;state.refreshing=true;try{const [health,target]=await Promise.all([api('/api/health'),api('/api/target')]);if(state.connectionLost){state.connectionLost=false;notice('Workbench connection restored.');}state.token=health.session_token;state.active=health.active_run;state.target=target;text('target-state',target.state==='recorded'?'Hosted replay · recorded QNX 8 evidence':`${target.state==='connected'?'QNX connected':target.state==='checking'?'Checking target':target.state==='busy'?'QNX job active':'QNX '+target.state} · ${target.address}`);text('target-detail',target.detail);$('target-dot').className=`dot ${target.state}`;const pending=health.recoverable_runs?.length;const disabled=state.busy||!!state.active||!!pending||target.state!=='connected'||target.start_allowed===false;$('run-button').disabled=disabled;text('run-help',state.active?'QNX owns the active run. Closing this page does not stop it.':pending?'Select the unfinished run and fetch its final evidence.':target.storage_warning?target.storage_warning:target.start_allowed===false&&target.state==='connected'?'Waiting for verified guest storage.':target.state==='connected'?'Ready. One experiment at a time.':'Start the QNX VM. Saved evidence remains available.');if(state.selected)await loadSelected();if(!state.selected&&state.active)await selectRun(state.active);}catch(e){state.connectionLost=true;notice(`Workbench connection unavailable: ${e.message}. Any guest experiment keeps its independent deadline.`,'warning');$('run-button').disabled=true;$('rearm').disabled=true;$('abort').disabled=true;if(state.detail?.mode==='live'){$('mode-badge').className='mode stale';text('mode-badge','CONNECTION LOST · LAST EVIDENCE');document.querySelector('.conveyor-scene').classList.add('stale');}}finally{state.refreshing=false;}}
+async function refresh(){if(state.refreshing)return;state.refreshing=true;try{const [health,target]=await Promise.all([api('/api/health'),api('/api/target')]);if(state.connectionLost){state.connectionLost=false;notice('Workbench connection restored.');}state.token=health.session_token;state.active=health.active_run;state.target=target;text('target-state',target.state==='recorded'?'Hosted replay · recorded QNX 8 evidence':`${target.state==='connected'?'QNX connected':target.state==='checking'?'Checking target':target.state==='busy'?'QNX job active':'QNX '+target.state} · ${target.address}`);text('target-detail',target.detail);$('target-dot').className=`dot ${target.state}`;const pending=health.recoverable_runs?.length;const disabled=state.busy||!!state.active||!!pending||target.state!=='connected'||target.start_allowed===false;$('run-button').disabled=disabled;text('run-help',state.active?'QNX owns the active run. Closing this page does not stop it.':pending?'Select the unfinished run and fetch its final evidence.':target.storage_warning?target.storage_warning:target.start_allowed===false&&target.state==='connected'?'Waiting for verified guest storage.':target.state==='connected'?'Ready. One experiment at a time.':'Start the QNX VM. Saved evidence remains available.');if(state.selected)await loadSelected();if(!state.selected&&state.active)await selectRun(state.active,false);}catch(e){state.connectionLost=true;notice(`Workbench connection unavailable: ${e.message}. Any guest experiment keeps its independent deadline.`,'warning');$('run-button').disabled=true;$('rearm').disabled=true;$('abort').disabled=true;if(state.detail?.mode==='live'){$('mode-badge').className='mode stale';text('mode-badge','CONNECTION LOST · LAST EVIDENCE');document.querySelector('.conveyor-scene').classList.add('stale');}}finally{state.refreshing=false;}}
 async function act(action){if(!state.selected||state.busy)return;state.busy=true;renderRun();try{const result=await api(`/api/runs/${state.selected}/${action}`,{});notice(result.detail||'Fetching final guest evidence.');if(action==='fetch'){state.selection++;state.events=[];state.cursor=0;state.detail=null;$('run-view').hidden=true;}await refresh();}catch(e){notice(e.message,'error');}finally{state.busy=false;renderRun();}}
 $('run-form').addEventListener('submit',async e=>{e.preventDefault();if(state.busy)return;state.busy=true;$('run-button').disabled=true;stopReplay();notice('Launching a finite experiment on QNX…');try{const run=await api('/api/runs',S.startRequest($('fixture').value,$('service-iterations').value,$('scenario').value,$('profile').value,$('scheduled-rearm').checked,$('service-implementation').value,$('fixture').value==='conveyor'?conveyorPlan():null));await refreshHistory();await selectRun(run.run_id);}catch(e){notice(e.message,'error');}finally{state.busy=false;await refresh();}});
-for(const action of ['abort','rearm','fetch'])$(action).addEventListener('click',()=>act(action));$('fixture').addEventListener('change',fixtureChanged);$('service-iterations').addEventListener('input',serviceIterationsChanged);$('service-implementation').addEventListener('change',serviceIterationsChanged);$('service-case-filter').addEventListener('change',renderService);$('scenario').addEventListener('change',scenarioChanged);for(const id of ['fault-at','fault-duration','reply-delay'])$(id).addEventListener('input',scenarioChanged);$('history-filter').addEventListener('input',renderHistory);$('refresh-history').addEventListener('click',()=>refreshHistory().catch(e=>notice(e.message,'error')));$('experiment-tab').addEventListener('click',()=>setView(false));$('comparison-tab').addEventListener('click',()=>{stopReplay();setView(true);});$('replay-position').addEventListener('input',e=>{stopReplay();state.inspectEnd=null;state.position=Number(e.target.value);renderObservation();});$('play-replay').addEventListener('click',()=>{if(state.playing){stopReplay();return;}if(state.position>=state.index.endMs)state.position=0;state.playing=true;lastFrame=performance.now();text('play-replay','Ⅱ Pause');renderObservation();scheduleAnimation();});
-$('compare-button').addEventListener('click',loadComparison);
+for(const action of ['abort','rearm','fetch'])$(action).addEventListener('click',()=>act(action));$('fixture').addEventListener('change',fixtureChanged);$('service-iterations').addEventListener('input',serviceIterationsChanged);$('service-implementation').addEventListener('change',serviceIterationsChanged);$('service-case-filter').addEventListener('change',renderService);$('scenario').addEventListener('change',scenarioChanged);for(const id of ['fault-at','fault-duration','reply-delay'])$(id).addEventListener('input',scenarioChanged);$('history-filter').addEventListener('input',renderHistory);$('refresh-history').addEventListener('click',()=>refreshHistory().catch(e=>notice(e.message,'error')));$('experiment-tab').addEventListener('click',()=>{setView(false);if(state.selected)setUrl('run',state.selected);});$('comparison-tab').addEventListener('click',()=>openComparison());$('replay-position').addEventListener('input',e=>{stopReplay();state.inspectEnd=null;state.position=Number(e.target.value);renderObservation();});$('play-replay').addEventListener('click',()=>{if(state.playing){stopReplay();return;}if(state.position>=state.index.endMs)state.position=0;state.playing=true;lastFrame=performance.now();text('play-replay','Ⅱ Pause');renderObservation();scheduleAnimation();});
+$('compare-button').addEventListener('click',()=>loadComparison(false));
+$('copy-link').addEventListener('click',async()=>{
+  if(!state.selected)return;let href='';
+  try{const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('run',state.selected);href=url.href;await navigator.clipboard.writeText(href);text('copy-link','Link copied ✓');}
+  catch{text('copy-link','Copy link');if(href)notice(`Link to this run: ${href}`);}
+  setTimeout(()=>text('copy-link','Copy link'),2000);
+});
+// Hosted replay: guided first steps over the featured evidence (demo catalog keys).
+function renderTour(){
+  const steps=M.tourSteps(state.history),box=$('tour-steps');box.replaceChildren();state.tour=steps;$('tour').hidden=!steps.length;
+  steps.forEach((step,i)=>{
+    const button=node('button',null,'tour-step');button.type='button';if(button.dataset)button.dataset.step=step.id;
+    button.append(node('span',String(i+1),'tour-number'),node('strong',step.title),node('small',step.detail));
+    button.addEventListener('click',()=>runTourStep(step));box.append(button);
+  });
+  markTour();
+}
+function markTour(){
+  const comparing=!$('comparison-view').hidden;
+  for(const button of $('tour-steps').children||[]){
+    const step=(state.tour||[]).find(s=>s.id===button.dataset?.step);if(!step)continue;
+    const active=comparing?step.action==='compare':step.action!=='compare'&&step.runs[0]===state.selected;
+    button.classList.toggle('active',active);button.setAttribute('aria-current',active?'step':'false');
+  }
+}
+async function runTourStep(step){
+  if(step.action==='compare'){openComparison(step.runs.join(','),true);return;}
+  await selectRun(step.runs[0]);
+  if(step.action==='inspect'&&state.selected===step.runs[0]&&!$('inspect-fault').disabled)$('inspect-fault').click();
+}
 
 function renderScenario(position){
   const view=M.scenario(state.index,position), config=state.detail.config;
@@ -412,7 +454,7 @@ function renderScenario(position){
     config.hook==='crash'? (/^(Rearmed|Recovery exhausted|Experiment aborted)/.test(view.phase)?view.detail:
       view.replaced?'A replacement sensor is ready. The belt stays stopped until QNX accepts rearm.':'The sensor process is killed during the experiment; its replacement must be validated before rearm.') :
     config.hook==='cpu'?'CPU pressure tests whether control continues under load. Keeping the belt moving is the expected behavior.' :
-    'No fault is injected. The belt should keep moving throughout the 15-second observation.';
+    'Test plan: no fault is injected; the belt should keep moving for the whole 15-second observation.';
   text('scene-phase',sceneTitle);text('scene-cause',complete?`Last recorded state: ${view.phase}. ${explanation}`:explanation);
   $('scene-summary').className=`scene-summary ${state.detail.state==='NOT_STARTED'?'warning':view.tone}`;
   text('scene-boundary',faulted?`${view.request} · ${view.reply}`:config.hook==='cpu'?
@@ -514,13 +556,13 @@ $('inspect-fault').addEventListener('click',()=>{
   state.replayRate=.1;$('replay-rate').value='0.1';startReplay();
 });
 
-const comparison={revision:0,lanes:[],window:null,position:0,playing:false,animation:null,lastNow:0};
+const comparison={revision:0,lanes:[],window:null,position:0,playing:false,animation:null,lastNow:0,loading:false};
 function stopComparison(){comparison.playing=false;text('compare-play','▶ Play fault window');}
 function invalidateComparison(){
-  comparison.revision++;stopComparison();comparison.lanes=[];comparison.window=null;
+  comparison.revision++;stopComparison();comparison.lanes=[];comparison.window=null;comparison.loading=false;
   $('comparison-motion').hidden=true;$('comparison-results').replaceChildren();$('compare-note').hidden=true;
 }
-$('compare-pair').addEventListener('change',e=>{if(e.target.value!=='custom')applyComparePair(e.target.value);invalidateComparison();});
+$('compare-pair').addEventListener('change',e=>{if(e.target.value==='custom'){invalidateComparison();return;}applyComparePair(e.target.value);loadComparison(true);});
 $('compare-first').addEventListener('change',()=>{fillCompareSecond($('compare-second').value);syncComparePair();invalidateComparison();});
 $('compare-second').addEventListener('change',()=>{syncComparePair();invalidateComparison();});
 async function savedEvents(id){
@@ -549,8 +591,18 @@ function comparisonCard(run){
   const button=node('button','Inspect this run','secondary small');button.addEventListener('click',()=>selectRun(run.run_id));card.append(button);
   return card;
 }
-async function loadComparison(){
-  invalidateComparison();const revision=comparison.revision;
+// Opening the comparison shows the selected (featured) pair straight away and plays its fault window.
+function openComparison(link,reveal=false){
+  stopReplay();setView(true);
+  const [first,second]=String(link||'').split(',');
+  if(first&&state.compareById?.has(first)){$('compare-first').value=first;fillCompareSecond(second);syncComparePair();invalidateComparison();}
+  if(comparison.window){setUrl('compare',[$('compare-first').value,$('compare-second').value].join(','));if(reveal)revealComparison();}
+  else if(!comparison.loading&&$('compare-second').value)loadComparison(true,reveal);
+}
+// Bring the synchronized race into view (guided step), below the pair pickers.
+function revealComparison(){try{$('comparison-motion').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});}catch{}}
+async function loadComparison(autoplay=false,reveal=false){
+  invalidateComparison();const revision=comparison.revision;comparison.loading=true;
   $('compare-note').hidden=false;text('compare-note','Loading saved comparison evidence…');
   try{
     const result=await api(`/api/compare?first=${encodeURIComponent($('compare-first').value)}&second=${encodeURIComponent($('compare-second').value)}`);
@@ -598,7 +650,11 @@ async function loadComparison(){
     comparison.min=Math.min(-20000,...limits);comparison.max=Math.max(20000,...limits);
     $('compare-position').min=String(window.start);$('compare-position').max=String(window.end);
     $('comparison-motion').hidden=false;renderComparison();
+    if(!$('comparison-view').hidden)setUrl('compare',result.runs.map(r=>r.run_id).join(','));
+    if(reveal&&!$('comparison-view').hidden)revealComparison();
+    if(autoplay){if(reducedMotion.matches){comparison.position=window.end;renderComparison();}else startComparison();}
   }catch(e){if(revision===comparison.revision){$('compare-note').className='notice warning';text('compare-note',e.message);}}
+  finally{if(revision===comparison.revision)comparison.loading=false;}
 }
 function renderComparison(){
   if(!comparison.window)return;
@@ -659,11 +715,15 @@ function comparisonFrame(now){
   comparison.lastNow=now;
   if(comparison.position>=comparison.window.end)stopComparison();else scheduleComparison();
 }
+function startComparison(){
+  if(!comparison.window)return;
+  if(comparison.position>=comparison.window.end)comparison.position=comparison.window.start;
+  comparison.playing=true;comparison.lastNow=performance.now();text('compare-play','Ⅱ Pause');renderComparison();scheduleComparison();
+}
 $('compare-play').addEventListener('click',()=>{
   if(!comparison.window)return;
   if(comparison.playing){stopComparison();return;}
-  if(comparison.position>=comparison.window.end)comparison.position=comparison.window.start;
-  comparison.playing=true;comparison.lastNow=performance.now();text('compare-play','Ⅱ Pause');renderComparison();scheduleComparison();
+  startComparison();
 });
 $('compare-position').addEventListener('input',e=>{
   if(!comparison.window)return;
@@ -684,5 +744,5 @@ function bindFocus(){
   });
   setFocus(location.hash==='#focus');
 }
-async function boot(){bindFocus();if(STATIC){const heading=document.querySelector('.sidebar .section-label');if(heading)heading.textContent='01 / ABOUT THIS PAGE';}$('svc-replay').addEventListener('click',playServiceReplay);$('explain-button').addEventListener('click',requestExplanation);api('/api/explain').then(info=>{state.explainInfo=info;if(state.detail)renderExplain(state.detail);}).catch(()=>{state.explainInfo={available:false,detail:'Availability unknown.'};});try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(!state.selected){const preferred=state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened')||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id);}if(!STATIC)setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
+async function boot(){bindFocus();if(STATIC){const heading=document.querySelector('.sidebar .section-label');if(heading)heading.textContent='01 / ABOUT THIS PAGE';}$('svc-replay').addEventListener('click',playServiceReplay);$('explain-button').addEventListener('click',requestExplanation);api('/api/explain').then(info=>{state.explainInfo=info;if(state.detail)renderExplain(state.detail);}).catch(()=>{state.explainInfo={available:false,detail:'Availability unknown.'};});try{const fixtures=await api('/api/fixtures');for(const fixture of fixtures){const option=node('option',fixture.title);option.value=fixture.id;$('fixture').append(option);}S.setServices(await api('/api/services'));for(const service of S.launchable()){const option=node('option',service.title);option.value=service.id;$('service-implementation').append(option);}for(const [value,title] of S.cases){const option=node('option',title);option.value=value;$('service-case-filter').append(option);}state.scenarios=await api('/api/scenarios');for(const scenario of state.scenarios){const option=node('option',scenario.title);option.value=scenario.id;$('scenario').append(option);}fixtureChanged();await refreshHistory();await refresh();if(STATIC)renderTour();const link=linkState();if(!state.selected){const preferred=state.history.find(r=>r.run_id===link.run)||(STATIC?state.history.find(r=>r.featured==='hardened'):null)||state.history.find(r=>r.state==='RECOVERABLE')||state.history.find(r=>r.verdict==='PASS'&&r.hook==='after'&&r.profile==='hardened'&&!r.diagnostic_trace)||state.history.find(r=>r.verdict==='PASS');if(preferred)await selectRun(preferred.run_id,false);}if(link.compare!=null)openComparison(link.compare);if(!STATIC)setInterval(refresh,1000);}catch(e){notice(`Could not initialize workbench: ${e.message}`,'error');}}
 boot();

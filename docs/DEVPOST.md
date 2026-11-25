@@ -40,7 +40,8 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
   /dev/faultlab/control`, through a real resource manager.
 - **Kernel confirmation:** `tracelogger` captures show the controller REPLY-blocked in one stall and
   SEND-blocked in the other, joined to application events by exact identity.
-- **No install needed to see it:** the hosted replay serves 19 recorded QNX runs in the real UI.
+- **No install needed to see it:** the hosted replay serves 19 recorded QNX runs in the real UI,
+  with four guided steps, a one-sentence result for every run and a shareable link for every view.
 
 ## How we built it
 

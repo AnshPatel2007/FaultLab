@@ -6,13 +6,13 @@
   "category": "Developer Tooling & Host Tools",
   "runs": [
     {
-      "key": "normal",
-      "run_id": "qual-20261125T011246Z-02-normal",
-      "title": "Normal motion, no fault: the control run",
+      "key": "hardened",
+      "run_id": "qual-20261125T011246Z-02-after-hardened",
+      "title": "Reply withheld, bounded IPC: the matched hardened run",
       "expected_verdict": "PASS",
       "expected_failures": [],
       "profile": "hardened",
-      "hook": "none",
+      "hook": "after",
       "rearm_ms": 0
     },
     {
@@ -30,13 +30,40 @@
       "rearm_ms": 0
     },
     {
-      "key": "hardened",
-      "run_id": "qual-20261125T011246Z-02-after-hardened",
-      "title": "Reply withheld, bounded IPC: the matched hardened run",
+      "key": "testbed-vm-pause",
+      "run_id": "stress-vmpause-20261125T010343Z",
+      "title": "VM paused from Windows: the stall is attributed to the testbed, not the code",
+      "expected_verdict": "INCONCLUSIVE",
+      "expected_failures": [],
+      "expected_testbed_attributed": [
+        "controller_cycle_budget",
+        "normal_motion",
+        "plant_cycle_budget"
+      ],
+      "profile": "hardened",
+      "hook": "none",
+      "rearm_ms": 0
+    },
+    {
+      "key": "temperature-bug",
+      "run_id": "adapter-boundary-bug-20261125T012715Z",
+      "title": "Deliberate 80 C boundary defect: exactly two failures",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "iteration_2/fresh_server_after_crash/reply",
+        "iteration_2/normal_reply/reply"
+      ],
+      "fixture": "ipc-service-v1",
+      "validation_fixture": "temperature-boundary-bug"
+    },
+    {
+      "key": "before-hardened",
+      "run_id": "qual-20261125T011246Z-02-before-hardened",
+      "title": "Request not received, bounded IPC: matched hardened run",
       "expected_verdict": "PASS",
       "expected_failures": [],
       "profile": "hardened",
-      "hook": "after",
+      "hook": "before",
       "rearm_ms": 0
     },
     {
@@ -54,13 +81,13 @@
       "rearm_ms": 0
     },
     {
-      "key": "before-hardened",
-      "run_id": "qual-20261125T011246Z-02-before-hardened",
-      "title": "Request not received, bounded IPC: matched hardened run",
+      "key": "slow-60-hardened",
+      "run_id": "qual-20261125T011246Z-02-delay60-hardened",
+      "title": "Slow reply 60 ms, bounded: the timeout stops the line in time",
       "expected_verdict": "PASS",
       "expected_failures": [],
       "profile": "hardened",
-      "hook": "before",
+      "hook": "delay",
       "rearm_ms": 0
     },
     {
@@ -77,9 +104,9 @@
       "rearm_ms": 0
     },
     {
-      "key": "slow-60-hardened",
-      "run_id": "qual-20261125T011246Z-02-delay60-hardened",
-      "title": "Slow reply 60 ms, bounded: the timeout stops the line in time",
+      "key": "slow-5-hardened",
+      "run_id": "qual-20261125T011246Z-02-delay5-hardened",
+      "title": "Slow reply 5 ms, bounded: the strict timeout stops the line",
       "expected_verdict": "PASS",
       "expected_failures": [],
       "profile": "hardened",
@@ -93,16 +120,6 @@
       "expected_verdict": "PASS",
       "expected_failures": [],
       "profile": "baseline",
-      "hook": "delay",
-      "rearm_ms": 0
-    },
-    {
-      "key": "slow-5-hardened",
-      "run_id": "qual-20261125T011246Z-02-delay5-hardened",
-      "title": "Slow reply 5 ms, bounded: the strict timeout stops the line",
-      "expected_verdict": "PASS",
-      "expected_failures": [],
-      "profile": "hardened",
       "hook": "delay",
       "rearm_ms": 0
     },
@@ -127,16 +144,6 @@
       "rearm_ms": 0
     },
     {
-      "key": "cpu",
-      "run_id": "qual-20261125T011246Z-02-cpu",
-      "title": "CPU pressure: a priority-5 worker on every vCPU",
-      "expected_verdict": "PASS",
-      "expected_failures": [],
-      "profile": "hardened",
-      "hook": "cpu",
-      "rearm_ms": 0
-    },
-    {
       "key": "custom-plan",
       "run_id": "qual-20261125T011246Z-02-custom-plan",
       "title": "Custom fault plan: stall at 2 s for 1 s, rearm at 6 s",
@@ -147,19 +154,40 @@
       "rearm_ms": 6000
     },
     {
-      "key": "testbed-vm-pause",
-      "run_id": "stress-vmpause-20261125T010343Z",
-      "title": "VM paused from Windows: the stall is attributed to the testbed, not the code",
-      "expected_verdict": "INCONCLUSIVE",
+      "key": "cpu",
+      "run_id": "qual-20261125T011246Z-02-cpu",
+      "title": "CPU pressure: a priority-5 worker on every vCPU",
+      "expected_verdict": "PASS",
       "expected_failures": [],
-      "expected_testbed_attributed": [
-        "controller_cycle_budget",
-        "normal_motion",
-        "plant_cycle_budget"
-      ],
+      "profile": "hardened",
+      "hook": "cpu",
+      "rearm_ms": 0
+    },
+    {
+      "key": "normal",
+      "run_id": "qual-20261125T011246Z-02-normal",
+      "title": "Normal motion, no fault: the control run",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
       "profile": "hardened",
       "hook": "none",
       "rearm_ms": 0
+    },
+    {
+      "key": "temperature",
+      "run_id": "adapter-temperature-20261125T012715Z",
+      "title": "Temperature alarm v2: 20 cases including the 151 C ERANGE rejection",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "fixture": "ipc-service-v1"
+    },
+    {
+      "key": "increment",
+      "run_id": "adapter-increment-20261125T012715Z",
+      "title": "Increment service: the smallest two-file adapter",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "fixture": "ipc-service-v1"
     },
     {
       "key": "trace-before",
@@ -182,34 +210,6 @@
       "hook": "after",
       "rearm_ms": 0,
       "diagnostic_trace": true
-    },
-    {
-      "key": "temperature",
-      "run_id": "adapter-temperature-20261125T012715Z",
-      "title": "Temperature alarm v2: 20 cases including the 151 C ERANGE rejection",
-      "expected_verdict": "PASS",
-      "expected_failures": [],
-      "fixture": "ipc-service-v1"
-    },
-    {
-      "key": "temperature-bug",
-      "run_id": "adapter-boundary-bug-20261125T012715Z",
-      "title": "Deliberate 80 C boundary defect: exactly two failures",
-      "expected_verdict": "FAIL",
-      "expected_failures": [
-        "iteration_2/fresh_server_after_crash/reply",
-        "iteration_2/normal_reply/reply"
-      ],
-      "fixture": "ipc-service-v1",
-      "validation_fixture": "temperature-boundary-bug"
-    },
-    {
-      "key": "increment",
-      "run_id": "adapter-increment-20261125T012715Z",
-      "title": "Increment service: the smallest two-file adapter",
-      "expected_verdict": "PASS",
-      "expected_failures": [],
-      "fixture": "ipc-service-v1"
     }
   ],
   "qualification": "session-20261125T051736Z",

@@ -305,7 +305,101 @@
   function testbedStalls(report){
     return (report?.metrics?.testbed?.stall_list||[]).map(s=>({cpu:s.cpu,offsetMs:nsMs(s.offset_ns),latenessMs:nsMs(s.lateness_ns)}));
   }
+  /* Plain-language result of a finished conveyor run. Every number comes from the run's own
+     report and configuration; every mechanism from its recorded events (view = scenario()
+     at the end of the run). Nothing here can change a verdict. */
+  const limitText=ns=>{const v=nsMs(ns);return v==null?'—':Number.isInteger(v)?`${v} ms`:`${v.toFixed(1)} ms`;};
+  const atText=ms=>`${(ms/1000).toFixed(2)} s`;
+  function joinList(items){return items.length>1?`${items.slice(0,-1).join(', ')} and ${items.at(-1)}`:items[0]||'';}
+  function checkList(checks){
+    return joinList(checks.map(c=>c.measured_ns!=null&&c.limit_ns!=null?
+      `${label(c.name)} (${metricText(c.measured_ns)}, limit ${limitText(c.limit_ns)})`:label(c.name)));
+  }
+  function verdictClause(report){
+    const checks=report.checks||[],failed=checks.filter(c=>c.verdict==='FAIL');
+    const attributed=checks.filter(c=>c.attribution==='testbed');
+    const open=checks.filter(c=>c.verdict==='INCONCLUSIVE'&&c.attribution!=='testbed');
+    const parts=[];
+    if(failed.length)parts.push(`Failed: ${checkList(failed)}.`);
+    if(attributed.length)parts.push(`Measured testbed stalls account for ${checkList(attributed)}, so ${attributed.length===1?'it reads':'they read'} INCONCLUSIVE (testbed) instead of FAIL: the platform, not the code, missed real-time service.`);
+    if(open.length)parts.push(`No pass or fail claim for ${checkList(open)}.`);
+    if(!parts.length&&report.verdict==='PASS')parts.push(`All ${checks.length} contract checks passed.`);
+    return parts.join(' ');
+  }
+  function resultSummary(config, report, view){
+    if(!config||!report)return '';
+    const m=report.metrics||{},checks=report.checks||[];
+    const evidence=checks.find(c=>c.name==='evidence_complete');
+    if(evidence&&evidence.verdict!=='PASS')
+      return `The recorded evidence is incomplete (${String(evidence.detail||'no detail').split(';')[0].trim()}), so FaultLab makes no pass or fail claim about this run.`;
+    const brake=m.fault_to_brake_ns,stationary=m.fault_to_stationary_ns,gap=m.controller_max_gap_ns;
+    const at=view?.fault?atText(view.fault.ms):Number.isFinite(config.fault_ms)?atText(config.fault_ms):null;
+    const budget=limitText(config.cycle_limit_ns??'40000000');
+    const response=brake!=null?`it braked ${metricText(brake)} after the fault${stationary!=null?` and the belt was stationary at ${metricText(stationary)}`:''}`:'';
+    const bounded=config.rpc_timeout_ns?`${limitText(config.rpc_timeout_ns)} bounded call`:'bounded call';
+    const timedOut=view?.injectedTimeout&&response?` The controller’s ${bounded} timed out, so ${response}.`:'';
+    const overran=view?.detected&&Number(view.detected.event.a)===3;
+    const rearm=view?.rearmed?` The belt stayed stopped until ${Number(view.rearmRequest?.event.a)===3?'a rearm written to /dev/faultlab/control':'an explicit rearm'} was accepted at ${atText(view.rearmed.ms)}.`:'';
+    let story;
+    if(config.hook==='before'||config.hook==='after'){
+      const what=config.hook==='before'?'the sensor was frozen before it received the controller’s request':'the sensor received a request and was frozen before replying';
+      story=`${at?`At ${at}`:'During the run'} ${what}.`;
+      if(view?.brake&&Number(view.brake.event.a)===6)
+        story+=` The unbounded call left the controller blocked for ${metricText(gap)}; the belt braked only when the plant’s own ${limitText(config.lease_ns)} command lease expired, ${metricText(brake)} after the fault.`;
+      else story+=timedOut||(response?` The controller responded: ${response}.`:'');
+      story+=rearm;
+    }else if(config.hook==='delay'){
+      story=`${at?`From ${at}`:'During the run'} the sensor held every reply ${limitText(config.delay_ns)}.`;
+      if(m.delay_outcome==='tolerated')
+        story+=` The controller waited for each reply and the belt kept moving; its slowest control cycle took ${metricText(gap)} against the ${budget} budget.`;
+      else if(timedOut)story+=timedOut;
+      else if(overran&&response)story+=` Waiting for each reply overran the ${budget} control-cycle budget (${metricText(gap)}), so the controller stopped the line: ${response}.`;
+      else if(response)story+=` The controller responded: ${response}.`;
+    }else if(config.hook==='crash'){
+      story=`${at?`At ${at}`:'During the run'} the sensor process was killed.${response?` The controller stopped the line: ${response}.`:''}`;
+      if(view?.replaced&&m.sensor_recovery_ns!=null)story+=` A replacement sensor process (generation ${view.generation}) was validated ${metricText(m.sensor_recovery_ns)} after the crash.`;
+      story+=rearm;
+    }else if(config.hook==='cpu'){
+      const workers=Array.isArray(m.load_workers)?m.load_workers:[];
+      const shares=workers.map(w=>Math.round(Number(w.cpu_fraction)*100)).filter(Number.isFinite);
+      const share=shares.length?` (each received ${Math.min(...shares)===Math.max(...shares)?`${shares[0]}%`:`${Math.min(...shares)}–${Math.max(...shares)}%`} of its window as CPU time)`:'';
+      const window=Number.isFinite(config.load_start_ms)&&Number.isFinite(config.load_end_ms)?`From ${atText(config.load_start_ms)} to ${atText(config.load_end_ms)}`:'During the load window';
+      story=`${window} a priority-${config.load_priority??'?'} worker loaded each of the ${workers.length||config.configured_cpus||'?'} CPUs${share}. The controller kept its cycle: slowest ${metricText(gap)} against the ${budget} budget.`;
+    }else{
+      const worst=(m.testbed?.stall_list||[]).reduce((a,s)=>!a||BigInt(s.lateness_ns)>BigInt(a.lateness_ns)?s:a,null);
+      const explained=checks.some(c=>c.attribution==='testbed')&&worst;
+      story='No fault was injected';
+      if(explained)story+=`, but at ${atText(nsMs(worst.offset_ns))} the testbed probe found CPU ${worst.cpu} unavailable for ${metricText(worst.lateness_ns)}.${overran?` The controller’s cycle overran its ${budget} budget (${metricText(gap)}) and it stopped the belt.`:''}`;
+      else if(view?.brake)story+=`, but the controller stopped the belt at ${atText(view.brake.ms)}.`;
+      else story+=`. The belt ran the whole ${Number.isFinite(config.duration_ms)?`${config.duration_ms/1000} s`:'observation'}; the controller’s slowest cycle took ${metricText(gap)} against the ${budget} budget.`;
+    }
+    const diagnostic=config.diagnostic_trace?' Kernel tracing was on, so this diagnostic run is excluded from timing qualification.':'';
+    return `${story} ${verdictClause(report)}${diagnostic}`.replace(/\s+/g,' ').trim();
+  }
+  /* Guided first visit to the hosted replay: each step names demo-catalog keys and runs only
+     when every run it needs is present in the saved evidence. */
+  const TOUR=[
+    {id:'brake',keys:['hardened'],action:'inspect',title:'Watch a bounded call stop the line',
+      detail:'The sensor freezes mid-request. A TimerTimeout-bounded MsgSend trips the brake.'},
+    {id:'race',keys:['baseline','hardened'],action:'compare',title:'Race it against an unbounded call',
+      detail:'Same fault, same binaries. Only the timeout differs.'},
+    {id:'testbed',keys:['testbed-vm-pause'],action:'select',title:'Blame the platform, not the code',
+      detail:'The whole VM was frozen. The probe measured it, so the code is not blamed.'},
+    {id:'service',keys:['temperature-bug'],action:'select',title:'Catch a bug with a two-file contract',
+      detail:'A deliberate 80 °C boundary defect, found by native IPC cases on QNX.'},
+  ];
+  function tourSteps(history){
+    const byKey=new Map((history||[]).filter(r=>typeof r?.featured==='string').map(r=>[r.featured,r.run_id]));
+    return TOUR.filter(step=>step.keys.every(k=>byKey.has(k))).map(step=>({...step,runs:step.keys.map(k=>byKey.get(k))}));
+  }
+  // Short description of what kind of run a saved-evidence row is.
+  function runKind(row){
+    if(row?.fixture&&row.fixture!=='conveyor')return `Service contract · ${row.iterations??'?'} iteration${row.iterations===1?'':'s'}`;
+    const kind=row?.profile==='baseline'?'Unbounded IPC (baseline)':row?.profile==='hardened'?'Bounded IPC (hardened)':label(row?.profile||'unknown profile');
+    return row?.diagnostic_trace?`Kernel trace · ${kind}`:kind;
+  }
   const api={label,nsMs,relativeMs,prepare,frame,journey,JOURNEY_UM,LivePlayback,LIVE_BUFFER_MS,observation,metricText,scenario,faultAnchor,comparisonWindow,
-    deadlineState,raceSummary,stoppingDistance,ipcToken,compareRunLabel,comparePairLabel,compareMatches,uniqueLabels,testbedSummary,testbedStalls};
+    deadlineState,raceSummary,stoppingDistance,ipcToken,compareRunLabel,comparePairLabel,compareMatches,uniqueLabels,testbedSummary,testbedStalls,
+    resultSummary,tourSteps,runKind};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabModel=api;
 })(globalThis);

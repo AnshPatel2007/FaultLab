@@ -297,15 +297,23 @@ class Workbench:
                     except ValueError:
                         pass
                     self.connection = {"state": "connected" if connected else "offline", "address": self.target,
-                                       "detail": (result.stdout.splitlines()[0] + (f' · {free / 1024:.1f} MiB free' if free is not None else ' · storage unverified')) if connected else "SSH unavailable. Start the QNX VM; saved runs remain available.",
+                                       "detail": (result.stdout.splitlines()[0] + (f' · {free / 1024:.1f} MiB free' if free is not None else ' · storage unverified')) if connected else self.offline_detail(),
                                        "free_kib": free, "free_files": files,
                                        "start_allowed": connected and storage_warning(free, files) is None,
                                        "storage_warning": storage_warning(free, files) if connected else None,
                                        "checked_at": datetime.now(timezone.utc).isoformat()}
                 except (OSError, subprocess.SubprocessError):
-                    self.connection = {"state": "offline", "address": self.target, "detail": "SSH unavailable; saved runs remain available.",
+                    self.connection = {"state": "offline", "address": self.target, "detail": self.offline_detail(),
                                        "checked_at": datetime.now(timezone.utc).isoformat()}
             self.stop_event.wait(2 if active else 8)
+
+    def offline_detail(self):
+        # start-workbench.ps1 falls back to loopback when it cannot find the VM: say so, instead of
+        # asking for a VM that may already be running.
+        if self.target == "127.0.0.1":
+            return ("No VM address: the workbench started without finding the QNX VM. Restart it with the VM running, "
+                    "or pass -TargetAddress. Saved runs remain available.")
+        return "SSH unavailable. Start the QNX VM; saved runs remain available."
 
     def directories(self):
         # Prefer original evidence over a retained duplicate. No arbitrary browser paths.
@@ -357,8 +365,22 @@ class Workbench:
         path = self.directory(run_id)/"live-events.jsonl"
         return max(0, time.time()-path.stat().st_mtime) if self.active == run_id and path.exists() else None
 
+    def featured(self):
+        """Runs the demo catalog (docs/demo-catalog.json) features, in its order: key and title."""
+        catalog = read_json(self.root/"docs"/"demo-catalog.json", {})
+        entries = catalog.get("runs", []) if isinstance(catalog, dict) else []
+        found = {}
+        for order, entry in enumerate(entries if isinstance(entries, list) else []):
+            if (isinstance(entry, dict) and isinstance(entry.get("run_id"), str) and isinstance(entry.get("key"), str)
+                    and entry["run_id"] not in found):
+                found[entry["run_id"]] = {"featured": entry["key"], "featured_order": order,
+                                          "title": entry["title"] if isinstance(entry.get("title"), str) else None}
+        return found
+
     def history(self):
         rows = []
+        featured = self.featured()
+        unlisted = {"featured": None, "featured_order": None, "title": None}
         for run_id, path in self.directories().items():
             config, report = read_json(path/"config.json", {}), read_json(path/"report.json", {})
             job = self.jobs.get(run_id, {})
@@ -374,7 +396,8 @@ class Workbench:
                          "hook": config.get("hook", job.get("hook", "unknown")),
                          "profile": config.get("profile", job.get("profile", "unknown")),
                          "verdict": report.get("verdict", "UNREVIEWED"), "state": job.get("state", "SAVED"),
-                         "saved_at": path.stat().st_mtime, "retained": path.parent.name == "retained"})
+                         "saved_at": path.stat().st_mtime, "retained": path.parent.name == "retained",
+                         **featured.get(run_id, unlisted)})
         return sorted(rows, key=lambda r: r["saved_at"], reverse=True)
 
     def fixture(self, run_id):

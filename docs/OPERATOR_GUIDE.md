@@ -35,7 +35,9 @@ saved-evidence replay and exports. Motion and rearm/abort controls apply
 to conveyor experiments. Both fixtures share one active-run slot.
 
 The workbench binds only to loopback and uses the existing dedicated SSH key.
-It discovers the VM address with `mkqnximage --getip` (pass `-TargetAddress` to choose one); saved runs replay even when the VM is off.
+It finds the VM address from VMware's DHCP lease for the image's MAC address, once SSH answers there, and otherwise asks
+`mkqnximage --getip`, which only works while Windows still has the VM in its ARP cache (pass `-TargetAddress` to choose one).
+Saved runs replay even when the VM is off.
 Only one workbench can own the project. Closing a browser tab does not stop the
 guest experiment. Ctrl+C stops the host server; an unfinished run offers
 **Fetch final evidence** on the next launch. The guest watchdog remains bounded.
@@ -443,6 +445,14 @@ the workbench that replays the featured runs with no server: every answer comes 
 workbench code. `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main`
 that changes the evidence, UI or host code. `node tests\static-review.cjs` checks an exported site
 in headless Chrome (see the header of that file).
+
+The replay opens on the featured bounded run under four **Start here** steps, which come from the
+keys in `docs/demo-catalog.json` (`hardened`, `baseline`, `testbed-vm-pause`, `temperature-bug`); a
+step whose runs are missing is left out. The catalog's titles and order also name and order the
+saved-run list. Every run states its result in one sentence, built in the browser from that run's
+own report and recorded events (`resultSummary` in `ui/model.js`), and every view has an address:
+`?run=<run ID>` or `?compare=<baseline>,<hardened>`. The local workbench shows the same titles,
+results and addresses.
 
 ## AI explanation (optional)
 

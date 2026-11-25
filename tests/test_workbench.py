@@ -209,6 +209,33 @@ class WorkbenchTests(unittest.TestCase):
         (path/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":manifest_hash}]}))
         return path
 
+    def test_offline_status_names_a_missing_vm_address(self):
+        loopback=Workbench(root=self.root, target="127.0.0.1", launch_threads=False)
+        self.assertIn("No VM address", loopback.offline_detail())
+        self.assertIn("-TargetAddress", loopback.offline_detail())
+        self.assertIn("Start the QNX VM", Workbench(root=self.root, target="192.168.120.129", launch_threads=False).offline_detail())
+
+    def test_saved_runs_carry_the_demo_catalog_title_and_order(self):
+        self.save_run("web-20261109T010000Z-base", profile="baseline")
+        self.save_run("web-20261109T010100Z-unlisted")
+        rows={r["run_id"]: r for r in self.app.history()}
+        self.assertEqual({r["featured"] for r in rows.values()}, {None})   # no catalog: nothing is featured
+        (self.root/"docs").mkdir()
+        (self.root/"docs/demo-catalog.json").write_text(json.dumps({"runs":[
+            {"key":"hardened","run_id":"fixture","title":"Reply withheld, bounded IPC"},
+            {"key":"baseline","run_id":"web-20261109T010000Z-base","title":"Reply withheld, unbounded IPC"},
+            {"key":"missing","run_id":"web-never-recorded","title":"Not in the evidence"},
+            {"key":"untitled","run_id":"web-20261109T010000Z-base","title":"A second entry for the same run is ignored"},
+            "not an entry"]}))
+        rows={r["run_id"]: r for r in self.app.history()}
+        self.assertEqual(set(rows), {"fixture", "web-20261109T010000Z-base", "web-20261109T010100Z-unlisted"})
+        self.assertEqual({k: (r["featured"], r["featured_order"], r["title"]) for k, r in rows.items()}, {
+            "fixture": ("hardened", 0, "Reply withheld, bounded IPC"),
+            "web-20261109T010000Z-base": ("baseline", 1, "Reply withheld, unbounded IPC"),
+            "web-20261109T010100Z-unlisted": (None, None, None)})
+        (self.root/"docs/demo-catalog.json").write_text("{not json")
+        self.assertEqual({r["featured"] for r in self.app.history()}, {None})   # a broken catalog features nothing
+
     def test_comparison_names_every_reason_a_pair_does_not_match(self):
         (self.directory/"manifest.json").write_text(json.dumps({"binaries":[{"file":"runner","sha256":"abc"}]}))
         self.save_run("same-profile")

@@ -81,7 +81,7 @@ When we froze the VM from Windows mid-run, three would-be FAILs became INCONCLUS
 594 ms stall on both CPUs, while every deliberately unbounded baseline still FAILs. See
 [the testbed probe](docs/TESTBED.md).
 
-<img src="docs/images/testbed-attribution.png" width="80%" alt="Contract results of the VM-freeze run: normal motion and both cycle budgets INCONCLUSIVE with a testbed tag and the measured 594 ms stall">
+<img src="docs/images/testbed-chart.png" width="80%" alt="Control-cycle chart of the VM-freeze run: a violet testbed-stall band covers the controller's 603 ms cycle gap, and the summary attributes normal motion and both cycle budgets to the testbed, not the code">
 
 
 **Evidence you can trust.** Every process emits sequence-numbered, fixed-size records. A dropped
@@ -152,7 +152,9 @@ extend a run: a separate watchdog owns the process group and enforces the outer 
 
 **1. In your browser, no install.** The [recorded replay](https://github.com/) is the real workbench
 UI serving 19 featured runs from [`evidence/featured`](evidence/featured), built by
-`host/export_static.py` in CI. <!-- PUBLISH: Pages URL -->
+`host/export_static.py` in CI. <!-- PUBLISH: Pages URL --> Four **Start here** steps walk through the
+headline results; every run states what happened in one sentence built from its own report, and every
+view has a link you can share (`?run=<run ID>`, `?compare=<baseline>,<hardened>`).
 
 **2. Without a QNX setup.** The host and browser test suites need only Python 3.12+ and Node.js:
 

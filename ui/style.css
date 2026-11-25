@@ -105,6 +105,10 @@ body.focus .main-heading{margin-bottom:14px}
 body.focus .verdict{font-size:20px;padding:12px 22px}
 body.focus .mode{font-size:13px;padding:6px 10px}
 body.focus .run-heading h3{font-size:14px}
+body.focus .run-heading h3.run-title{font-size:26px}
+body.focus #run-id{font-size:12px}
+body.focus .result-summary{font-size:16px;max-width:1150px}
+body.focus .tour{display:none}
 body.focus .scene-summary strong{font-size:24px}
 body.focus .scene-summary span{font-size:14px}
 body.focus .scene-summary p{font-size:14px}
@@ -187,6 +191,24 @@ tr.replaying td{background:#f6f4ec}.replay-row{display:inline-block;margin-top:4
 @media(prefers-reduced-motion:reduce){.svc-box,.svc-door{transition:none}}
 
 /* Testbed probe: attributed checks, stall markers on the cycle chart, summary line. */
-.attribution-tag{font:9px monospace;letter-spacing:.6px;font-weight:600;color:#7a5a1c;background:#faf0dc;border:1px solid #e3cda6;border-radius:3px;padding:1px 5px;margin-left:4px;white-space:nowrap}.testbed-stall{stroke:#b63b36;stroke-width:1.6;stroke-linecap:round}.testbed-hint{color:#5f6f63;margin-top:-6px}
+.attribution-tag{font:9px monospace;letter-spacing:.6px;font-weight:600;color:#5b3f8c;background:#f1ebfa;border:1px solid #d6c8ee;border-radius:3px;padding:1px 5px;margin-left:4px;white-space:nowrap}.testbed-stall{stroke:#7a5ea8;stroke-width:1.6;stroke-linecap:round}.testbed-band{fill:#7a5ea8;fill-opacity:.16}.violet{background:#7a5ea8}#stall-legend{display:inline-flex;align-items:center;gap:5px;margin-left:5px}.testbed-hint{color:#5f6f63;margin-top:-6px}
 /* Hosted replay (data-static): explain the page and hide everything that launches or controls a run. */
 .static-banner{display:none}[data-static="1"] .static-banner{display:block;margin:4px 0 22px;padding:14px 15px;background:#f9fbf6;border:1px solid #cddbc9;border-left:3px solid var(--green);border-radius:6px;font-size:12px;line-height:1.6}[data-static="1"] .static-banner p{margin:6px 0;color:#5d6f62}[data-static="1"] .static-banner a{font-weight:600;color:var(--green)}[data-static="1"] #run-form,[data-static="1"] .local-tag,[data-static="1"] #live-controls,[data-static="1"] #fetch-bar{display:none!important}
+/* Run heading: a readable title, the run ID as the evidence reference, and the result in plain language. */
+.run-heading{align-items:flex-start}.run-heading-text{min-width:0;flex:1}.run-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.run-heading h3.run-title{font:600 19px/1.3 "Segoe UI",system-ui,sans-serif;color:var(--ink);letter-spacing:-.3px;margin:10px 0 3px;overflow-wrap:anywhere}
+.run-meta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}#run-id{font:11px/1.8 monospace;color:#73806e;overflow-wrap:anywhere}
+.copy-link{border:0;background:none;padding:0;text-decoration:underline;font-size:10px}
+.result-summary{margin:10px 0 0;max-width:900px;font-size:13.5px;line-height:1.6;color:#2b463a}
+/* Hosted replay: guided first steps. */
+.tour{margin:-6px 0 22px}.tour-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.tour-step{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:start;text-align:left;padding:12px 14px;border:1px solid #cddbc9;border-radius:8px;background:#f9fbf6;color:var(--ink);transition:border-color .15s,background .15s}
+.tour-step:hover{background:#fff;border-color:#9fbea9}.tour-step.active{background:#fff;border-color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
+.tour-number{grid-row:span 2;font:600 12px/24px monospace;width:24px;height:24px;border-radius:50%;text-align:center;background:#e2ede3;color:var(--green)}
+.tour-step.active .tour-number{background:var(--green);color:#fff}.tour-step strong{font-size:12.5px;font-weight:600;line-height:1.35}.tour-step small{font-size:11px;line-height:1.45;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.tour-step{transition:none}}
+@media(max-width:1100px){.tour-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Phones: on the hosted replay the result comes first and the saved-run list follows it. */
+@media(max-width:760px){[data-static="1"] .workspace{display:flex;flex-direction:column}[data-static="1"] main{order:-1}[data-static="1"] .sidebar{border-bottom:0;border-top:1px solid var(--line)}
+#sensor-legend{display:none}.focus-toggle{display:none}.live-metrics strong{font-size:20px;white-space:nowrap}.tour-steps{grid-template-columns:1fr}.tour-step{padding:10px 12px}.tour-step small{display:none}
+.run-heading h3.run-title{font-size:17px}.result-summary{font-size:13px}}

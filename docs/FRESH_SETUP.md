@@ -103,8 +103,10 @@ $vmx = "$targetFolder\local\vmware_files\vmware.vmx"
 & "C:\Program Files\VMware\VMware Workstation\vmrun.exe" -T ws start $vmx nogui
 ```
 
-The guest takes one to four minutes to boot. Its address is shown by `mkqnximage --getip`
-in the target folder, or `ifconfig` in the VM console. With no VMware Tools in the guest,
+The guest takes one to four minutes to boot. The FaultLab scripts find its address
+themselves, from VMware's DHCP lease for the VM. To see it, run `mkqnximage --getip` in the
+target folder (it can report *Failed to find address* for a running VM once Windows has
+dropped the VM from its ARP cache), or `ifconfig` in the VM console. With no VMware Tools in the guest,
 `vmrun stop ... soft` waits forever; run `sync` over SSH and then `vmrun stop ... hard`.
 
 **5. Trust the right host key.** `local\ssh-ident` in the target folder holds the new

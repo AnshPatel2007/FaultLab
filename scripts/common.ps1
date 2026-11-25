@@ -80,8 +80,39 @@ function Import-QnxEnvironment([string]$SdpPath) {
     }
 }
 
+# True when something accepts a TCP connection at Address:Port within TimeoutMs.
+function Test-TcpPort([string]$Address, [int]$Port, [int]$TimeoutMs = 1500) {
+    $client = New-Object System.Net.Sockets.TcpClient
+    try { return ($client.ConnectAsync($Address, $Port).Wait($TimeoutMs) -and $client.Connected) }
+    catch { return $false }
+    finally { $client.Dispose() }
+}
+
+# The address VMware's NAT DHCP server most recently leased to this image's MAC address
+# (OPT_MACADDR in local/options), or $null when either file is missing or has no such lease.
+function Get-VmwareLeaseAddress([string]$TargetDirectory,
+                                [string]$LeasesPath = (Join-Path $env:ProgramData 'VMware\vmnetdhcp.leases')) {
+    $options = Join-Path $TargetDirectory 'local\options'
+    if (-not (Test-Path -LiteralPath $options) -or -not (Test-Path -LiteralPath $LeasesPath)) { return $null }
+    $match = Select-String -LiteralPath $options -Pattern "^OPT_MACADDR='([0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5})'" | Select-Object -First 1
+    if (-not $match) { return $null }
+    $mac = $match.Matches[0].Groups[1].Value
+    $address = $null; $found = $null
+    foreach ($line in Get-Content -LiteralPath $LeasesPath) {
+        if ($line -match '^lease (\d{1,3}(\.\d{1,3}){3}) \{') { $address = $Matches[1] }
+        elseif ($address -and $line -match '^\s*hardware ethernet ([0-9A-Fa-f:]{17});' -and $Matches[1] -ieq $mac) { $found = $address }
+        elseif ($line -match '^\}') { $address = $null }
+    }
+    return $found  # leases are appended in time order, so the last match is the newest
+}
+
+# mkqnximage --getip finds the VM through the host ARP cache, which Windows empties after a few
+# idle minutes; it then reports "Failed to find address" for a VM that is running. Ask VMware's
+# DHCP lease first and use it when SSH answers there; otherwise fall back to mkqnximage --getip.
 function Get-QnxAddress([string]$TargetDirectory) {
     if (-not (Test-Path -LiteralPath $TargetDirectory)) { throw "Missing target directory: $TargetDirectory" }
+    $leased = Get-VmwareLeaseAddress $TargetDirectory
+    if ($leased -and (Test-TcpPort $leased 22)) { return $leased }
     Push-Location $TargetDirectory
     try {
         $lines = & cmd.exe /d /c 'mkqnximage --getip'

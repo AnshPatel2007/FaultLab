@@ -146,7 +146,7 @@ test('saved replay pauses, seeks, and displays stationary and rearm states at re
   assert.equal(h.elements.get('speed').textContent,'0.50 m/s');
   h.elements.get('replay-position').listeners.input({target:{value:'2000'}});
   assert.equal(h.elements.get('speed').textContent,'0.00 m/s');
-  assert.equal(h.elements.get('controller-state').textContent,'STOP LATCHED');
+  assert.equal(h.elements.get('controller-state').textContent,'CONTROLLER · STOP LATCHED');
   const stopped=h.elements.get('parcel').attributes.transform;
   h.elements.get('replay-position').listeners.input({target:{value:'3999'}});
   assert.equal(h.elements.get('parcel').attributes.transform,stopped);

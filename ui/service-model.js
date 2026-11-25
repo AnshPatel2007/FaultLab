@@ -200,6 +200,29 @@
       return {request:formatRequest(String(vector.request), unit), expected, returned, calls:calls.length, verdict};
     });
   }
+  // Plain-language result of a finished service run, from its report and recorded cases only.
+  function resultSummary(rows, report, config) {
+    if (!report || !config) return '';
+    const checks = report.checks || [], failed = checks.filter(c => c.verdict === 'FAIL');
+    const iterations = report.metrics?.iterations ?? config.iterations;
+    const count = report.metrics?.case_count ?? rows.length;
+    const title = report.metrics?.service_title ?? serviceTitle(config);
+    const lead = `${count} native IPC cases (${iterations} iteration${iterations === 1 ? '' : 's'} of the five fault cases) against ${title}:`;
+    if (report.verdict === 'PASS' && !failed.length) return `${lead} every one of its ${checks.length} contract checks passed.`;
+    if (failed.length) {
+      let text = `${lead} ${failed.length} of ${checks.length} contract checks failed.`;
+      const wrong = answerTable(rows, report, config).find(a => a.verdict === 'FAIL');
+      if (wrong) {
+        const got = wrong.returned.filter(r => !r.matches).map(r => r.value);
+        const meaning = config.service_contract?.reply_meaning;
+        const input = /^Request /.test(wrong.request) ? wrong.request.replace(/^Request/, 'request') : `the ${wrong.request}`;
+        if (got.length) text += ` For ${input} the contract expects ${wrong.expected}${meaning ? ` (${meaning})` : ''} and the service returned ${got.join(' or ')}.`;
+      }
+      return text;
+    }
+    const open = checks.filter(c => c.verdict === 'INCONCLUSIVE').length;
+    return `${lead} ${open} of ${checks.length} contract checks could not be decided from the recorded evidence, so FaultLab makes no pass or fail claim.`;
+  }
   // Log time axis from 1 µs to 1 s, for the every-call strip plot.
   const timeAxis = ms => Math.min(1, Math.max(0, (Math.log10(Math.max(ms, 1e-3)) + 3) / 6));
   const AXIS_TICKS = [[1e-3, '1 µs'], [1e-2, '10 µs'], [0.1, '0.1 ms'], [1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s']];
@@ -211,6 +234,6 @@
     });
   }
   const api={fixture,services,setServices,launchable,serviceId,serviceTitle,formatRequest,cases,isService,startRequest,faultPlan,rearmAt,caseVerdict,projection,
-    caseStory,replaySegments,replayDuration,replayAt,answerTable,timeAxis,AXIS_TICKS,timingDots};
+    caseStory,replaySegments,replayDuration,replayAt,answerTable,resultSummary,timeAxis,AXIS_TICKS,timingDots};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabService=api;
 })(globalThis);

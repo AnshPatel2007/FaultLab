@@ -8,20 +8,28 @@ in it is native QNX code.
 
 Open the **recorded replay** linked at the top of the [README](../README.md). It is the real
 workbench UI, served with precomputed answers from saved QNX 8 runs, so every motion, timing and
-verdict you see was measured on a QNX target. Nothing runs in your browser.
+verdict you see was measured on a QNX target. Nothing runs in your browser. Each run opens with a
+one-sentence result built only from its own report, under its verdict.
 
-1. **Compare runs → Compare.** The featured matched pair: the same fault, the same QNX binaries,
-   only the sensor timeout differs. Press **Play fault window**: the unbounded baseline misses the
-   50 ms brake deadline by four times and stays FAIL; the bounded run brakes in milliseconds.
-2. **Open the crash and recovery run.** A replacement sensor process (new PID, channel and
-   generation) is validated, but the conveyor stays stopped until an explicit rearm.
-3. **Open the deliberate 80 °C defect.** One C function and one JSON contract: the off-by-one is
-   caught in exactly two of the cases, while the timeout and crash cases still pass.
-4. **Open the VM-freeze run.** The VM was paused from Windows mid-run. The checks read
-   INCONCLUSIVE with a *testbed* tag and the measured 594 ms stall; without the probe they would
-   read FAIL. See [how the testbed probe decides](TESTBED.md).
-5. **Open a kernel diagnostic** and its **Kernel trace** link: the controller is REPLY-blocked in
-   one stall and SEND-blocked in the other, joined to the application events by exact identity.
+The four **Start here** steps at the top cover the headline results:
+
+1. **Watch a bounded call stop the line.** The sensor freezes mid-request; the controller's
+   `TimerTimeout`-bounded `MsgSend` times out and the replay slows to one-tenth speed around the brake.
+2. **Race it against an unbounded call.** The featured matched pair loads and plays: the same fault,
+   the same QNX binaries, only the sensor timeout differs. The unbounded baseline misses the 50 ms
+   brake deadline by four times and stays FAIL; the bounded run brakes in milliseconds.
+3. **Blame the platform, not the code.** The VM was paused from Windows mid-run. The violet band on
+   the cycle chart is the probe's measured 594 ms stall; the checks read INCONCLUSIVE with a
+   *testbed* tag, where without the probe they would read FAIL. See
+   [how the testbed probe decides](TESTBED.md).
+4. **Catch a bug with a two-file contract.** One C function and one JSON contract: the deliberate
+   80 °C off-by-one is caught in exactly two of the cases, while the timeout and crash cases pass.
+
+Then, from the saved-run list: the **crash and recovery** runs (a replacement sensor process with a
+new PID and generation is validated, but the conveyor stays stopped until an explicit rearm), and a
+**kernel diagnostic** with its **Kernel trace** link (the controller is REPLY-blocked in one stall and
+SEND-blocked in the other, joined to the application events by exact identity). Any view's address
+can be shared: `?run=<run ID>` opens a run, `?compare=<baseline>,<hardened>` a comparison.
 
 Every run offers its HTML, JSON and JUnit report and the original `events.jsonl`.
 

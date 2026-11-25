@@ -21,7 +21,7 @@ public tutorial URL. The project must stay accessible through judging (January 1
 - [x] Final qualification on one build: 39/39 matrix outcomes, 20/20 no-fault runs, 11/11 service
   checks, kernel diagnostics, `/dev/faultlab` control, testbed attribution on real evidence.
 - [x] [Featured evidence](../evidence/featured/README.md) (19 runs) and [catalog](demo-catalog.json).
-- [x] Hosted replay: `host/export_static.py` + `.github/workflows/pages.yml`, browser-checked (7/7).
+- [x] Hosted replay: `host/export_static.py` + `.github/workflows/pages.yml`, browser-checked (11/11: guided steps, shared links, phone layout).
 - [x] Text for every Devpost field: [DEVPOST.md](DEVPOST.md).
 - [x] Shot list and narration: [DEMO_SCRIPT.md](DEMO_SCRIPT.md); step-by-step recording guide kept
   outside the repository (`QNXProjects\hackathon\VIDEO_GUIDE.md`).
@@ -33,7 +33,7 @@ public tutorial URL. The project must stay accessible through judging (January 1
 
 1. [ ] **Create the GitHub repository** (public, named `faultlab`), push `main`, then in the repository
    settings → **Pages** → Source: **GitHub Actions**. Wait for both workflows to go green.
-2. [ ] Open the Pages URL **signed out**; click a run and **Compare runs**.
+2. [ ] Open the Pages URL **signed out**; follow the four **Start here** steps and open a `?run=` link.
 3. [ ] Replace the placeholder links at the top of `README.md` and in "Try it" with the Pages URL
    (and the video URL after step 6). Put the repository URL in the codelab's "Go further" section.
 4. [ ] **Codelab pull request:** fork `github.com/qnx/codelabs`, add

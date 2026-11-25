@@ -18,6 +18,8 @@ for (let i = 2; i < process.argv.length; i += 2) {
 }
 for (const key of ['playwright', 'browser', 'site', 'output']) if (!args[key]) throw new Error(`--${key} is required`);
 const site = path.resolve(args.site), out = path.resolve(args.output);
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'demo-catalog.json'), 'utf8'));
+const runs = Object.fromEntries(catalog.runs.map(r => [r.key, r.run_id]));
 fs.mkdirSync(out, {recursive: false}); // Keep every earlier review.
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.xml': 'application/xml', '.jsonl': 'application/x-ndjson'};
@@ -56,6 +58,15 @@ const server = http.createServer((request, response) => {
       assert.ok(!(await page.isVisible('#run-form')));
       assert.match(await page.textContent('#target-state'), /recorded QNX 8 evidence/);
     });
+    const opened = id => page.waitForFunction(expected => document.querySelector('#run-id').textContent === expected &&
+      !document.querySelector('#run-view').hidden, id, {timeout: 10000});
+    await check('the landing opens the featured bounded run with its result in plain language', async () => {
+      await opened(runs.hardened);
+      assert.match(await page.textContent('#run-title'), /bounded IPC/);
+      await page.waitForSelector('#result-summary:not([hidden])', {timeout: 10000});
+      assert.match(await page.textContent('#result-summary'), /bounded call timed out, so it braked \d+\.\d ms after the fault/);
+      assert.ok(!(await page.isVisible('#explain-panel')), 'the optional AI panel is not offered on the hosted replay');
+    });
     await check('saved runs are listed and one opens with its final verdict', async () => {
       await page.waitForSelector('#history .history-item', {timeout: 10000});
       const count = await page.locator('#history .history-item').count();
@@ -73,6 +84,34 @@ const server = http.createServer((request, response) => {
         const response = await page.request.get(new URL(href, origin).href);
         assert.equal(response.status(), 200, `${id} -> ${href}`);
       }
+    });
+    await check('four guided steps lead to the race, the testbed attribution and the service bug', async () => {
+      assert.equal(await page.locator('#tour .tour-step').count(), 4);
+      await page.locator('#tour .tour-step').nth(1).click();
+      await page.waitForSelector('#comparison-motion:not([hidden])', {timeout: 10000});
+      await page.waitForFunction(() => Number(document.querySelector('#compare-position').value) > 0, null, {timeout: 10000});
+      assert.match(page.url(), /[?&]compare=/);
+      await page.locator('#tour .tour-step').nth(2).click();
+      await opened(runs['testbed-vm-pause']);
+      assert.match(await page.textContent('#result-summary'), /INCONCLUSIVE \(testbed\)/);
+      assert.ok(await page.locator('#timing-chart .testbed-band').count() >= 1, 'the measured VM stall is drawn on the cycle chart');
+      assert.ok(await page.isVisible('#stall-legend'));
+      await page.locator('#tour .tour-step').nth(3).click();
+      await opened(runs['temperature-bug']);
+      assert.match(await page.textContent('#result-summary'), /contract checks failed\. For the 80 C input/);
+      await page.locator('#tour .tour-step').nth(0).click();
+      await opened(runs.hardened);
+    });
+    await check('a shared link opens that run or that comparison directly', async () => {
+      const shared = await browser.newPage({viewport: {width: 1440, height: 900}});
+      shared.on('pageerror', error => report.page_errors.push(String(error)));
+      await shared.goto(`${origin}?run=${runs['crash-rearm']}`, {waitUntil: 'networkidle'});
+      await shared.waitForFunction(id => document.querySelector('#run-id').textContent === id, runs['crash-rearm'], {timeout: 10000});
+      await shared.goto(`${origin}?compare=${runs['before-baseline']},${runs['before-hardened']}`, {waitUntil: 'networkidle'});
+      await shared.waitForSelector('#comparison-motion:not([hidden])', {timeout: 10000});
+      assert.equal(await shared.inputValue('#compare-first'), runs['before-baseline']);
+      assert.equal(await shared.inputValue('#compare-second'), runs['before-hardened']);
+      await shared.close();
     });
     await check('a featured matched pair compares baseline FAIL against hardened PASS', async () => {
       await page.click('#comparison-tab');
@@ -96,6 +135,13 @@ const server = http.createServer((request, response) => {
       await phone.waitForSelector('#history .history-item', {timeout: 10000});
       const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 1, `page scrolls horizontally by ${overflow}px`);
+    });
+    await check('on a phone the result comes first and the saved runs follow it', async () => {
+      await phone.waitForSelector('#run-view:not([hidden])', {timeout: 10000});
+      const [mainTop, sidebarTop] = await phone.evaluate(() =>
+        [document.querySelector('main').getBoundingClientRect().top, document.querySelector('.sidebar').getBoundingClientRect().top]);
+      assert.ok(mainTop < sidebarTop, `main starts at ${mainTop}px, saved runs at ${sidebarTop}px`);
+      assert.ok(await phone.isVisible('#tour'));
     });
     await phone.screenshot({path: path.join(out, 'run-phone.png'), fullPage: false});
     report.screenshots.push('run-phone.png');

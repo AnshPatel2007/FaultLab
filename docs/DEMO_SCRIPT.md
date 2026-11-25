@@ -11,10 +11,10 @@ segment is a fresh run whose real values are read as shown. Run IDs are in
 | --- | --- | --- | --- |
 | 0:00–0:12 | Hook | Animated brake race (bounded 11.6 ms vs unbounded 206.6 ms, 50 ms deadline) | `qual-20261125T011246Z-02-after-*` |
 | 0:12–0:50 | It runs on QNX | Workbench: **Stall · reply withheld**, **Hardened**, **Run on QNX** → LIVE → brake → PASS | fresh live run |
-| 0:50–1:20 | Same fault, two designs | **Compare runs** → featured pair → **Play fault window** | `qual-20261125T011246Z-02-after-baseline` / `-hardened` |
+| 0:50–1:20 | Same fault, two designs | **Compare runs**: the featured pair loads and plays at 1/10 speed (replay with **Play fault window**) | `qual-20261125T011246Z-02-after-baseline` / `-hardened` |
 | 1:20–1:50 | Test your service | `examples/temperature-alarm/service.c` and its contract; the 80 °C defect: exactly two failed replies | `adapter-boundary-bug-20261125T012715Z` |
-| 1:50–2:25 | Trust the evidence | Testbed animation → VM-freeze run (INCONCLUSIVE · testbed); `/dev/faultlab` in a QNX shell; kernel trace | `stress-vmpause-20261125T010343Z`, `resmgr-rearm-20261125T012756Z`, `trace-before-20261125T012829Z` |
-| 2:25–2:40 | Try it | Hosted replay in a fresh browser window → end card | GitHub Pages |
+| 1:50–2:25 | Trust the evidence | Testbed animation → VM-freeze run: the violet stall band over the 603 ms gap, INCONCLUSIVE · testbed; `/dev/faultlab` in a QNX shell; kernel trace | `stress-vmpause-20261125T010343Z`, `resmgr-rearm-20261125T012756Z`, `trace-before-20261125T012829Z` |
+| 2:25–2:40 | Try it | Hosted replay in a fresh browser window, **Start here** step 1 → end card | GitHub Pages |
 
 ## Narration
 

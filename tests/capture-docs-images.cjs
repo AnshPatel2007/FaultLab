@@ -83,6 +83,8 @@ const server = http.createServer((request, response) => {
     // The VM paused from Windows: contract results with the testbed attribution.
     await select(runs['testbed-vm-pause']);
     await save(page.locator('#contract-table').locator('xpath=ancestor::section[1]'), 'testbed-attribution.png');
+    // The same run's cycle chart: the measured stall drawn over the controller's 603 ms gap.
+    await save(page.locator('#timing-chart').locator('xpath=ancestor::section[1]'), 'testbed-chart.png');
 
     // Kernel trace report of the SEND-blocked diagnostic run.
     const trace = await browser.newPage({viewport: {width: 1920, height: 1100}});
