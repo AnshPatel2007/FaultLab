@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
 *.cmd text eol=crlf
+# Recorded evidence is stored byte-for-byte, exactly as the target and host wrote it.
+evidence/** -text
