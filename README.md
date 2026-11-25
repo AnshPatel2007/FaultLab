@@ -151,7 +151,7 @@ extend a run: a separate watchdog owns the process group and enforces the outer 
 ## Try it
 
 **1. In your browser, no install.** The [recorded replay](https://github.com/) is the real workbench
-UI serving 19 featured runs from [`evidence/featured`](evidence/featured), built by
+UI serving 21 featured runs from [`evidence/featured`](evidence/featured), built by
 `host/export_static.py` in CI. <!-- PUBLISH: Pages URL --> Four **Start here** steps walk through the
 headline results; every run states what happened in one sentence built from its own report, and every
 view has a link you can share (`?run=<run ID>`, `?compare=<baseline>,<hardened>`).
@@ -176,6 +176,12 @@ python host\qualify.py --target <vm-address>   # all 13 scenarios against their 
 
 `.\scripts\build.ps1 -Architecture aarch64le` builds every target for a Raspberry Pi 4/5; the run
 scripts are tested against the x86_64 VM.
+
+| Build and run | Used for every result in this repository |
+| --- | --- |
+| QNX version | QNX SDP 8.0 (QNX Everywhere, non-commercial); target runtime QNX 8.0.0 |
+| Target | x86_64 QNX 8.0 virtual machine on VMware Workstation, built with `mkqnximage --type=vmware` ([fresh setup](docs/FRESH_SETUP.md)); aarch64le (Raspberry Pi 4/5) is build-tested only |
+| Toolchain | `qcc` (GCC 12.2.0) from QNX SDP 8.0 with CMake 4.4.5 and Ninja 1.13.2, driven by `scripts\build.ps1` on Windows 11 (PowerShell 5.1); host tools need Python 3.12+ |
 
 ## Qualification
 

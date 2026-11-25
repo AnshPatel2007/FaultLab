@@ -210,6 +210,30 @@
       "hook": "after",
       "rearm_ms": 0,
       "diagnostic_trace": true
+    },
+    {
+      "key": "video-live",
+      "run_id": "web-20261125T173843Z-75b26103",
+      "title": "The video's live run: reply withheld, bounded IPC",
+      "expected_verdict": "PASS",
+      "expected_failures": [],
+      "profile": "hardened",
+      "hook": "after",
+      "rearm_ms": 0
+    },
+    {
+      "key": "video-pidin",
+      "run_id": "web-20261125T180609Z-ce3706d3",
+      "title": "The video's pidin run: reply withheld, unbounded IPC (intentional FAIL)",
+      "expected_verdict": "FAIL",
+      "expected_failures": [
+        "controller_cycle_budget",
+        "fault_to_brake",
+        "fault_to_stationary"
+      ],
+      "profile": "baseline",
+      "hook": "after",
+      "rearm_ms": 0
     }
   ],
   "qualification": "session-20261125T051736Z",

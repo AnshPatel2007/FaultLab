@@ -1,7 +1,8 @@
 # Featured evidence
 
-Nineteen recorded QNX 8 runs, copied unchanged from the development machine. They are the
-runs shown in the hosted replay, the README and the demo video. The list, with each run's
+Twenty-one recorded QNX 8 runs, copied unchanged from the development machine. They are the
+runs shown in the hosted replay, the README and the demo video, including the video's own live
+run and the run during which `pidin` was captured on the target. The list, with each run's
 expected verdict, is in [`docs/demo-catalog.json`](../../docs/demo-catalog.json).
 
 Each folder holds what the target produced and what the host recorded about it:

@@ -1,8 +1,8 @@
 # Devpost submission text: FaultLab for QNX
 
 Paste each section into the matching Devpost field. Category: **Developer Tooling & Host Tools**.
-Also opt in to: **Best use of QNX-specific Technologies** and **Best Codelab/Tutorial** (tutorial
-URL: the codelab pull request or file).
+Also opt in to the bonus prizes **Best use of QNX-specific Technologies** and **Best Codelab / Tutorial**
+(put the codelab URL in the form's codelab field).
 
 **Tagline (short description):** Inject a failure at an exact QNX message-passing boundary, measure
 the response on the target's clock, and keep the proof, including when the platform was to blame.
@@ -17,6 +17,19 @@ vehicle, robot or medical device on QNX has to answer the same question: *what d
 when a service it depends on stops answering, and how fast?* Today that is usually tested by hand
 with `kill` and a stopwatch, once, on a good day. We wanted the question to be cheap to ask on a
 laptop, on every change, with evidence a reviewer can check.
+
+**Who needs it.** QNX runs the software people bet their lives on: vehicles, medical devices, robots
+and factory equipment. Those teams must show that when something their software depends on fails,
+the system reaches a safe state within its fault-tolerant time interval, and functional-safety
+standards such as ISO 26262 list fault injection among the methods for verifying software. FaultLab
+turns that into a repeatable test on a laptop and in CI: every run is a measured, reviewable result,
+JUnit for the pipeline and an HTML report for the reviewer.
+
+**Why QNX.** In a message-passing microkernel, a failing service shows up as a client blocked in a
+precise kernel state: SEND-blocked or REPLY-blocked. QNX lets FaultLab put a fault exactly there,
+bound the wait with `TimerTimeout`, run the control loop at a fixed, verified priority, restart a
+crashed process in isolation, and prove the blocking state from the kernel's own trace. Those
+guarantees are what make a deadline something you can measure rather than hope for.
 
 ## What it does
 
@@ -40,7 +53,7 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
   /dev/faultlab/control`, through a real resource manager.
 - **Kernel confirmation:** `tracelogger` captures show the controller REPLY-blocked in one stall and
   SEND-blocked in the other, joined to application events by exact identity.
-- **No install needed to see it:** the hosted replay serves 19 recorded QNX runs in the real UI,
+- **No install needed to see it:** the hosted replay serves 21 recorded QNX runs in the real UI,
   with four guided steps, a one-sentence result for every run and a shareable link for every view.
 
 ## How we built it
@@ -56,6 +69,25 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
 - **Build:** QNX SDP 8.0 `qcc` with CMake and Ninja, warnings as errors, for x86_64 and aarch64le
   (Raspberry Pi 4/5).
 - **Tested:** host and UI suites in CI on every push; native qualification on a QNX 8 VM.
+- **Build and run:** QNX SDP 8.0 (QNX 8.0.0 runtime) on an x86_64 VMware Workstation VM built with
+  `mkqnximage`; toolchain `qcc` (GCC 12.2.0) with CMake 4.4.5 and Ninja 1.13.2 on Windows 11. Every step
+  is in `docs/FRESH_SETUP.md`.
+
+## Evidence of QNX use
+
+FaultLab is native QNX 8 code plus a host tool that builds, deploys, tests and evaluates it. Where
+to verify the QNX connection:
+
+- `MsgSend` bounded by `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, ...)`: `cv_rpc()` in `src/conveyor_common.c`.
+- Servers on `ChannelCreate(_NTO_CHF_FIXED_PRIORITY)` channels with `MsgReceive` / `MsgReply`: `src/sensor.c`, `src/plant.c`, `cv_receive()` in `src/conveyor_common.c`.
+- Faults at exact IPC states: the sensor raises `SIGSTOP` before `MsgReceive` (client SEND-blocked) or between `MsgReceive` and `MsgReply` (REPLY-blocked); the runner confirms it with `waitpid(WUNTRACED)` and releases it with `SIGCONT`: `src/sensor.c`, `drain()` in `src/runner.c`.
+- A resource manager serving `/dev/faultlab/status` and `/dev/faultlab/control`: `fl_resmgr_start()` in `src/runner_resmgr.c`.
+- Testbed probe: one `SCHED_FIFO` 60 thread per CPU, pinned with `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET)`, waking on absolute `clock_nanosleep`: `measure()` in `src/probe.c`.
+- Kernel trace markers with `TraceEvent`, joined to `tracelogger` output: `cv_trace_event()` in `src/conveyor_trace.c`, `host/trace_correlate.py`.
+- Your service in a native QNX server, driven through five IPC fault cases: `src/ipc_server.c`, `src/ipc_check.c`, `cmake/faultlab_services.cmake`.
+- Cross-compilation with QNX SDP 8.0 `qcc` for x86_64 and aarch64le: `cmake/qnx-x86_64.cmake`, `cmake/qnx-aarch64le.cmake`, `scripts/build.ps1`.
+- Output from the target: every run in `evidence/featured/` keeps `target.txt` (the target's own `uname`: QNX 8.0.0 x86_64) and `manifest.json` (SHA-256 of each deployed binary).
+- Demonstration: in the video, a live run on the QNX 8 VM (0:29) and `pidin` on the target showing the controller REPLY-blocked on the stopped sensor (1:15); 21 recorded QNX runs in the hosted replay.
 
 ## Challenges we ran into
 
@@ -72,8 +104,9 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
 
 ## Accomplishments that we're proud of
 
-- **39 of 39 expected outcomes** in three repeats of a 13-scenario matrix, and **72 of 72** across
-  three sessions on one identical build.
+- **91 of 91 expected outcomes in one uninterrupted 31.5-minute session** (seven repeats of the
+  13-scenario matrix), and **174 of 175 runs** across every session on one build; the exception is a
+  VM freeze caused by heavy work on the host, which FaultLab refused as INCONCLUSIVE.
 - **30,013 bounded calls in 20 no-fault runs with zero false stops**, with every platform stall still
   measured.
 - **Faults that cannot be faked:** a baseline counts as an expected failure only when exactly its
@@ -96,7 +129,13 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
 - Running the same matrix on a Raspberry Pi 5 to compare bare-metal and virtualized timing.
 - Fault plans for multi-service chains.
 
-## AI assistance
+## AI in FaultLab
+
+FaultLab has an optional AI explainer for a saved run, designed so the model cannot misstate the
+evidence. It never writes a number or a verdict: it writes placeholders, FaultLab fills them from the
+run's report, and any reply containing its own digits, number words or verdict words is rejected. It
+cannot change a result. It is off by default, sends nothing without consent, and needs your own
+Anthropic API key, so we have tested it only with a stand-in client; no reported result uses it.
 
 Codex and Claude Code helped build FaultLab; the README lists who did what. Claude Code also
 produced the demo video: it recorded the real workbench in a scripted browser, synthesized the
