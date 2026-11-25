@@ -1,6 +1,6 @@
 """Optional, advisory AI explanation of a saved FaultLab run.
 
-The AI writes the words; FaultLab writes every number and every verdict word.
+The AI writes prose; FaultLab fills validated fact and verdict placeholders.
 
 - The model sees a facts table built from the evaluator's report and the run's
   fault plan. PIDs, addresses, paths and host names are left out.
@@ -8,7 +8,7 @@ The AI writes the words; FaultLab writes every number and every verdict word.
   as {{check:NAME}} and the run verdict as {{verdict}}.
 - FaultLab substitutes the real values. The whole explanation is rejected if,
   outside a placeholder, it contains:
-  - a digit or a number word;
+  - a digit or a recognized number word;
   - a verdict word (pass, fail, inconclusive and their forms);
   - an unknown placeholder.
 - The verdict shown next to an explanation always comes from the report. An
@@ -71,7 +71,7 @@ Output rules. These are strict; an answer that breaks any rule is discarded.
 PLACEHOLDER = re.compile(r"\{\{\s*(fact|check|verdict)\s*(?::\s*([^{}]+?))?\s*\}\}")
 LEFTOVER = re.compile(r"\{\{|\}\}")
 NUMBER_WORDS = re.compile(
-    r"\b(zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+    r"\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
     r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
     r"hundreds?|thousands?|millions?|billions?|dozens?|percent|twice|thrice|half)\b",
     re.IGNORECASE)
@@ -140,7 +140,7 @@ def build_facts(report, config):
     facts = {}
     _flatten("metrics", report.get("metrics", {}), facts)
     plan = {}
-    for key, value in (config or {}).items():
+    for key, value in (config if isinstance(config, dict) else {}).items():
         if key in PLAN_KEYS:
             plan[key] = value
         elif key in {"contract", "service_contract"} and isinstance(value, dict):
@@ -221,7 +221,7 @@ def validate(answer, table):
         raise ExplainError("Explanation rejected: wrong number of points.")
     if not isinstance(steps, list) or len(steps) > MAX_NEXT_STEPS:
         raise ExplainError("Explanation rejected: too many next steps.")
-    if len(answer["summary"]) > MAX_SUMMARY or any(not isinstance(p, str) or len(p) > MAX_ITEM for p in points + steps):
+    if not isinstance(answer["summary"], str) or len(answer["summary"]) > MAX_SUMMARY or any(not isinstance(p, str) or len(p) > MAX_ITEM for p in points + steps):
         raise ExplainError("Explanation rejected: text too long.")
     segments = {"summary": render_segments(answer["summary"], table),
                 "points": [render_segments(p, table) for p in points],
@@ -319,8 +319,16 @@ def cached(directory, report, config):
         saved = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+    if not isinstance(saved, dict):
+        return None
     table = build_facts(report, config)
     if saved.get("report_sha256") != _digest(report) or saved.get("prompt_sha256") != _digest([MODEL, SYSTEM, SCHEMA, prompt_for(table)]):
+        return None
+    try:
+        # Reconstruct display values from the validated template and current facts;
+        # cached rendered prose is not an independent source of measurements.
+        saved.update(validate(saved.get("template"), table))
+    except ExplainError:
         return None
     saved["verdict"] = report["verdict"]   # always the evaluator's, never the stored copy
     return saved

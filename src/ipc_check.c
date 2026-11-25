@@ -214,8 +214,10 @@ int main(int argc, char **argv)
     }
     struct statvfs storage;
     if (statvfs("/data/home/root/faultlab", &storage) != 0 ||
-        (uint64_t)storage.f_bavail * storage.f_frsize < 4 * UINT64_C(1024) * 1024) {
-        fprintf(stderr, "At least 4 MiB guest space required; archive completed evidence first\n");
+        (uint64_t)storage.f_bavail * storage.f_frsize < 4 * UINT64_C(1024) * 1024 ||
+        storage.f_favail < 16) {
+        fprintf(stderr, "At least 4 MiB guest space required; archive completed evidence first"
+                        " (also requires 16 free file entries)\n");
         close(lock); return 2;
     }
     struct sigaction action = {0};

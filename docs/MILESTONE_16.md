@@ -2,6 +2,11 @@
 
 Recorded November 9, 2026 (UTC) on the development machine and VM (QNX 8.0.0 x86_64).
 
+Final-audit clarification: the explainer rejects digits and recognized number
+words outside placeholders; this is a token check, not a guarantee that its prose
+contains no unsupported claim. The current submission draft omits the earlier
+ISO 26262 citation mentioned in this historical milestone.
+
 ## What changed
 
 - **Optional AI explainer** (`host/explain.py`, workbench panel). Claude writes the prose,

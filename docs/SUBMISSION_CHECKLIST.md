@@ -1,6 +1,6 @@
 # Submission checklist — Ansh Patel, solo
 
-Rules checked November 8, 2026. This checklist is a preparation record, not a
+Rules checked November 13, 2026 (America/Chicago). This checklist is a preparation record, not a
 claim that an entry has been submitted or that personal eligibility is verified.
 
 ## Official requirements
@@ -27,13 +27,15 @@ Source: [official rules](https://qnx.devpost.com/rules). Recheck before submissi
 - [x] Source-package creation and verification workflow.
 - [x] Review-packet builder validates selected evidence and preserves its hashes.
 - [x] Thirteen saved-evidence checks in real Chrome, with inspected desktop/narrow
-  screenshots; all 70 frontend regression tests pass (Milestone 13).
+  screenshots; all 99 frontend regression tests pass (see `FINAL_AUDIT.md`).
 - [x] Silent saved-evidence rehearsal captured: 56.04 seconds at 1920×1080.
   See `artifacts/browser-review-20261108/rehearsal/WATCH.html` in the development
   checkout. This does not complete the narrated submission-video requirement.
 
 ## Before recording
 
+- [ ] Resolve the nominal-motion and CPU-load failures in [the final audit](FINAL_AUDIT.md),
+  restore the QNX VM, and complete the pending live controls on the final build.
 - [ ] Complete the relevant human browser checks in `BROWSER_CHECKLIST.md`.
 - [ ] Rehearse the matched comparison, crash/rearm, temperature defect and trace views.
 - [ ] Capture a new live QNX run, with its actual run ID and final report visible.

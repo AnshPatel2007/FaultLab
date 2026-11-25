@@ -132,8 +132,8 @@ highlighted values. Otherwise skip that shot and its sentence. End on the actual
 repository URL only after it exists.
 
 > One mostly idle host session accepted all 90 expected outcomes, including nine
-> intentional baseline failures. An optional Claude summary explains a run, but every
-> number in it is inserted by FaultLab, and it cannot change a verdict. This is a
+> intentional baseline failures. An optional Claude summary explains a run, with
+> highlighted measurements supplied by FaultLab; it cannot change a verdict. This is a
 > simulated plant and measured VM timing, not a safety guarantee.
 
 ## Verify the finished recording

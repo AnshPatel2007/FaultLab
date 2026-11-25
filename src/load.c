@@ -52,15 +52,23 @@ int main(int argc, char **argv)
             cv_emit(&ctx, CV_LOAD_BEGIN, cpu, (int64_t)cpu_start, (int64_t)end, mask);
             volatile uint64_t value = cpu + 1;
             uint64_t iterations = 0, next_sample = wall_start + 250 * CV_MS;
+            uint64_t next_control = wall_start;
             int cancelled = 0;
             while (!cv_stopping && cv_now() < end) {
                 for (unsigned batch = 0; batch < 4096; ++batch) { value = value * UINT64_C(6364136223846793005) + 1; }
                 iterations += 4096;
-                struct cv_command_record command;
-                const int got = cv_command_read(&command);
-                if (got < 0) { result = 2; cancelled = 1; break; }
-                if (got > 0) { cancelled = 1; if (command.kind != CV_SHUTDOWN) { result = 2; } break; }
                 const uint64_t now = cv_now();
+                /* Even an O_NONBLOCK pipe read uses resource-manager IPC on QNX.
+                 * Poll at the control cadence so this remains CPU pressure, rather
+                 * than a tight IPC benchmark. Signals and the outer watchdog still
+                 * bound cleanup; the time limit is checked on every compute batch. */
+                if (now >= next_control) {
+                    struct cv_command_record command;
+                    const int got = cv_command_read(&command);
+                    if (got < 0) { result = 2; cancelled = 1; break; }
+                    if (got > 0) { cancelled = 1; if (command.kind != CV_SHUTDOWN) { result = 2; } break; }
+                    next_control = now + CV_PERIOD;
+                }
                 if (now >= next_sample) {
                     const uint64_t used = cpu_now();
                     if (used == UINT64_MAX || used < cpu_start) { result = 2; break; }

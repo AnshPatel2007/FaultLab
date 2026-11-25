@@ -62,8 +62,9 @@ its screenshots reviewed. The live run, started from the browser, used the
 - **CPU pressure** (`conveyor-20261109T031623539Z-72243499`) FAILS the `cpu_pressure`
   check, as recorded in Milestone 14. Each priority-5 worker received about 19% of a CPU,
   while the control loop stayed within budget (12.7 ms). `hogs` showed the guest otherwise
-  idle, so the shortfall comes from host or VMware scheduling. Restart the VM, and keep the
-  host free of memory pressure, before re-qualifying.
+  idle. Host or VMware scheduling is a hypothesis, not an isolated cause; a shared
+  implementation or measurement defect has not been ruled out. Re-qualify before
+  presenting this scenario as reliable on the current environment.
 
 ## Workbench, browser and software checks
 

@@ -243,7 +243,8 @@ async function main() {
   await check('Storage gate, clean browser runtime, and no native mutation',async()=>{
     if(report.target.start_allowed===false) {
       assert.equal(await page.locator('#run-button').isDisabled(),true);
-      assert.match(await page.locator('#run-help').innerText(),/storage|space|unavailable/i);
+      const reason = await page.locator('#run-help').innerText();
+      assert.match(reason, report.target.state === 'offline' ? /start the QNX VM/i : /storage|space|unavailable/i);
     }
     assert.deepEqual(report.page_errors,[]);assert.deepEqual(report.console_errors,[]);
     assert.deepEqual(report.blocked_mutations,[]);

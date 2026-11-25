@@ -29,9 +29,9 @@ experiment. Aborted evidence is INCONCLUSIVE. Saved runs are visibly marked
 
 Choose **IPC request/reply service** to run 1 through 20 iterations of its five
 native cases. Select **Increment service**, or **Temperature alarm** with at least
-3 iterations to cover all inputs. That view displays final measured RPC durations, response errors,
+4 iterations to cover all inputs. That view displays final measured RPC durations, response errors,
 owned process exits, and contract results after retrieval. It provides its own
-saved-evidence view and exports. Motion, replay, and rearm/abort controls apply
+saved-evidence replay and exports. Motion and rearm/abort controls apply
 to conveyor experiments. Both fixtures share one active-run slot.
 
 The workbench binds only to loopback and uses the existing dedicated SSH key.
@@ -72,7 +72,7 @@ Optional commands:
 .\scripts\compare-stall.ps1 -Hook before -TargetAddress 192.168.209.128 -NoBuild
 .\scripts\preflight.ps1
 .\scripts\run-service.ps1 -Iterations 5
-.\scripts\run-service.ps1 -Service temperature-alarm-v1 -Iterations 3
+.\scripts\run-service.ps1 -Service temperature-alarm-v2 -Iterations 4
 .\scripts\trace-smoke.ps1
 ```
 
@@ -146,7 +146,9 @@ the runner logged that the device could not attach.
   - a click at that point reached QNX at 11.8 s and was accepted;
   - before this fix, the same click arrived after 15 s and was lost.
 
-  For a guaranteed rearm, schedule it in the run form, or use an earlier or shorter fault plan.
+  To deliver a rearm request independently of browser lag, schedule it in the run form.
+  The controller still requires fresh samples and successful recovery before accepting it.
+  An earlier or shorter fault plan gives more time for a manual request.
 
 ### `/dev/faultlab`: the run as a QNX resource manager
 
@@ -325,12 +327,18 @@ The helper refuses active runs and verifies SHA-256 for status, configuration,
 events, and runner log before accepting a host acknowledgement. It removes only
 the guest `events.jsonl` and `runner.log`, leaving status, configuration, and a
 receipt. It never recursively deletes directories or removes deployed binaries.
-The native runner refuses a new experiment with less than 4 MiB guest free space.
+Deployment requires 8 MiB and 32 free file entries; native launch requires
+4 MiB and 16 free file entries after upload. Inspect `df -g /data` as well as
+`df -k /data`; free bytes alone do not establish capacity.
 
-After retention, replay the local archive rather than fetching removed guest
-logs. `host/evaluate.py artifacts/retained/<run-id>` evaluates the raw archive;
-its original report, manifest and target metadata remain in the original host
-artifact directory (lifecycle artifacts are nested under their batch directory).
+After retention, use the complete original host directory,
+`host/evaluate.py artifacts/<run-id>`, rather than fetching removed guest logs.
+Its report, manifest, transfer record and target metadata remain there (lifecycle
+artifacts are nested under their batch directory). Conveyor raw archives can also
+be evaluated with `host/evaluate.py artifacts/retained/<run-id>`. A retained raw
+service archive contains only status, configuration, events and the runner log;
+it omits the required `transport.json`, so evaluating that copy alone is
+INCONCLUSIVE even when the original complete service directory passes.
 An interrupted retirement can leave a receipt and one or both guest logs; it is
 safe but requires review rather than deleting additional files automatically.
 
@@ -423,16 +431,18 @@ you press the button. The request goes from `host/explain.py`:
   Server-side fallbacks are enabled (`fallbacks: "default"`), so a request the model
   declines can be retried on Anthropic's recommended fallback model. The panel says
   when that happened.
-- **Numbers and verdicts come only from FaultLab.** Claude must cite values as
+- **Cited values and verdicts come from FaultLab.** Claude must cite values as
   `{{fact:KEY}}`, contract results as `{{check:NAME}}`, and the run verdict as `{{verdict}}`.
   FaultLab substitutes the real values and highlights them in the panel. The whole
   answer is rejected, and nothing is saved, if Claude's own text contains any of these:
-  - a digit or a number word;
+  - a digit or a recognized number word;
   - a verdict verb (pass, failed, inconclusive…);
   - an unknown placeholder.
 - **The verdict cannot change.** The verdict badge and the report never read the explanation.
   A cached `explanation.json` is reused only for the identical report and prompt, and its
   stored verdict is ignored in favour of the report's.
+- **Prose still needs review.** Token validation reduces unsupported measurements;
+  it does not prove that every sentence or causal explanation is correct.
 - **Failures are explicit.** Missing package, missing credentials, a refusal, a cut-off
   answer or a rejected template are shown as "No explanation: …". The report is unaffected.
 
@@ -493,9 +503,10 @@ decimal strings; the workbench subtracts them with BigInt before converting rela
 Realtime producers write fixed-size nonblocking events; dropped records or
 missing final records invalidate evidence. The runner formats JSON at priority 20.
 
-The trace command separately saves a bounded `.kev` file, decoded text, and a
-manifest. It proves capture/decoding capability; it does not yet correlate trace
-events with application contracts. Capture is limited to one second and 2 MiB.
+The separate `trace-smoke.ps1` command saves a bounded `.kev` file, decoded text,
+and a manifest. This smoke capture is limited to one second and 2 MiB.
+Conveyor `-DiagnosticTrace` runs additionally correlate kernel states and
+application event identities; see [Milestone 11](MILESTONE_11.md).
 
 | Path | Purpose |
 | --- | --- |
@@ -518,7 +529,7 @@ events with application contracts. Capture is limited to one second and 2 MiB.
 | `cmake/qnx-x86_64.cmake` | Windows QNX cross-compilation configuration |
 | `scripts/` | Build, SSH deployment, preflight, and trace capture |
 | `tests/` | Evaluator negative cases and actual-target lifecycle checks |
-| `docs/MILESTONE_1.md` through `docs/MILESTONE_13.md` | Recorded validation, run IDs, and limitations |
+| `docs/MILESTONE_1.md` through `docs/MILESTONE_17.md`, `docs/FINAL_AUDIT.md` | Recorded validation, run IDs, and limitations |
 
 Generated binaries, runs, local provisioning files, and traces are ignored by Git.
 Guest files are kept under `/data/home/root/faultlab/`; the current data partition
@@ -579,7 +590,7 @@ interaction review, actual mid-run storage exhaustion, broader network/VM failur
 testing, independent-machine reproduction and the final demo/submission remain.
 Use verified retention before longer target batches.
 
-The local review packet now contains eight selected native runs, source, reports,
+The local review packet now contains fourteen selected native runs, source, reports,
 kernel diagnostics, the solo-entry draft and a timed recording script. It is
 ready for review; a finished video and public submission are still pending.
 See [Milestone 12](MILESTONE_12.md). On the development checkout with the
@@ -628,9 +639,13 @@ Saved runs support **Inspect fault** at one-tenth speed and a synchronized
 baseline/hardened comparison. See [scenario visuals and the verified example
 pair](SCENARIO_VISUALS.md). Refresh the browser with Ctrl+F5 to load the update.
 
-The latest full repeatability session passed all 90 expected outcomes across
+The historical November 7 repeatability session passed all 90 expected outcomes across
 31.22 minutes on a mostly idle host, with unchanged timing limits. Earlier tests
 exposed intermittent conveyor cycle-budget violations under different host
 conditions; their cause remains unisolated and their evidence is preserved.
 See [Milestone 8](MILESTONE_8.md) for the complete session records
 and [the browser checklist](BROWSER_CHECKLIST.md) for pending visual review.
+The subsequent [final audit](FINAL_AUDIT.md) found only 9 of 13 expected native
+outcomes; nominal-motion and CPU-load failures remain unresolved. Use that audit
+for current readiness, rather than treating the historical session as qualification
+of the current revision.

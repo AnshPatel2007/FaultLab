@@ -22,6 +22,7 @@ $remote = "/data/home/root/faultlab/preflight/$runId"
 $artifactDirectory = Join-Path $ProjectRoot "artifacts\$runId"
 New-Item -ItemType Directory -Path $artifactDirectory -Force | Out-Null
 
+Assert-QnxDeploymentStorage $ssh $sshOptions $destination
 $identity = & $ssh @sshOptions $destination 'uname -a; use -i /proc/boot/procnto-smp-instr; pidin info'
 if ($LASTEXITCODE -ne 0) { throw 'SSH preflight failed' }
 $identity | Set-Content -LiteralPath (Join-Path $artifactDirectory 'target.txt') -Encoding UTF8

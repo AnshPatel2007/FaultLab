@@ -102,6 +102,36 @@ class WorkbenchTests(unittest.TestCase):
         (self.directory/"events.jsonl").unlink()
         self.assertEqual(self.app.report("fixture")["verdict"], "INCONCLUSIVE")
 
+    def test_nonobject_config_displays_inconclusive_without_changing_evidence(self):
+        path = self.directory/'config.json'
+        for value in ([], None, "invalid", 1, True):
+            with self.subTest(value=value):
+                raw = json.dumps(value)
+                path.write_text(raw)
+                detail = self.app.run_detail('fixture')
+                self.assertEqual(detail['config'], {})
+                self.assertEqual(detail['report']['verdict'], 'INCONCLUSIVE')
+                self.assertFalse(detail['trace_available'])
+                self.assertFalse(detail['controls_available'])
+                self.assertEqual(path.read_text(), raw)
+
+    def test_nonobject_status_never_enables_live_controls(self):
+        for live in (False, True):
+            self.app.active = 'fixture' if live else None
+            path = self.directory/('live-status.json' if live else 'status.json')
+            for value in ([], None, "invalid", 1, True):
+                with self.subTest(live=live, value=value):
+                    raw = json.dumps(value)
+                    path.write_text(raw)
+                    detail = self.app.run_detail('fixture')
+                    self.assertEqual(detail['status'], {})
+                    self.assertFalse(detail['controls_available'])
+                    if live:
+                        self.assertIsNone(detail['report'])
+                    else:
+                        self.assertEqual(detail['report']['verdict'], 'INCONCLUSIVE')
+                    self.assertEqual(path.read_text(), raw)
+
     def test_traversal_and_arbitrary_controls_refused(self):
         for run_id in ("../fixture", "fixture;id", "/tmp/fixture", "a"*81):
             with self.assertRaises(RequestError): self.app.directory(run_id)
@@ -293,6 +323,24 @@ class HttpTests(unittest.TestCase):
     def test_no_filesystem_or_arbitrary_command_route(self):
         for path in ('/api/run-command','/.ssh/key','/../host/workbench.py'):
             self.assertEqual(self.request(path)[0],404)
+
+    def test_nonobject_config_returns_inconclusive_detail_instead_of_http_500(self):
+        directory = self.app.artifacts/'malformed-detail'
+        directory.mkdir()
+        (directory/'config.json').write_text('[]')
+        code, detail = self.request('/api/runs/malformed-detail')
+        self.assertEqual(code, 200)
+        self.assertEqual(detail['config'], {})
+        self.assertEqual(detail['report']['verdict'], 'INCONCLUSIVE')
+        self.assertFalse(detail['controls_available'])
+        self.assertEqual(self.request('/api/runs/malformed-detail/trace-report.json')[0], 404)
+        connection = http.client.HTTPConnection('127.0.0.1', self.port, timeout=5)
+        connection.request('GET', '/api/runs/malformed-detail/report.html')
+        response = connection.getresponse()
+        page = response.read().decode()
+        connection.close()
+        self.assertEqual(response.status, 200)
+        self.assertIn('INCONCLUSIVE', page)
 
     def test_trace_routes_require_saved_diagnostic_config_and_escape_html(self):
         directory=self.app.artifacts/'trace-http';directory.mkdir()

@@ -21,11 +21,15 @@ int statvfs(const char *path, struct statvfs *buffer)
         errno = EIO;
         return -1;
     }
-    if (strcmp(mode, "3mib") != 0) { errno = EINVAL; return -1; }
+    const int low_bytes = strcmp(mode, "3mib") == 0;
+    const int low_files = strcmp(mode, "no-files") == 0;
+    if (!low_bytes && !low_files) { errno = EINVAL; return -1; }
     memset(buffer, 0, sizeof(*buffer));
     buffer->f_bsize = buffer->f_frsize = 1024;
     buffer->f_blocks = 64 * 1024;
-    buffer->f_bfree = buffer->f_bavail = 3 * 1024;
-    fprintf(stderr, "FAULTLAB_TEST statvfs 3 MiB injected\n");
+    buffer->f_bfree = buffer->f_bavail = (low_bytes ? 3 : 32) * 1024;
+    buffer->f_files = 3072;
+    buffer->f_ffree = buffer->f_favail = low_files ? 0 : 1024;
+    fprintf(stderr, "FAULTLAB_TEST statvfs %s injected\n", low_files ? "no file entries" : "3 MiB");
     return 0;
 }

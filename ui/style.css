@@ -88,7 +88,6 @@ input[type=number]{width:100%;padding:10px 9px;background:#f8faf5;border:1px sol
 .ipc-track.reply-blocked .ipc-token{fill:#b07327;transform:translateX(268px)}
 .ipc-track.lost .ipc-token{fill:var(--red)}
 .ipc-track.send-blocked .ipc-token,.ipc-track.reply-blocked .ipc-token{animation:ipc-wait 1s ease-in-out infinite alternate}
-.ipc-track.still .ipc-token{animation-play-state:paused}
 @keyframes ipc-loop{0%,8%{transform:translateX(0)}45%,55%{transform:translateX(268px)}92%,100%{transform:translateX(0)}}
 @keyframes ipc-timeout{0%,8%{transform:translateX(0);fill:#177452}40%,62%{transform:translateX(268px);fill:#b07327}88%,100%{transform:translateX(0);fill:#b63b36}}
 @keyframes ipc-wait{from{opacity:1}to{opacity:.45}}
@@ -139,6 +138,7 @@ body.focus .comparison-measure{font-size:13px}
 /* Slow-reply sensor and message token: out, held inside the sensor, back late */
 .ipc-node.slow{border:2px dashed #b07327;background:#fff7e9;padding:15px}
 .ipc-track.slow .ipc-token{fill:#b07327;transform:translateX(268px);animation:ipc-slow 2s ease-in-out infinite}
+.ipc-track.still .ipc-token{animation-play-state:paused}
 @keyframes ipc-slow{0%,6%{transform:translateX(0);fill:#177452}30%{transform:translateX(268px);fill:#177452}36%,74%{transform:translateX(268px);fill:#b07327}96%,100%{transform:translateX(0);fill:#b07327}}
 .race-status.running{color:#4d6858}
 /* Sensor legend: the meaning that applies right now is bold; the others are dimmed */

@@ -3,6 +3,11 @@
 By Ansh Patel, solo developer. FaultLab is a QNX fault-testing workbench; the
 conveyor is a simulated plant that makes measured consequences visible.
 
+Read the [November 13 final audit](FINAL_AUDIT.md) alongside the selected examples.
+The fresh native matrix met 9 of 13 expected outcomes, and a later no-fault run and
+CPU-load run still failed. Historical examples demonstrate implemented capabilities;
+consistent current live-demo operation remains unresolved. Public submission is pending.
+
 ## Without a QNX setup
 
 Extract the review packet and open **START_HERE.html**. It works offline. It

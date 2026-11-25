@@ -80,6 +80,7 @@ if (-not $FetchRunId) {
         $spaceMatch = [regex]::Match(($traceSpace -join "`n"), '(?m)^\S+\s+\d+\s+\d+\s+(\d+)\s+')
         if (-not $spaceMatch.Success -or [long]$spaceMatch.Groups[1].Value -lt 8192) { throw 'Diagnostic capture requires at least 8 MiB free on /data.' }
     }
+    Assert-QnxDeploymentStorage $ssh $sshOptions $destination
     $identity = & $ssh @sshOptions $destination 'uname -a; use -i /proc/boot/procnto-smp-instr; pidin info'
     if ($LASTEXITCODE -ne 0) { throw 'Target identity check failed' }
     $identity | Set-Content -LiteralPath (Join-Path $artifactDirectory 'target.txt') -Encoding UTF8

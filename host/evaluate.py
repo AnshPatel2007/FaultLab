@@ -322,6 +322,11 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
         if config["hook"] not in {"before", "after", "none", "crash", "cpu", "delay"} or config["duration_ms"] != 15000:
             raise ValueError("Unsupported milestone scenario")
         fault_ms, _, _ = fault_plan(config)
+        for field, minimum, maximum in (("valid_samples", 1, 2**31 - 1), ("rearm_ms", 0, 14999),
+                                        ("speed_um_s", 1, 2**63 - 1)):
+            value = config.get(field, 0) if field == "rearm_ms" else config[field]
+            if type(value) is not int or not minimum <= value <= maximum:
+                raise ValueError(f"Invalid configuration field {field}")
         crash = config["hook"] == "crash"
         loaded = config["hook"] == "cpu"
         if loaded and (type(config["configured_cpus"]) is not int or not 1 <= config["configured_cpus"] <= 4 or
@@ -565,6 +570,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
 def evaluate_directory(directory: Path) -> dict:
     try:
         config = json.loads((directory / "config.json").read_text(encoding="utf-8-sig"))
+        if not isinstance(config, dict):
+            raise ValueError("Configuration must be an object")
         if isinstance(config, dict) and config.get("fixture") == "ipc-service-v1":
             from service import evaluate_directory as evaluate_service
             return evaluate_service(directory)

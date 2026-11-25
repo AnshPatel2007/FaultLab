@@ -81,7 +81,9 @@ features or enable nested virtualization for FaultLab.
 Use **2 vCPUs, 1 GiB RAM and NAT**, matching the tested VM. The normal run path
 needs no guest graphical desktop. Wait for the QNX shell and an IPv4 address;
 the tested host sometimes needed several minutes after a cold power-on.
-Ensure `/data` has at least **8 MiB free** before new runs. More space is useful
+Ensure `/data` has at least **8 MiB and 32 file entries free** before new runs.
+Check both `df -k /data` and `df -g /data`: QNX6 can exhaust file entries
+even while free bytes remain. More space is useful
 for repeated evidence collection; this project never silently discards evidence.
 
 Generate a dedicated ED25519 login key on the new host, outside the checkout:
@@ -142,10 +144,10 @@ the real build below checks that separately.
 .\scripts\build.ps1 -SdpPath $sdp -CMakePath $cmake -NinjaPath $ninja
 .\scripts\run-service.ps1 -NoBuild -SdpPath $sdp -TargetAddress $targetAddress `
     -KeyPath $loginKey -KnownHostsPath $trustedHosts -PythonPath $python `
-    -Service temperature-alarm-v1 -Iterations 3
+    -Service temperature-alarm-v2 -Iterations 4
 ```
 
-Expected: 15 measured native cases, a PASS report and no leftover owned service
+Expected: 20 measured native cases, a PASS report and no leftover owned service
 processes. Each run gets its own ID and HTML/JSON/JUnit reports. If it fails,
 retain the report and inspect the failed check or `runner.log`; do not relax a
 contract to make the result pass. See [service integration](SERVICE_INTEGRATION.md).
@@ -181,7 +183,7 @@ In another PowerShell window, from the same source directory:
 
 ```powershell
 & $python -m unittest discover -s tests -p 'test_*.py'
-& 'C:\Program Files\nodejs\node.exe' --test tests/ui-model.test.cjs tests/ui-motion.test.cjs tests/ui-playback.test.cjs tests/ui-service.test.cjs tests/ui-scenario.test.cjs
+& 'C:\Program Files\nodejs\node.exe' --test tests/ui-model.test.cjs tests/ui-motion.test.cjs tests/ui-playback.test.cjs tests/ui-service.test.cjs tests/ui-scenario.test.cjs tests/ui-compare.test.cjs tests/ui-service-visuals.test.cjs
 ```
 
 Host tests use temporary directories and constructed evidence. Frontend tests

@@ -15,7 +15,8 @@ function setView(comparison){$('experiment-view').hidden=comparison;$('compariso
 function fixtureChanged(){const service=$('fixture').value===S.fixture;$('conveyor-options').hidden=service;$('service-options').hidden=!service;$('service-iterations').disabled=!service;$('service-implementation').disabled=!service;scenarioChanged();serviceIterationsChanged();}
 function serviceIterationsChanged(){const service=S.services[$('service-implementation').value];if(!service){text('service-description','No launchable service is registered.');return;}$('service-iterations').min=service.minimum;text('service-description',service.detail);const count=Number($('service-iterations').value);text('service-run-spec',Number.isInteger(count)&&count>=service.minimum&&count<=20?`${count*5} cases. Independent watchdog: ${2+2*count} seconds. Results arrive after retrieval.`:`Choose ${service.minimum} through 20 iterations to cover every input.`);}
 function conveyorPlan(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value);if(!scenario?.timed)return null;return S.faultPlan(scenario.hook,$('fault-at').value,scenario.hook==='crash'?3:$('fault-duration').value,$('reply-delay').value);}
-function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value),hook=scenario?.hook;text('scenario-detail',scenario?.detail||'');const supported=scenario&&!['none','cpu'].includes(hook);$('scheduled-rearm').disabled=!supported;if(!supported)$('scheduled-rearm').checked=false;
+function scenarioChanged(){const scenario=state.scenarios.find(s=>s.id===$('scenario').value),hook=scenario?.hook,service=$('fixture').value===S.fixture;text('scenario-detail',scenario?.detail||'');const supported=scenario&&!['none','cpu'].includes(hook);$('scheduled-rearm').disabled=service||!supported;if(!supported)$('scheduled-rearm').checked=false;
+  for(const [id,enabled] of [['scenario',true],['profile',true],['fault-at',scenario?.timed],['fault-duration',scenario?.timed&&hook!=='crash'],['reply-delay',scenario?.timed&&hook==='delay']])$(id).disabled=service||!enabled;
   $('fault-plan').hidden=!scenario?.timed;$('fault-duration-label').hidden=hook==='crash';$('reply-delay-label').hidden=hook!=='delay';
   let plan=null,error='';try{plan=conveyorPlan();}catch(e){error=e.message;}
   const s=ms=>(ms/1000).toFixed(1);
@@ -136,6 +137,7 @@ function drawServiceFrame(t){
 }
 function selectServiceCase(row){
   cancelAnimationFrame(svcReplay.frame);svcReplay.story=S.caseStory(row);svcReplay.key=serviceKey(row);
+  $('svc-replay').disabled=false;
   text('svc-replay-title',`${row.title} · iteration ${row.iteration} · ${row.request}`);
   text('svc-server-pid',row.server_pid?`PID ${row.server_pid}`:'PID unmeasured');
   drawServiceFrame(reducedMotion.matches?S.replayDuration(svcReplay.story):0);
@@ -154,7 +156,12 @@ function prepareServiceReplay(view,d){
   const row=view.rows.find(r=>r.measured_verdict==='FAIL')||view.rows.find(r=>r.case==='reply_blocked_timeout')||view.rows[0];
   svcReplay.run=d.run_id;
   if(!row){
+    cancelAnimationFrame(svcReplay.frame);svcReplay.frame=null;
     svcReplay.story=null;svcReplay.key=null;text('svc-replay-title','No recorded case yet');
+    $('svc-replay').disabled=true;
+    text('svc-clock','Unmeasured');text('svc-server-pid','PID unmeasured');
+    text('svc-client-state','Awaiting evidence');text('svc-server-state','Awaiting evidence');
+    $('svc-server-box').setAttribute('class','svc-box');$('svc-door').setAttribute('class','svc-door');
     text('svc-caption','Cases can be replayed once final evidence is collected.');
     $('svc-token').setAttribute('visibility','hidden');$('svc-late').setAttribute('visibility','hidden');$('svc-timer').setAttribute('visibility','hidden');
     return;
@@ -364,7 +371,7 @@ function renderChart(obs){const chart=$('timing-chart');chart.replaceChildren();
   for(const [role,color] of [['plant','#608cac'],['controller','#288966']]){const ticks=obs.ticks.filter(e=>e.role===role);if(ticks.length)chart.append(svg('polyline',{points:ticks.map(e=>`${x(M.relativeMs(e,obs.start)).toFixed(1)},${y(M.nsMs(e.a)).toFixed(1)}`).join(' '),fill:'none',stroke:color,'stroke-width':1.3}));}
   const timing=state.detail?.report?.metrics?.controller_timing?.all;text('timing-summary',timing?`Controller p50 ${M.metricText(timing.p50_ns)} · p99 ${M.metricText(timing.p99_ns)} · ${timing.samples} ticks · ${timing.missed_periods} additional whole periods`:'Observed gaps only. Final statistics appear after evidence retrieval.');
 }
-function stopReplay(){state.playing=false;text('play-replay','▶ Replay');}
+function stopReplay(){state.playing=false;text('play-replay','▶ Replay');if(state.detail&&state.detail.mode!=='live'&&!S.isService(state.detail))renderScenario(displayPosition());}
 let lastFrame=0;
 function scheduleAnimation(){if(state.animation==null&&state.detail&&!S.isService(state.detail)&&(state.detail.mode==='live'||state.playing))state.animation=requestAnimationFrame(animationFrame);}
 function animationFrame(now){
@@ -404,7 +411,7 @@ function renderScenario(position){
   $('scene-summary').className=`scene-summary ${state.detail.state==='NOT_STARTED'?'warning':view.tone}`;
   text('scene-boundary',faulted?`${view.request} · ${view.reply}`:config.hook==='cpu'?
     (view.workers.length?view.workers.map(w=>`CPU ${w.cpu}: ${w.state}${w.cpuMs==null?'':` · ${(w.cpuMs/1000).toFixed(2)} s CPU`}`).join(' | '):'CPU workers have not started yet'):
-    config.hook==='none'?'Control run · no scheduled stop':'Timed fault at 5 s · parcel position is illustrative');
+    config.hook==='none'?'Control run · no scheduled stop':`Timed fault at ${faultAt} · parcel position is illustrative`);
   text('scene-brake',!frame.sample?'NO MEASUREMENTS':complete?'FINAL FRAME':frame.speedUmS===0?'BELT STOPPED':frame.sample.event==='brake_applied'||frame.sample.event==='plant_state'&&Number(frame.sample.c)===1?'BRAKING':'BELT MOVING →');
   $('scene-brake').setAttribute('fill',frame.speedUmS===0?'#9b5925':'#177452');
   $('scenario-story').className=`panel scenario-story ${view.tone}`;
@@ -425,7 +432,8 @@ function renderScenario(position){
   text('sensor-label',view.sensorState==='stalled'?'SERVICE PAUSED':view.sensorState==='slow'?`SERVICE SLOW · +${(view.measuredDelayMs??view.requestedDelayMs).toFixed(1)} ms`:view.sensorState==='crashed'?'SERVICE LOST':view.replaced?`NEW SERVICE · GEN ${view.generation}`:'SENSOR SERVICE');
   // Schematic message token: parked at the channel (SEND-blocked) or inside the sensor
   // (REPLY-blocked); it animates only while replay is playing or the run is live.
-  const token=M.ipcToken(view),moving=state.detail.mode==='live'||state.playing;
+  const token=M.ipcToken(view),moving=!document.hidden&&!$('experiment-view').hidden&&
+    (state.detail.mode==='live'?!telemetryStale(performance.now())&&state.livePlayback?.ready&&state.livePlayback.position<state.livePlayback.latest:state.playing);
   text('ipc-token-label',token.label);$('ipc-token-label').className=`ipc-token-label ${token.tone}`;
   $('ipc-track').setAttribute('class',`ipc-track ${token.mode} ${token.tone}${moving&&!reducedMotion.matches?'':' still'}`);
   $('ipc-track').setAttribute('visibility',token.mode==='hidden'?'hidden':'visible');

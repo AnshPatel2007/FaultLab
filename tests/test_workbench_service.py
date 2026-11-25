@@ -103,7 +103,7 @@ class ServiceWorkbenchTests(unittest.TestCase):
             (self.path/'report.json').write_text(json.dumps({'verdict':'PASS','checks':[]}))
             (self.path/'transport.json').write_text(json.dumps({'complete':complete}))
             return 0
-        with patch.object(self.app,'ssh_read',return_value=subprocess.CompletedProcess([],0,'/dev/hd0t179 62592 30000 32592 48% /data/\n','')), patch('workbench.subprocess.Popen') as process:
+        with patch.object(self.app,'ssh_read',return_value=subprocess.CompletedProcess([],0,'/dev/hd0t179 62592 30000 32592 48% /data/\n Files : 3072 total 128 avail\n','')), patch('workbench.subprocess.Popen') as process:
             process.return_value.pid=123;process.return_value.wait.side_effect=finish
             self.app._execute(job,fetch)
             return process.call_args.args[0]

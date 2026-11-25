@@ -2,8 +2,8 @@
 
 **Inject a failure. Measure the response. Keep the proof.**
 
-FaultLab is a fault-injection workbench for QNX 8 services. It stalls, crashes and
-starves real QNX processes at exact IPC boundaries, measures the consequence on the
+FaultLab is a fault-injection workbench for QNX 8 services. It stalls and crashes
+real QNX processes at exact IPC boundaries and applies measured CPU load. It measures the consequence on the
 target's monotonic clock, and turns every run into a PASS / FAIL / INCONCLUSIVE report
 you can replay, compare side by side, and export to CI.
 
@@ -11,6 +11,11 @@ Solo entry by **Ansh Patel** · Category: **Developer Tooling & Host Tools** · 
 Reviewers: start with the [five-minute judge guide](docs/JUDGE_GUIDE.md), then the
 [architecture](docs/ARCHITECTURE.md). Also included: a QNX resource manager (`/dev/faultlab`), an
 AI explainer that cannot change a result, and a [QNX codelab](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md).
+
+**Current audit, November 13:** host and saved-replay checks pass, but live-demo reliability
+is unresolved. The fresh native matrix achieved 9 of 13 expected outcomes; subsequent
+normal-motion and CPU-load checks still failed. See the [final audit](docs/FINAL_AUDIT.md)
+before interpreting the historical results below as current qualification.
 
 ![Baseline and hardened runs replayed side by side from the same recorded fault](docs/images/matched-comparison.png)
 
@@ -93,9 +98,10 @@ naming the device as its source ([Milestone 15](docs/MILESTONE_15.md)).
 
 **Explain a run, without trusting the AI with numbers (optional).** In the workbench, **Explain
 with Claude** sends one saved report to `claude-opus-5-5`: its checks, metrics and fault plan,
-with no PIDs, addresses or paths. Claude writes the words. FaultLab inserts every number and
-verdict word from the report, highlighted on screen. Any answer that states a number or a
-verdict itself is rejected outright. The verdict badge never changes. This needs
+with no PIDs, addresses or paths. FaultLab fills validated fact placeholders from the
+report and highlights them on screen. Digits, recognized number words and verdict
+tokens outside placeholders are rejected; the prose still needs review for correctness.
+The verdict badge never changes. This needs
 `pip install anthropic` and an API key, and nothing is sent until you press the button
 ([operator guide](docs/OPERATOR_GUIDE.md#ai-explanation-optional)).
 
@@ -149,8 +155,8 @@ outer deadline.
 3.13 and Node.js.
 
 ```powershell
-python -m unittest discover -s tests       # 223 evaluator, registry, explainer, packaging, workbench tests
-node --test tests/ui-*.test.cjs            # 94 replay, scenario, comparison and service-view tests
+python -m unittest discover -s tests       # 233 evaluator, registry, explainer, packaging, workbench tests
+node --test tests/ui-*.test.cjs            # 99 replay, scenario, comparison and service-view tests
 ```
 
 The [judge guide](docs/JUDGE_GUIDE.md) explains how to browse the recorded evidence
@@ -173,10 +179,10 @@ Every command, option and evidence format is documented in the
 
 ## Validation record
 
-- **90 of 90 expected outcomes** in a 31.22-minute repeated-run session: 72 hardened
+- **Historical: 90 of 90 expected outcomes** in a 31.22-minute repeated-run session: 72 hardened
   passes, 9 baselines failing exactly as intended, and 9 service runs covering 900 IPC
   cases. Worst hardened controller/plant gaps were 32.812 / 33.183 ms against the
-  40 ms budget. See [Milestone 8](docs/MILESTONE_8.md).
+  40 ms budget. This qualifies that session and its recorded binaries only. See [Milestone 8](docs/MILESTONE_8.md).
 - **Earlier failures are kept, not hidden.** Under different host load, earlier sessions
   showed intermittent cycle-budget violations; those records stay FAIL, and their cause
   is documented as not yet isolated.
@@ -188,7 +194,8 @@ Every command, option and evidence format is documented in the
   cycle (71.8 ms) and brake late (71.5 ms, FAIL); the hardened timeout stops in 11.6 ms. At 5 ms the
   baseline tolerates the delay while the strict timeout stops the line. Temperature v2 passes 20/20,
   including its ERANGE rejection ([Milestone 14](docs/MILESTONE_14.md)). CPU-pressure runs currently fail
-  on this host with both old and new code (workers get ~19% CPU); that environment issue is recorded there.
+  on this host. The latest polling change improved activity to about 40% and 43% per worker,
+  still below the unchanged 50% requirement; the cause remains unresolved.
 
 ## Scope and limits
 

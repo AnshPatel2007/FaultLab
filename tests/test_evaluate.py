@@ -1,7 +1,9 @@
 """Behavioral evidence tests: failures and missing data must not become passes."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
+import tempfile
 import unittest
 
 SPEC = importlib.util.spec_from_file_location("evaluate", Path(__file__).parents[1] / "host" / "evaluate.py")
@@ -186,6 +188,27 @@ class EvidenceTests(unittest.TestCase):
             arguments = list(fixture())
             arguments[index] = [] if index < 2 else [None]
             self.assertEqual(evaluator.evaluate(*arguments)["verdict"], "INCONCLUSIVE")
+
+    def test_directory_rejects_nonobject_configuration_without_crashing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for config in ([], None, "invalid", 1, True):
+                with self.subTest(config=config):
+                    (directory / "config.json").write_text(json.dumps(config), encoding="utf-8")
+                    report = evaluator.evaluate_directory(directory)
+                    self.assertEqual(report["verdict"], "INCONCLUSIVE")
+                    self.assertEqual(report["exit_code"], 2)
+                    self.assertIn("Configuration must be an object", report["checks"][0]["detail"])
+
+    def test_invalid_numeric_configuration_is_inconclusive(self):
+        for field in ("valid_samples", "rearm_ms", "speed_um_s"):
+            for value in (None, [], {}, "10", True, -1):
+                with self.subTest(field=field, value=value):
+                    config, status, events = fixture(rearm=11000)
+                    config[field] = value
+                    report = evaluator.evaluate(config, status, events)
+                    self.assertEqual(report["verdict"], "INCONCLUSIVE")
+                    self.assertIn(field, report["checks"][0]["detail"])
 
 
 if __name__ == "__main__":

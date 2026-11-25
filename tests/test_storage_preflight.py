@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, str(Path(__file__).parents[1]/'host'))
-from workbench import Workbench, RequestError, data_free_kib
+from workbench import Workbench, RequestError, data_free_kib, data_free_files
 
 class StoragePreflightTests(unittest.TestCase):
     def setUp(self):
@@ -21,8 +21,27 @@ class StoragePreflightTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def probe(self,free):
-        return subprocess.CompletedProcess([],0,f'/dev/hd0t179 62592 58964 {free} 95% /data/\n','')
+    def probe(self,free,files=128):
+        return subprocess.CompletedProcess([],0,f'/dev/hd0t179 62592 58964 {free} 95% /data/\n Files : 3072 total {files} avail\n','')
+
+    def test_parse_file_capacity(self):
+        self.assertEqual(data_free_files(' Files : 3072 total 0 avail\n'), 0)
+        for value in ('', 'Files : 3072 total unknown avail', 'Files : 10 total 1 avail\nFiles : 10 total 2 avail'):
+            with self.assertRaises(ValueError): data_free_files(value)
+
+    def test_exhausted_or_unverified_file_entries_prevent_deployment(self):
+        for files in (0, 31, 'unknown'):
+            with self.subTest(files=files), patch.object(self.app,'ssh_read',return_value=self.probe(22000,files)), patch('workbench.subprocess.Popen') as launch:
+                self.app._execute(self.job,False)
+                launch.assert_not_called()
+                self.assertEqual(self.job['state'],'NOT_STARTED')
+
+    def test_cached_file_exhaustion_refuses_start(self):
+        self.app.active=None
+        self.app.connection={'state':'connected','free_kib':22000,'free_files':0}
+        with self.assertRaisesRegex(RequestError,'free file entries'):
+            self.app.start({'scenario':'normal','profile':'hardened'})
+        self.assertEqual(self.app.jobs,{})
 
     def test_parse_only_the_data_mount(self):
         self.assertEqual(data_free_kib('header\n/dev/hd0t179 62592 58964 3628 95% /data/'),3628)
@@ -70,6 +89,12 @@ class StoragePreflightTests(unittest.TestCase):
         (self.path/'launch.json').write_text('{}')
         with patch.object(self.app,'ssh_read') as probe:
             self.assertFalse(self.app.known_storage_rejection(self.job));probe.assert_not_called()
+
+    def test_cli_storage_refusal_is_not_recoverable(self):
+        (self.path/'workbench.log').write_text('QNX /data requires at least 8 MiB and 32 free file entries. Deployment did not start.')
+        with patch.object(self.app,'ssh_read',return_value=subprocess.CompletedProcess([],0,'ABSENT\n','')):
+            self.assertTrue(self.app.known_storage_rejection(self.job))
+        self.assertEqual(self.job['state'],'NOT_STARTED')
 
     def test_ambiguous_failure_after_launch_remains_recoverable(self):
         process=MagicMock();process.pid=123;process.wait.return_value=1

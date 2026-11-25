@@ -59,6 +59,24 @@ test('service selection sets the required vector coverage without changing conve
   assert.equal(h.elements.get('conveyor-options').hidden,false);
 });
 
+test('unused fault controls cannot block another scenario or service launch with browser validation',()=>{
+  const h=harness();
+  h.run(`state.scenarios=[{id:'slow',hook:'delay',timed:true},{id:'stall',hook:'after',timed:true},{id:'crash',hook:'crash',timed:true},{id:'normal',hook:'none',timed:false}];`);
+  h.elements.get('fixture').value='conveyor';h.elements.get('scenario').value='slow';
+  h.elements.get('reply-delay').value='1001';h.run('scenarioChanged()');
+  assert.equal(h.elements.get('reply-delay').disabled,false);
+  h.elements.get('scenario').value='stall';h.run('scenarioChanged()');
+  assert.equal(h.elements.get('reply-delay').disabled,true);
+  assert.equal(h.elements.get('fault-duration').disabled,false);
+  h.elements.get('scenario').value='crash';h.run('scenarioChanged()');
+  assert.equal(h.elements.get('fault-duration').disabled,true);
+  h.elements.get('fixture').value=S.fixture;h.run('fixtureChanged()');
+  for(const id of ['scenario','profile','fault-at','fault-duration','reply-delay','scheduled-rearm'])assert.equal(h.elements.get(id).disabled,true,id);
+  h.elements.get('fixture').value='conveyor';h.elements.get('scenario').value='normal';h.run('fixtureChanged()');
+  assert.equal(h.elements.get('scenario').disabled,false);
+  for(const id of ['fault-at','fault-duration','reply-delay'])assert.equal(h.elements.get(id).disabled,true,id);
+});
+
 test('saved temperature view renders measured inputs and identifies the deliberate bug',()=>{
   const h=harness();h.elements.get('service-case-filter').value='all';
   h.run(`state.selected='adapter';state.events=[{type:'case',case:'normal_reply',iteration:2,receive_sequence:7,
@@ -111,6 +129,17 @@ test('connection loss freezes motion and clearly marks the buffered view stale',
   h.run('state.connectionLost=false');h.advance(64);
   assert.equal(h.elements.get('display-hold').hidden,true);
   assert.equal(h.elements.get('speed-label').textContent,'MEASURED SPEED');
+});
+test('IPC schematic stops immediately on pause and holds when live evidence is stale',()=>{
+  const h=harness();h.startLive();h.advance(0);h.advance(100);
+  assert.doesNotMatch(h.elements.get('ipc-track').attributes.class,/still/);
+  h.run('state.connectionLost=true');h.advance(300);
+  assert.match(h.elements.get('ipc-track').attributes.class,/still/);
+  h.run(`state.connectionLost=false;state.events=fixture;state.livePlayback=null;state.detail={mode:'replay',config:{hook:'after'},reproduce:''};state.position=1000;renderRun();`);
+  h.elements.get('play-replay').listeners.click();
+  assert.doesNotMatch(h.elements.get('ipc-track').attributes.class,/still/);
+  h.elements.get('play-replay').listeners.click();
+  assert.match(h.elements.get('ipc-track').attributes.class,/still/);
 });
 test('saved replay pauses, seeks, and displays stationary and rearm states at recorded times',()=>{
   const h=harness();h.run(`state.events=fixture;state.detail={mode:'replay',config:{hook:'after'},reproduce:''};state.position=1990;renderRun();`);
@@ -277,6 +306,24 @@ test('main conveyor describes the timed test plan and displays exactly one measu
   assert.equal(h.elements.get('journey-distance').textContent,'1.00 / 7.50 m');
   h.run(`state.detail.config.hook='after';renderRun()`);assert.match(h.elements.get('scene-cause').textContent,/Test plan: at 5 s.*before it replies/);
   h.run(`state.detail.config.hook='cpu';renderRun()`);assert.match(h.elements.get('scene-cause').textContent,/moving is the expected behavior/);
+});
+test('custom fault timing is consistent in the plan and scene boundary',()=>{
+  const h=harness();h.run(`state.events=fixture;state.detail={mode:'replay',config:{hook:'before',fault_ms:3000},reproduce:''};state.position=1000;renderRun();`);
+  assert.match(h.elements.get('scene-cause').textContent,/Test plan: at 3 s/);
+  assert.match(h.elements.get('scene-boundary').textContent,/Timed fault at 3 s/);
+});
+
+test('an empty service run clears the previous replay measurements and pending frames',()=>{
+  const h=harness();h.elements.get('service-case-filter').value='all';
+  h.run(`state.selected='old';state.events=[{type:'case',case:'normal_reply',iteration:1,receive_sequence:1,server_pid:101,start_ns:'1000000000',finish_ns:'1000010000',elapsed_ns:'10000',request_value:'41',reply_value:'42',rpc_result:0,reaped:1,clean_wait:1,exit_signal:0,exit_code:0}];state.detail={run_id:'old',mode:'replay',fixture:'ipc-service-v1',reproduce:'',config:{iterations:1}};renderRun();`);
+  h.advance(500);assert.match(h.elements.get('svc-server-pid').textContent,/101/);
+  h.run(`state.selected='new';state.events=[];state.detail={run_id:'new',mode:'live',fixture:'ipc-service-v1',reproduce:'',config:{iterations:1}};renderRun();`);
+  assert.equal(h.elements.get('svc-clock').textContent,'Unmeasured');
+  assert.equal(h.elements.get('svc-server-pid').textContent,'PID unmeasured');
+  assert.equal(h.elements.get('svc-client-state').textContent,'Awaiting evidence');
+  assert.equal(h.elements.get('svc-server-state').textContent,'Awaiting evidence');
+  assert.equal(h.elements.get('svc-replay').disabled,true);
+  assert.equal(h.frames.size,0);
 });
 test('finishing an observation preserves the measured partial journey and identifies the final frame',()=>{
   const h=harness();h.run(`state.events=fixture;state.detail={mode:'replay',config:{hook:'after'},reproduce:''};state.position=5000;renderRun();`);

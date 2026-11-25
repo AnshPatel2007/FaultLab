@@ -32,6 +32,12 @@ target_include_directories(faultlab_temperature_boundary_bug PRIVATE src)
 target_compile_definitions(faultlab_temperature_boundary_bug PRIVATE _QNX_SOURCE=1)
 target_compile_options(faultlab_temperature_boundary_bug PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+# Target-only regression for resource-manager snapshots and strict controls.
+add_executable(faultlab_resmgr_check EXCLUDE_FROM_ALL tests/resmgr_check.c src/runner_resmgr.c)
+target_include_directories(faultlab_resmgr_check PRIVATE src)
+target_compile_definitions(faultlab_resmgr_check PRIVATE _QNX_SOURCE=1)
+target_compile_options(faultlab_resmgr_check PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
 add_library(faultlab_conveyor STATIC src/conveyor_common.c)
 option(FAULTLAB_DIAGNOSTIC_TRACE "Instrument diagnostic conveyor runs (not timing qualification)" OFF)
 if(FAULTLAB_DIAGNOSTIC_TRACE)

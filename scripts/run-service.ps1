@@ -53,6 +53,7 @@ if (-not $FetchRunId -and (Test-Path -LiteralPath $artifactDirectory)) {
 }
 New-Item -ItemType Directory -Path $artifactDirectory -Force | Out-Null
 if (-not $FetchRunId) {
+    Assert-QnxDeploymentStorage $ssh $sshOptions $destination
     $identity = & $ssh @sshOptions $destination 'uname -a; use -i /proc/boot/procnto-smp-instr; pidin info'
     if ($LASTEXITCODE -ne 0) { throw 'Target identity check failed' }
     $identity | Set-Content -LiteralPath (Join-Path $artifactDirectory 'target.txt') -Encoding UTF8

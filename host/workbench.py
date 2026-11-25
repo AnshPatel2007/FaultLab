@@ -32,6 +32,7 @@ COMPARE_TITLES = {"before": "Request not received", "after": "Reply withheld", "
                   "crash": "Crash & recovery", "cpu": "CPU pressure", "none": "No-fault control"}
 RUN_STAMP = re.compile(r"(\d{8})T(\d{6})")
 MIN_START_FREE_KIB = 8192  # Host deployment/collection margin; native timing contracts are unchanged.
+MIN_START_FREE_FILES = 32  # QNX6 can exhaust file entries while data blocks remain free.
 FIXTURES = [
     {"id": "conveyor", "title": "Conveyor", "detail": "Measured plant simulation, fault recovery, and explicit rearm."},
     {"id": SERVICE, "title": "IPC request/reply service", "default_iterations": 5, "min_iterations": 1, "max_iterations": 20,
@@ -71,6 +72,25 @@ def storage_message(free):
     return (f'QNX storage is low: {free / 1024:.2f} MiB free; at least '
             f'{MIN_START_FREE_KIB / 1024:.0f} MiB is required before deployment. '
             'Archive and verify completed evidence before removing guest duplicates. No new experiment was started.')
+
+
+def data_free_files(output):
+    matches = re.findall(r'^\s*Files\s*:\s*\d+\s+total\s+(\d+)\s+avail\s*$', output, re.M)
+    if len(matches) != 1:
+        raise ValueError('Could not verify QNX /data free file entries')
+    return int(matches[0])
+
+
+def storage_warning(free, files):
+    if free is not None and free < MIN_START_FREE_KIB:
+        return storage_message(free)
+    if files is not None and files < MIN_START_FREE_FILES:
+        return (f'QNX storage has only {files} free file entries; at least {MIN_START_FREE_FILES} '
+                'are required before deployment. Archive and verify completed evidence before removing '
+                'guest duplicates. No new experiment was started.')
+    if free is None or files is None:
+        return 'Experiment did not start: QNX storage could not be verified before deployment. Check the target connection and retry.'
+    return None
 
 
 def read_json(path, default=None):
@@ -199,12 +219,17 @@ class Workbench:
                               capture_output=True, timeout=timeout, text=True, **self.process_options())
 
     def known_storage_rejection(self, job):
-        """Resolve only the native pre-mkdir storage refusal, with a fresh remote absence check."""
+        """Resolve a storage refusal before launch, with a fresh remote absence check."""
         path = self.artifacts/job['run_id']
         if any((path/name).exists() for name in ('launch.json', 'config.json', 'status.json', 'events.jsonl')):
             return False
         log = path/'workbench.log'
-        if not log.is_file() or 'At least 4 MiB guest space required; archive completed evidence first' not in log.read_text(encoding='utf-8', errors='replace'):
+        if not log.is_file():
+            return False
+        output = log.read_text(encoding='utf-8', errors='replace')
+        if not any(marker in output for marker in (
+                'At least 4 MiB guest space required; archive completed evidence first',
+                'Deployment did not start.', 'deployment did not start.')):
             return False
         # Run IDs originate from validated workbench metadata; still validate before shell use.
         if not ID.fullmatch(job['run_id']):
@@ -212,7 +237,7 @@ class Workbench:
         result = self.ssh_read(f"if test ! -e /data/home/root/faultlab/runs/{job['run_id']}; then echo ABSENT; else echo PRESENT; fi")
         if result.returncode != 0 or result.stdout.strip() != 'ABSENT':
             return False
-        detail = 'Experiment did not start: QNX rejected launch because less than 4 MiB remained. There is no guest run to fetch. Archive completed evidence to free space, then start a new run.'
+        detail = 'Experiment did not start: QNX storage capacity was insufficient or could not be verified. There is no guest run to fetch. Check the connection and archive completed evidence before retrying.'
         atomic_json(path/'start-failure.json', {'run_id': job['run_id'], 'reason': 'native_storage_preflight',
                     'guest_run_absent': True, 'log_sha256': hashlib.sha256(log.read_bytes()).hexdigest(),
                     'confirmed_utc': datetime.now(timezone.utc).isoformat(), 'detail': detail})
@@ -263,16 +288,19 @@ class Workbench:
                                        "checked_at": datetime.fromtimestamp(live.stat().st_mtime, timezone.utc).isoformat()}
             else:
                 try:
-                    result = self.ssh_read('uname -sr; df -k /data', timeout=5)
+                    result = self.ssh_read('uname -sr; df -k /data; df -g /data', timeout=5)
                     connected = result.returncode == 0 and result.stdout.startswith("QNX")
+                    free = files = None
                     try:
                         free = data_free_kib(result.stdout) if connected else None
+                        files = data_free_files(result.stdout) if connected else None
                     except ValueError:
-                        free = None
+                        pass
                     self.connection = {"state": "connected" if connected else "offline", "address": self.target,
                                        "detail": (result.stdout.splitlines()[0] + (f' · {free / 1024:.1f} MiB free' if free is not None else ' · storage unverified')) if connected else "SSH unavailable. Start the QNX VM; saved runs remain available.",
-                                       "free_kib": free, "start_allowed": connected and free is not None and free >= MIN_START_FREE_KIB,
-                                       "storage_warning": storage_message(free) if free is not None and free < MIN_START_FREE_KIB else None,
+                                       "free_kib": free, "free_files": files,
+                                       "start_allowed": connected and storage_warning(free, files) is None,
+                                       "storage_warning": storage_warning(free, files) if connected else None,
                                        "checked_at": datetime.now(timezone.utc).isoformat()}
                 except (OSError, subprocess.SubprocessError):
                     self.connection = {"state": "offline", "address": self.target, "detail": "SSH unavailable; saved runs remain available.",
@@ -442,9 +470,12 @@ class Workbench:
         job = self.jobs.get(run_id, {})
         active = self.active == run_id
         status = read_json(path/("live-status.json" if active else "status.json"), {})
+        status = status if isinstance(status, dict) else {}
         age = self.telemetry_age(run_id)
         config = read_json(path/"config.json", {"profile": job.get("profile"), "hook": job.get("hook"),
                                                "fixture": job.get("fixture", "conveyor"), "iterations": job.get("iterations")})
+        # Normalize only the display; evaluation still reads the original evidence.
+        config = config if isinstance(config, dict) else {}
         if not (path/"config.json").exists() and job.get("service_id") in SERVICE_CONTRACTS:
             config["service_contract"] = SERVICE_CONTRACTS[job["service_id"]]
         fixture = self.fixture(run_id)
@@ -469,6 +500,8 @@ class Workbench:
                 raise RequestError("The QNX target is not connected. Start the VM and wait for SSH.", 409)
             if self.connection.get('free_kib') is not None and self.connection['free_kib'] < MIN_START_FREE_KIB:
                 raise RequestError(storage_message(self.connection['free_kib']), 409)
+            if self.connection.get('free_files') is not None and self.connection['free_files'] < MIN_START_FREE_FILES:
+                raise RequestError(storage_warning(self.connection.get('free_kib'), self.connection['free_files']), 409)
             service_id = body.get("service_id", "increment-v1") if fixture == SERVICE else None
             binaries = ("ipc_check", SERVICE_BINARIES[service_id]) if fixture == SERVICE else ("runner", "sensor", "controller", "plant", "load")
             if any(not (self.root/"build/qnx-x86_64"/f"faultlab_{name}").is_file() for name in binaries):
@@ -530,15 +563,18 @@ class Workbench:
                 return
             if not fetch:
                 # This read-only preflight runs before any deployment or launch command.
+                free = files = None
                 try:
-                    probe = self.ssh_read('df -k /data')
+                    probe = self.ssh_read('df -k /data; df -g /data')
                     free = data_free_kib(probe.stdout) if probe.returncode == 0 else None
+                    files = data_free_files(probe.stdout) if probe.returncode == 0 else None
                 except (ValueError, OSError, subprocess.SubprocessError):
-                    free = None
-                if free is None or free < MIN_START_FREE_KIB:
-                    detail = storage_message(free) if free is not None else 'Experiment did not start: QNX storage could not be verified before deployment. Check the target connection and retry.'
+                    pass
+                detail = storage_warning(free, files)
+                if detail:
                     atomic_json(path/'start-failure.json', {'run_id': run_id, 'reason': 'host_storage_preflight',
                                 'free_kib': free, 'required_kib': MIN_START_FREE_KIB, 'detail': detail,
+                                'free_files': files, 'required_files': MIN_START_FREE_FILES,
                                 'confirmed_utc': datetime.now(timezone.utc).isoformat()})
                     job.update(state='NOT_STARTED', error=detail)
                     return
@@ -850,7 +886,7 @@ class Handler(BaseHTTPRequestHandler):
                                   "more": bool(page and records[-1]["receive_sequence"] > page[-1]["receive_sequence"]), "error": error})
             if not mutate and action in {"trace-report.html", "trace-report.json", "diagnostic.txt"}:
                 config = read_json(path/"config.json", {})
-                if app.active == run_id or config.get("diagnostic_trace") is not True:
+                if app.active == run_id or not isinstance(config, dict) or config.get("diagnostic_trace") is not True:
                     raise RequestError("Saved diagnostic evidence required.", 404)
                 if action == "trace-report.html":
                     from trace_correlate import render
@@ -876,6 +912,7 @@ class Handler(BaseHTTPRequestHandler):
                 if action == "events.jsonl":
                     return self.send((path/"events.jsonl").read_bytes(), mime="application/x-ndjson", filename=f"{run_id}-events.jsonl")
                 config = read_json(path/"config.json", {})
+                config = config if isinstance(config, dict) else {}
                 target = (path/"target.txt").read_text(encoding="utf-8-sig") if (path/"target.txt").exists() else "Target identity not present in this artifact directory."
                 return self.send(html_report(run_id, config, report, app.events(run_id)[0], target), mime="text/html; charset=utf-8", filename=f"{run_id}.html")
         raise RequestError("Endpoint not found.", 404)

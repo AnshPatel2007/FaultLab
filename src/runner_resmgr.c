@@ -8,6 +8,7 @@
 
 #include <errno.h>
 #include <pthread.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
@@ -26,24 +27,48 @@ static resmgr_connect_funcs_t connect_funcs;
 static resmgr_io_funcs_t status_funcs, control_funcs;
 static iofunc_attr_t status_attr, control_attr;
 
+/* Keep one immutable snapshot per open, including clients that read in small chunks. */
+struct status_ocb {
+    iofunc_ocb_t header;   /* The standard OCB must remain first. */
+    size_t length;
+    char text[FL_STATUS_MAX];
+};
+
+static iofunc_ocb_t *status_ocb_alloc(resmgr_context_t *ctp, iofunc_attr_t *attr)
+{
+    (void)ctp;
+    (void)attr;
+    struct status_ocb *ocb = calloc(1, sizeof(*ocb));
+    if (ocb == NULL) { return NULL; }
+    pthread_mutex_lock(&lock);
+    ocb->length = snapshot_length;
+    memcpy(ocb->text, snapshot, snapshot_length);
+    pthread_mutex_unlock(&lock);
+    return &ocb->header;
+}
+
+static void status_ocb_free(iofunc_ocb_t *ocb) { free(ocb); }
+
+static iofunc_funcs_t status_ocb_funcs = {
+    .nfuncs = _IOFUNC_NFUNCS, .ocb_calloc = status_ocb_alloc, .ocb_free = status_ocb_free
+};
+static iofunc_mount_t status_mount = {.funcs = &status_ocb_funcs};
+
 static int status_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
 {
     const int verified = iofunc_read_verify(ctp, msg, ocb, NULL);
     if (verified != EOK) { return verified; }
     if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) { return ENOSYS; }
-    char copy[FL_STATUS_MAX];
-    pthread_mutex_lock(&lock);
-    const size_t length = snapshot_length;
-    memcpy(copy, snapshot, length);
-    pthread_mutex_unlock(&lock);
+    struct status_ocb *saved = (struct status_ocb *)ocb;
+    const size_t length = saved->length;
     /* Each open reads one consistent snapshot from its own offset. */
     const size_t offset = ocb->offset < 0 ? 0 : (size_t)ocb->offset;
     size_t count = offset < length ? length - offset : 0;
     if (count > msg->i.nbytes) { count = msg->i.nbytes; }
     ocb->offset += (off_t)count;
     _IO_SET_READ_NBYTES(ctp, (long)count);
-    /* Reply from the local copy before it goes out of scope. */
-    if (resmgr_msgreply(ctp, copy + offset, count) == -1) { return errno; }
+    /* A seek beyond EOF must not even form a pointer outside the saved buffer. */
+    if (resmgr_msgreply(ctp, saved->text + (offset < length ? offset : length), count) == -1) { return errno; }
     return _RESMGR_NOREPLY;
 }
 
@@ -56,6 +81,7 @@ static int control_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *o
     if (nbytes == 0 || nbytes > FL_CONTROL_MAX) { return EINVAL; }
     char text[FL_CONTROL_MAX + 1] = {0};
     if (resmgr_msgget(ctp, text, nbytes, sizeof(msg->i)) != (ssize_t)nbytes) { return EIO; }
+    if (memchr(text, '\0', nbytes) != NULL) { return EINVAL; }
     size_t end = nbytes;
     while (end > 0 && (text[end - 1] == '\n' || text[end - 1] == '\r' || text[end - 1] == ' ')) { --end; }
     text[end] = '\0';
@@ -85,6 +111,8 @@ int fl_resmgr_start(void)
 {
     dispatch_t *dpp = dispatch_create();
     if (dpp == NULL) { return -1; }
+    int status_id = -1, control_id = -1;
+    dispatch_context_t *ctp = NULL;
     resmgr_attr_t attr;
     memset(&attr, 0, sizeof(attr));
     attr.nparts_max = 1;
@@ -95,18 +123,35 @@ int fl_resmgr_start(void)
     control_funcs.write = control_write;
     iofunc_attr_init(&status_attr, S_IFREG | 0444, NULL, NULL);
     iofunc_attr_init(&control_attr, S_IFREG | 0200, NULL, NULL);
-    if (resmgr_attach(dpp, &attr, "/dev/faultlab/status", _FTYPE_ANY, 0,
-                      &connect_funcs, &status_funcs, &status_attr) == -1 ||
-        resmgr_attach(dpp, &attr, "/dev/faultlab/control", _FTYPE_ANY, 0,
-                      &connect_funcs, &control_funcs, &control_attr) == -1) {
-        return -1;
-    }
-    dispatch_context_t *ctp = dispatch_context_alloc(dpp);
-    if (ctp == NULL) { return -1; }
+    status_attr.mount = &status_mount;
+    status_id = resmgr_attach(dpp, &attr, "/dev/faultlab/status", _FTYPE_ANY, 0,
+                             &connect_funcs, &status_funcs, &status_attr);
+    if (status_id == -1) { goto failed; }
+    control_id = resmgr_attach(dpp, &attr, "/dev/faultlab/control", _FTYPE_ANY, 0,
+                              &connect_funcs, &control_funcs, &control_attr);
+    if (control_id == -1) { goto failed; }
+    ctp = dispatch_context_alloc(dpp);
+    if (ctp == NULL) { goto failed; }
+    pthread_attr_t thread_attr;
+    int created = pthread_attr_init(&thread_attr);
+    if (created != 0) { errno = created; goto failed; }
+    created = pthread_attr_setdetachstate(&thread_attr, PTHREAD_CREATE_DETACHED);
     pthread_t thread;
-    const int created = pthread_create(&thread, NULL, serve, ctp);
-    if (created != 0) { errno = created; return -1; }
-    return pthread_detach(thread) == 0 ? 0 : -1;
+    if (created == 0) { created = pthread_create(&thread, &thread_attr, serve, ctp); }
+    (void)pthread_attr_destroy(&thread_attr);
+    if (created != 0) { errno = created; goto failed; }
+    return 0;
+
+failed: {
+    /* Never leave a registered pathname with no dispatch thread to answer it. */
+    const int saved_errno = errno;
+    if (ctp != NULL) { dispatch_context_free(ctp); }
+    if (control_id != -1) { (void)resmgr_detach(dpp, control_id, _RESMGR_DETACH_ALL); }
+    if (status_id != -1) { (void)resmgr_detach(dpp, status_id, _RESMGR_DETACH_ALL); }
+    (void)dispatch_destroy(dpp);
+    errno = saved_errno;
+    return -1;
+}
 }
 
 void fl_resmgr_publish(const char *text, size_t length)

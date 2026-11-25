@@ -74,3 +74,11 @@ test('time axis is logarithmic from 1 µs to 1 s and places each call in its cas
   const dots=S.timingDots([{...recorded.send_blocked_timeout,title:'SEND-blocked timeout',measured_verdict:'PASS'}]);
   assert.equal(dots[0].lane,1);assert.ok(Math.abs(dots[0].ms-50.891997)<1e-9);assert.match(dots[0].title,/SEND-blocked timeout · iteration 1 · 50\.892 ms · PASS/);
 });
+
+test('an early timeout never claims the recorded call lasted past its bound',()=>{
+  const story=S.caseStory({...recorded.send_blocked_timeout,elapsed_ns:'10000000'});
+  const end=S.replayAt(story,S.replayDuration(story));
+  assert.match(end.caption,/after 10\.000 ms/);
+  assert.match(end.caption,/Configured timeout bound: 50\.000 ms/);
+  assert.doesNotMatch(end.caption,/past/);
+});

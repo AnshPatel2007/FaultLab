@@ -20,7 +20,13 @@ archives first. The next command previews eligible deployments. The final comman
 archives and retires them until a measured free-space check reaches 38,000 KiB,
 or until eligible entries are exhausted. Check the reported free space; exhausting
 eligible entries does not guarantee that the requested space target was reached.
-The existing 8 MiB session and 4 MiB native launch guards remain unchanged.
+Deployment requires 8 MiB and 32 free file entries; native launch requires
+4 MiB and 16 free file entries after upload. Inspect both `df -k /data` and
+`df -g /data`. A QNX6 filesystem can run out of file entries despite ample
+free bytes. `--stop-free-kib` only measures bytes: omit that option when
+reclaiming file entries, and verify the resulting `Files ... avail` count.
+Keep some free entries for archive receipts; maintain the guest before it
+reaches zero. Directory and receipt entries are intentionally preserved.
 
 The Python command accepts `--target`, `--key`, `--known-hosts`, and explicit run
 IDs. It skips runs without a direct original host manifest and raw-archive receipt,

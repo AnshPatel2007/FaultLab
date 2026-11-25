@@ -174,7 +174,7 @@
     const k = story.outcome.kind, measured = msText(story.ms);
     const text = k === 'reply' ? `The service replies: ${story.outcome.label}. Measured ${measured}.`
       : k === 'error' ? `The service rejects the request with MsgError ${story.outcome.label}. Measured ${measured}.`
-      : k === 'timeout' ? `MsgSend fails with ETIMEDOUT after ${measured}, just past the ${bound} bound.`
+      : k === 'timeout' ? `MsgSend fails with ETIMEDOUT after ${measured}. Configured timeout bound: ${bound}.`
       : `The kernel fails the call with ESRCH after ${measured}, because the service is gone.`;
     return name === 'hold' && story.blocked === 'SEND' && story.killed ? `${text} The frozen service is then killed and reaped.` : text;
   }

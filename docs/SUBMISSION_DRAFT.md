@@ -41,7 +41,8 @@ Proof that it runs on QNX:
 
 - Every run directory holds the guest event log, `status.json`, and a manifest with
   SHA-256 hashes of the deployed binaries and sources.
-- The review packet re-verifies those hashes.
+- The review packet verifies its copied source and evidence hashes and records the
+  original deployment manifests; it does not fetch and rehash every deployed executable.
 - Build: `scripts/build.ps1` with QNX SDP 8.0 (`qcc`, `gcc_ntox86_64`), CMake 4.4.5 and
   Ninja.
 - Target: a QNX 8.0.0 x86_64 VMware guest. The same tree also compiles for `aarch64le`
@@ -64,10 +65,11 @@ Proof that it runs on QNX:
   shows a parcel on the belt and a legend for each state of the QNX sensor process
   (answering, paused, lost, replacement generation). The matched comparison shows both
   responses to the same fault side by side.
-- **Operational care.** Each run has its own guest watchdog with a 23 s deadline. Only
+- **Operational care.** Conveyor runs have a 23 s guest watchdog; the service supervisor
+  uses a deadline of 2 + 2 × iterations seconds. Only
   one experiment runs at a time. Guest storage retention removes only evidence verified
   on the host. A source-package builder and a review-packet builder are included, along
-  with 223 Python and 94 browser-model tests that run in CI.
+  with 233 Python and 99 browser-model tests that run in CI.
 - **Documentation** for each audience:
   - a [judge guide](JUDGE_GUIDE.md);
   - [architecture with diagrams](ARCHITECTURE.md);
@@ -80,11 +82,9 @@ Proof that it runs on QNX:
 **Who needs this.** Teams building software-defined vehicles, robots, industrial
 controllers and medical devices on QNX all face the same question: *what does the
 system do when a service it depends on stops answering?*
-- Functional-safety practice asks for evidence, not assurance. ISO 26262-6 (road-vehicle
-  software) lists fault-injection testing among its software verification methods,
-  highly recommended at the most critical integrity level, ASIL D.
-- Today, that evidence often comes from ad-hoc scripts or late hardware-in-the-loop
-  rigs.
+- A missed IPC deadline can stop a control loop even when each service passes its
+  ordinary functional tests. Developers need repeatable fault cases and recorded
+  response times before connecting their software to physical equipment.
 
 **What FaultLab changes.** FaultLab makes the question cheap to ask on a laptop, on every
 change:
@@ -98,9 +98,9 @@ change:
 - `TimerTimeout` is what bounds that wait.
 - Priority inheritance decides who runs while a server holds a request.
 
-The 206 ms versus 10.4 ms result only holds on a deterministic scheduler with these
-blocking semantics. FaultLab turns them into something a team can test, rather than
-assume.
+The 206 ms versus 10.4 ms values belong to the recorded QNX VM pair; they are not
+portable timing guarantees. FaultLab makes the effect of QNX blocking and timeout
+semantics measurable on the developer's target.
 
 **Honest scope.** The conveyor is a simulation. The timings are observations on a 2-vCPU
 VM, not worst-case bounds or a certification. Physical I/O, multi-message services and
@@ -117,7 +117,7 @@ independent-machine reproduction are next.
   - Claude writes the prose, but it must cite every value through placeholders
     (`{{fact:…}}`, `{{check:…}}`, `{{verdict}}`).
   - FaultLab substitutes the measured values and highlights them on screen.
-  - Any digit, number word or verdict verb in Claude's own text rejects the whole
+  - Any digit, recognized number word or verdict verb in Claude's own text rejects the whole
     answer.
   - The verdict badge never reads the explanation.
 
@@ -152,7 +152,12 @@ browser closes.
   - nine intentional baseline failures;
   - nine service passes covering 900 IPC cases.
 
-  This qualifies that finite session and its recorded binaries.
+  This qualifies that historical finite session and its recorded binaries.
+- **Current audit limits:** the November 10 native matrix met 9 of 13 expected outcomes.
+  Subsequent no-fault motion and CPU-load checks still failed; worker activity improved
+  to about 40%/43% but remains below the 50% requirement. These are unresolved reliability
+  findings, documented in the [final audit](FINAL_AUDIT.md). On November 13 the VM could
+  not restart after a VMware graphics crash, blocking remaining live browser checks.
 - **Slow replies.**
   - At 60 ms per reply, the unbounded baseline overruns its 40 ms control cycle (71.8 ms)
     and brakes at **71.5 ms**, past the limit. The hardened timeout stops in **11.6 ms**.
@@ -168,8 +173,8 @@ browser closes.
   - The path disappears when the run ends.
 - Kernel traces confirm the controller is REPLY-blocked for one stall and SEND-blocked for
   the other.
-- **Every change is re-checked against history.** After the latest changes, all 372 saved
-  runs with complete evidence re-evaluated with identical verdicts and measurements.
+- **History is retained and re-checked.** The November 9 final audit compared 404 saved
+  reports without changing their verdicts or checks; see [the audit](FINAL_AUDIT.md).
 
 ## How it is built
 
@@ -202,15 +207,16 @@ I learned to verify the fault boundary before measuring, and to keep failed resu
 
 ## Built during the hackathon
 
-Development ran from November 4 to November 9, 2026, in 15 recorded milestones (UTC
-evidence timestamps).
+Development began November 4, 2026, with 17 recorded milestones through November 9
+and a subsequent final audit (UTC evidence timestamps).
 
 ## AI assistance
 
 - **Codex** assisted with architecture proposals, implementation, testing, debugging and
   documentation.
 - **Claude Code** reviewed the project, restructured the README and this write-up, and
-  implemented these, each validated on the QNX VM:
+  implemented the resource manager and codelab, validated on QNX, plus the
+  host-side explainer and architecture documentation:
   - the `/dev/faultlab` resource manager;
   - the optional explainer;
   - the codelab;

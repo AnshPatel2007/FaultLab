@@ -145,9 +145,9 @@ def main():
             if detail['mode']!='live': break
             time.sleep(.25)
         else: raise TimeoutError('Service workbench collection did not finish')
-        check('workbench_launches_selected_service',detail['report']['verdict']=='PASS' and
+        check('workbench_launches_selected_service',isinstance(detail.get('report'),dict) and detail['report']['verdict']=='PASS' and
               detail['config']['service_contract']['id']=='temperature-alarm-v2' and
-              detail['report']['metrics']['case_count']==20,run_id=run_id)
+              detail['report']['metrics']['case_count']==20,run_id=run_id, state=detail.get('state'), error=detail.get('error'))
         rows = api('/api/runs')
         check('history_distinguishes_service',next(r for r in rows if r['run_id']==run_id)['service_id']=='temperature-alarm-v2')
         # Exercise ordinary saved detail/reproduction for the negative native run.

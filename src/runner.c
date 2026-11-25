@@ -655,8 +655,10 @@ int main(int argc, char **argv)
     if (hook == 4 && (cpus < 1 || cpus > CV_MAX_CPUS || rearm_ms != 0)) { return 3; }
     struct statvfs storage;
     if (statvfs("/data/home/root/faultlab/runs", &storage) != 0 ||
-        (uint64_t)storage.f_bavail * storage.f_frsize < 4 * UINT64_C(1024) * 1024) {
-        fprintf(stderr, "At least 4 MiB guest space required; archive completed evidence first\n"); return 2;
+        (uint64_t)storage.f_bavail * storage.f_frsize < 4 * UINT64_C(1024) * 1024 ||
+        storage.f_favail < 16) {
+        fprintf(stderr, "At least 4 MiB guest space required; archive completed evidence first"
+                        " (also requires 16 free file entries)\n"); return 2;
     }
     if (mkdir(argv[2], 0700) == -1) { perror("run directory"); return 2; }
     if (write_config(argv[2], &plan) == -1) { return 2; }

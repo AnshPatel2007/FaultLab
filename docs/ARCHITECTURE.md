@@ -165,7 +165,7 @@ flowchart LR
   REP["report.json + fault plan"] --> F["Facts table<br/>PIDs, addresses, paths removed"]
   F --> M["claude-opus-5-5<br/>strict JSON schema"]
   M --> TPL["Template with<br/>{{fact:…}} {{check:…}} {{verdict}}"]
-  TPL --> VAL{"Any digit, number word,<br/>verdict verb or unknown<br/>placeholder in model text?"}
+  TPL --> VAL{"Any digit, recognized number word,<br/>verdict verb or unknown<br/>placeholder in model text?"}
   VAL -- yes --> REJ["Rejected: nothing shown or saved"]
   VAL -- no --> OUT["Rendered text<br/>FaultLab values highlighted"]
   REP --> BADGE["Verdict badge<br/>(never reads the explanation)"]
@@ -175,12 +175,12 @@ flowchart LR
 
 | Invariant | Enforced by |
 | --- | --- |
-| QNX owns timing: every measurement uses the guest's `CLOCK_MONOTONIC` | `src/conveyor_common.c`, `src/ipc_check.c`; the evaluator never reads host time |
+| QNX owns timing: response intervals use guest monotonic time; CPU load uses guest thread CPU time | `src/conveyor_common.c`, `src/ipc_check.c`, `src/load.c`; browser time is not a native measurement |
 | A fault is confirmed before the response is measured | `waitpid(WUNTRACED)` in `src/runner.c` and `src/ipc_check.c` |
-| One experiment at a time, with a bounded lifetime | Watchdog `active.lock`, 23 s outer deadline, `kill(-pgid, SIGKILL)` |
+| One experiment at a time, with a bounded lifetime | Shared target lock and owned process-group cleanup; conveyor watchdog: 23 s; service supervisor: `2 + 2 × iterations` seconds |
 | Missing or damaged evidence is never a PASS | Sequence, token and generation checks in `drain()`; `evaluate.py` completeness checks |
 | Recovery never restarts motion by itself | Controller state machine; `no_automatic_rearm` and `premature_rearm_rejected` contracts |
 | Saved results are reproducible | Self-contained run directories; re-evaluation is compared after every change |
 | Deployed binaries are identifiable | SHA-256 of every binary and source in `manifest.json` |
-| AI can never change a result | `host/explain.py` placeholder validation; the verdict is rendered from `report.json` only |
+| AI can never change a result | The verdict comes from deterministic evaluation of native evidence; `host/explain.py` supplies advisory prose only |
 | The core needs no third-party packages | Python standard library and plain browser JavaScript; the `anthropic` SDK is optional and imported lazily |

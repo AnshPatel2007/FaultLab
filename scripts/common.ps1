@@ -2,6 +2,23 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 
+function Assert-QnxStorageOutput([string]$Output) {
+    $blocks = [regex]::Match($Output, '(?m)^\S+\s+\d+\s+\d+\s+(\d+)\s+\S+\s+/data/?\s*$')
+    $files = [regex]::Matches($Output, '(?m)^\s*Files\s*:\s*\d+\s+total\s+(\d+)\s+avail\s*$')
+    if (-not $blocks.Success -or $files.Count -ne 1) {
+        throw 'QNX /data storage could not be verified; deployment did not start.'
+    }
+    if ([long]$blocks.Groups[1].Value -lt 8192 -or [long]$files[0].Groups[1].Value -lt 32) {
+        throw 'QNX /data requires at least 8 MiB and 32 free file entries before deployment. Archive and verify completed evidence before retiring guest duplicates. Deployment did not start.'
+    }
+}
+
+function Assert-QnxDeploymentStorage([string]$SshPath, [string[]]$Options, [string]$Destination) {
+    $capacity = @(& $SshPath @Options $Destination 'df -k /data; df -g /data')
+    if ($LASTEXITCODE -ne 0) { throw 'QNX storage probe failed; deployment did not start.' }
+    Assert-QnxStorageOutput ($capacity -join "`n")
+}
+
 function Publish-LiveStatus([string]$Directory, [string[]]$Lines) {
     # Preview publication must not terminate the authoritative final collector.
     # A reader can temporarily prevent replacing the Windows destination file.

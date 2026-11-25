@@ -56,7 +56,7 @@ fix below changes host run lookup and supplies freshness alongside each event pa
 ## Verification
 
 Latest single-parcel verification:
-[`motion-ui-20261107T202209Z/report.json`](../artifacts/motion-ui-20261107T202209Z/report.json).
+`artifacts/motion-ui-20261107T202209Z/report.json` (development checkout).
 All **64 JavaScript tests**, **nine saved scenario journeys**, the three original
 screenshot stopping positions, five previous motion cases, comparison/pagination,
 and five HTTP assets passed. Healthy/CPU runs finish near the reference endpoint;
@@ -66,7 +66,7 @@ run was required. Browser visual verification remains pending because the native
 Computer Use connection is unavailable.
 
 The automated report is
-[`artifacts/motion-ui-20261106T142628Z/report.json`](../artifacts/motion-ui-20261106T142628Z/report.json).
+`artifacts/motion-ui-20261106T142628Z/report.json` (development checkout).
 
 - All 35 Node tests passed, including 18 new motion/application tests and the
   existing conveyor/service tests. Application tests use a minimal DOM double,
@@ -108,7 +108,7 @@ and distinguishes preparation, buffering, running, final collection, and loss
 of telemetry. Repeated old measurements still cannot reset freshness.
 
 Validation is recorded in
-[`live-telemetry-20261106T190245Z/verification.json`](../artifacts/live-telemetry-20261106T190245Z/verification.json):
+`artifacts/live-telemetry-20261106T190245Z/verification.json` (development checkout):
 
 - All 118 Python host tests and 40 JavaScript tests passed. Five saved QNX runs
   passed the updated playback checks; all served assets matched local hashes.

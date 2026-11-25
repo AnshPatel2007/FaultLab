@@ -92,9 +92,9 @@ class DistributionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'without whitespace'): build_paths(*paths)
 
     def test_target_diagnostics_reject_wrong_os_arch_user_and_low_storage(self):
-        good='QNX\n8.0.0\nx86_64\n0\nFilesystem 1024-blocks Used Available Capacity Mounted on\n/dev/hd 62000 30000 32000 49% /data/\n'
+        good='QNX\n8.0.0\nx86_64\n0\nFilesystem 1024-blocks Used Available Capacity Mounted on\n/dev/hd 62000 30000 32000 49% /data/\nFiles : 3072 total 128 avail\n'
         self.assertEqual(target_facts(good)['free_kib'],32000)
-        for change in [good.replace('QNX','Linux'),good.replace('x86_64','aarch64'),good.replace('\n0\n','\n1000\n'),good.replace('32000','4000')]:
+        for change in [good.replace('QNX','Linux'),good.replace('x86_64','aarch64'),good.replace('\n0\n','\n1000\n'),good.replace('32000','4000'),good.replace('128 avail','0 avail'),good.replace('128 avail','unknown avail')]:
             with self.assertRaises(ValueError): target_facts(change)
 
     def test_sdk_environment_is_process_local_and_filtered(self):

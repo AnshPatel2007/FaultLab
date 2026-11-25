@@ -61,7 +61,7 @@ def main():
                                          'test_sources': [{'file': str(p.relative_to(ROOT)), 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
                                                           for p in [Path(__file__), ROOT/'tests/lowspace_inject.c']]})
         for fixture in ['conveyor', 'ipc-service']:
-            for mode in ['3mib', 'error']:
+            for mode in ['3mib', 'no-files', 'error']:
                 probe_id = 'space-'+stamp+'-'+fixture+'-'+mode
                 invocation = (deployment+'/faultlab_runner start /data/home/root/faultlab/runs/'+probe_id+' hardened none 0 0 exit'
                               if fixture == 'conveyor' else deployment+'/faultlab_ipc_check '+deployment+'/faultlab_ipc_server 1 '+probe_id)
@@ -70,7 +70,7 @@ def main():
                                         capture_output=True, text=True, timeout=12, **session.flags)
                 output = result.stdout+result.stderr
                 (directory/(probe_id+'.log')).write_text(output, encoding='utf-8')
-                marker = 'FAULTLAB_TEST statvfs '+('3 MiB' if mode == '3mib' else 'EIO')+' injected'
+                marker = 'FAULTLAB_TEST statvfs '+{'3mib': '3 MiB', 'no-files': 'no file entries', 'error': 'EIO'}[mode]+' injected'
                 record(fixture+'-'+mode+'-guard', result.returncode == 2 and marker in output and
                        'At least 4 MiB guest space required' in output, exit_code=result.returncode,
                        scope='statvfs API fault injection; actual disk is not filled')

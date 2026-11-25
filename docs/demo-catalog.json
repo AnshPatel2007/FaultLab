@@ -22,5 +22,5 @@
   ],
   "qualification": "reliability-20261107T013301Z",
   "historical_context": ["reliability-20261106T033704Z", "reliability-20261106T195806Z"],
-  "open_items": ["human browser review","record and review demonstration video","independent-machine reproduction","public repository URL","public YouTube URL","eligibility and registration confirmation","Devpost submission"]
+  "open_items": ["resolve current nominal-motion and CPU-load failures (docs/FINAL_AUDIT.md)","restore QNX VM and finish live browser rearm/abort checks","human browser review","record and review demonstration video","independent-machine reproduction","public repository URL","public YouTube URL","eligibility and registration confirmation","Devpost submission"]
 }

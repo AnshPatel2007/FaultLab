@@ -58,7 +58,7 @@ The slow-reply pairs show a trade-off rather than a single winner. At 5 ms the
 strict timeout stops a line the unbounded controller could have kept running. At
 60 ms the unbounded controller overruns its cycle and brakes too late.
 
-## CPU pressure: environment change, not a regression
+## CPU pressure: unresolved load shortfall
 
 Two CPU-pressure runs failed `cpu_pressure`: `conveyor-20261109T001609473Z-2b6c608a`
 and `conveyor-20261109T001727551Z-bc3f52a0`. Each priority-5 worker received only
@@ -68,9 +68,10 @@ CPU runs, the lowest worker fraction was 57%.
 A rebuild of the previous commit (`d505188`, before these changes) failed the
 same way, at 19%. The guest showed no competing process.
 
-The Windows host was on AC power, on the Balanced plan, at full clock. The cause
-is therefore outside FaultLab's code: most likely VMware CPU scheduling on this
-host after four days of guest uptime and earlier host memory pressure. The FAIL
+The Windows host was on AC power, on the Balanced plan, at full clock. These
+observations do not isolate the cause. Host/VM scheduling and guest CPU-time
+accounting remain hypotheses; the same result in older code does not exclude a
+shared defect. The FAIL
 is kept: the evaluator correctly reports that the load was never established.
 Restart the VM and close competing applications before re-running CPU
 qualification.

@@ -35,7 +35,11 @@ def target_facts(text):
         if len(fields)>=6 and fields[-1].rstrip('/')=='/data' and fields[3].isdigit():
             free=int(fields[3])
             if free<8192: raise ValueError(f'Only {free} KiB free on /data; at least 8192 KiB is required before deployment')
-            return dict(release=lines[1],architecture=lines[2],free_kib=free)
+            matches=re.findall(r'^\s*Files\s*:\s*\d+\s+total\s+(\d+)\s+avail\s*$',text,re.M)
+            if len(matches)!=1: raise ValueError('Could not verify free file entries on /data')
+            files=int(matches[0])
+            if files<32: raise ValueError(f'Only {files} free file entries on /data; at least 32 required before deployment')
+            return dict(release=lines[1],architecture=lines[2],free_kib=free,free_files=files)
     raise ValueError('Could not verify free space on /data')
 
 
@@ -115,7 +119,7 @@ def main():
             options=['-o','MACs=hmac-sha2-256-etm@openssh.com','-o','BatchMode=yes','-o','ConnectTimeout=8',
                      '-o','ConnectionAttempts=1','-o','StrictHostKeyChecking=yes','-o','IdentitiesOnly=yes',
                      '-o',f'UserKnownHostsFile={args.known_hosts}','-i',str(args.key)]
-            return target_facts(run([ssh,*options,'root@'+address,'uname -s; uname -r; uname -p; id -u; df -k /data'],timeout=15))
+            return target_facts(run([ssh,*options,'root@'+address,'uname -s; uname -r; uname -p; id -u; df -k /data; df -g /data'],timeout=15))
         check('QNX target and free space',target)
     report['verdict']='PASS' if all(c['verdict']=='PASS' for c in report['checks']) else 'FAIL'
     output=args.output or ROOT/'artifacts'/('setup-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))/'report.json'

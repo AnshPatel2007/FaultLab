@@ -57,9 +57,9 @@ notice and **LAST RECEIVED SPEED** label without changing plant measurements.
 
 Validation: **61 UI tests and 36 workbench tests passed**, plus the preserved-run
 and HTTP checks. Inspection and hashes are in
-[`stall-clarity-20261107T200331Z/verification.json`](../artifacts/stall-clarity-20261107T200331Z/verification.json);
+`artifacts/stall-clarity-20261107T200331Z/verification.json` (development checkout);
 UI integration results are in
-[`motion-ui-20261107T200409Z/report.json`](../artifacts/motion-ui-20261107T200409Z/report.json).
+`artifacts/motion-ui-20261107T200409Z/report.json` (development checkout).
 No new native run was launched. Browser visual verification remains pending.
 
 ## Follow-up from the user's screenshots
@@ -95,7 +95,7 @@ failure after deployment remains recoverable rather than being dismissed.
 Fresh no-fault run **`web-20261107T151607Z-c4dd07ee` passed**, with all checks passing.
 Host regression: **134 tests passed**. UI regression: **59 tests passed**, including
 whole-parcel visibility at the three screenshot runs' exact stationary positions.
-Diagnostics are in [the visibility follow-up](../artifacts/conveyor-visibility-20261107T151341Z/).
+Diagnostics are in `artifacts/conveyor-visibility-20261107T151341Z/` (development checkout).
 The workbench was restarted while idle to load the host fix. Browser interaction
 verification still requires a live browser connection or user confirmation.
 
@@ -156,7 +156,7 @@ eventually applies its brake. These are observations of those saved runs.
 ## Verification
 
 Final automated result: **PASS**, saved in
-[`motion-ui-20261107T144638Z/report.json`](../artifacts/motion-ui-20261107T144638Z/report.json).
+`artifacts/motion-ui-20261107T144638Z/report.json` (development checkout).
 All **56 JavaScript tests**, **nine scenario checks**, **five prior motion cases**,
 the matched comparison/pagination check, and **five served asset checks** passed.
 

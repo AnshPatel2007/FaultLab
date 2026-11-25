@@ -83,6 +83,9 @@ class ExplainTests(unittest.TestCase):
         self.assertEqual(saved["points"], record["points"])
 
     def test_request_shape_and_privacy(self):
+        for malformed in (None, [], [1], 4, 'invalid'):
+            table = explain.build_facts(self.report, malformed)
+            self.assertFalse(any(key.startswith('plan.') for key in table['facts']))
         _, client = self.explain_with(GOOD)
         request = client.requests[0]
         self.assertEqual(request["model"], "claude-opus-5-5")
@@ -94,7 +97,7 @@ class ExplainTests(unittest.TestCase):
             self.assertNotIn(f'"{private}', content.lower() if private.islower() else content)
 
     def test_any_number_or_verdict_word_outside_a_placeholder_rejects_everything(self):
-        for bad in ("The brake took 12 ms.", "The brake took twelve milliseconds.", "Braking took half the limit.",
+        for bad in ("The brake took 12 ms.", "The brake took one millisecond.", "The brake took twelve milliseconds.", "Braking took half the limit.",
                     "This run passed.", "The baseline FAILED here.", "Evidence was inconclusive.",
                     "A late reply at {{fact:metrics.nope}}.", "Unclosed {{fact:plan.rpc_timeout_ns", "Stray }} brace",
                     "{{check:not_a_check}} happened.", "{{fact}} without key.", "QNX ８ uses full-width digits."):
@@ -116,6 +119,7 @@ class ExplainTests(unittest.TestCase):
                  dict(answer="not json"), dict(answer={"summary": "x"}),
                  dict(answer={**GOOD, "points": ["Fine."]*7}), dict(answer={**GOOD, "next_steps": ["Fine."]*4}),
                  dict(answer={**GOOD, "points": []}), dict(answer={**GOOD, "extra": "field"}),
+                 dict(answer={**GOOD, "summary": None}), dict(answer={**GOOD, "summary": 1}),
                  dict(answer=GOOD, error=TypeError("unexpected keyword argument 'fallbacks'"))]
         for case in cases:
             with self.subTest(case=str(case)[:70]), self.assertRaises(explain.ExplainError):
@@ -141,6 +145,20 @@ class ExplainTests(unittest.TestCase):
     def test_fallback_is_recorded(self):
         record, _ = self.explain_with(GOOD, fallback=True)
         self.assertTrue(record["fallback_used"])
+
+    def test_malformed_cache_is_ignored_and_cached_display_is_rebuilt(self):
+        path = self.directory / "explanation.json"
+        for value in ([], None, 1, "invalid"):
+            path.write_text(json.dumps(value), encoding="utf-8")
+            self.assertIsNone(explain.cached(self.directory, self.report, self.config))
+        record, _ = self.explain_with(GOOD)
+        record["summary"] = "Invented measurement 999 ms."
+        path.write_text(json.dumps(record), encoding="utf-8")
+        restored = explain.cached(self.directory, self.report, self.config)
+        self.assertNotIn("999", restored["summary"])
+        record["template"]["summary"] = "Invented measurement 999 ms."
+        path.write_text(json.dumps(record), encoding="utf-8")
+        self.assertIsNone(explain.cached(self.directory, self.report, self.config))
 
     def test_scrub_removes_local_identifiers(self):
         text = explain.scrub("Exit 1: C:\\Users\\someone\\qnx800\\bin failed at 192.168.209.128:22 /data/home/root/x a@b.com")

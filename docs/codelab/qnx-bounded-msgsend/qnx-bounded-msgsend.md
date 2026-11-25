@@ -380,7 +380,7 @@ client: request 10 -> ETIMEDOUT after 20.874 ms
 client: request 10 -> ETIMEDOUT after 101.690 ms
 ```
 
-The kernel checks timers on its clock tick, 1 ms on this target (`ClockPeriod` reported it). A timeout therefore fires at or slightly after its deadline, never before it. Budget for up to about one or two ticks of extra delay. A 2 ms timeout on a 1 ms tick can take nearly 3 ms. If your budget is tight, check the tick on your target.
+The kernel checks timers on its clock tick, 1 ms on this target (`ClockPeriod` reported it). Expiration includes tick granularity. These samples include both timeout processing and the time until the client executes again. Expiration makes the thread ready; scheduling and VM delays can postpone its actual return. One or two extra ticks are not a guaranteed end-to-end bound. Check the tick and measure response under the load your target will face.
 
 ### Nothing between `TimerTimeout` and `MsgSend`
 
