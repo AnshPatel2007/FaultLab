@@ -2,6 +2,30 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 
+function Resolve-FaultLabPython([string]$Requested) {
+    # An explicit -PythonPath wins. Otherwise FAULTLAB_PYTHON, then the newest installed
+    # python.org interpreter (3.12 or newer), then python.exe on PATH. The Microsoft Store
+    # alias under WindowsApps only opens the Store, so it is never used.
+    if ($Requested) {
+        if (-not (Test-Path -LiteralPath $Requested)) { throw "Python executable missing: $Requested" }
+        return $Requested
+    }
+    $candidates = @()
+    if ($env:FAULTLAB_PYTHON) { $candidates += $env:FAULTLAB_PYTHON }
+    foreach ($version in @('315', '314', '313', '312')) {
+        $candidates += Join-Path $env:LOCALAPPDATA "Programs\Python\Python$version\python.exe"
+        $candidates += "C:\Python$version\python.exe"
+    }
+    $onPath = Get-Command python.exe -ErrorAction SilentlyContinue
+    if ($onPath) { $candidates += $onPath.Source }
+    foreach ($candidate in $candidates) {
+        if (-not $candidate -or $candidate -match '\\WindowsApps\\' -or -not (Test-Path -LiteralPath $candidate)) { continue }
+        & $candidate -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)' 2>$null
+        if ($LASTEXITCODE -eq 0) { return $candidate }
+    }
+    throw 'Python 3.12 or newer was not found. Install it from python.org, or pass -PythonPath.'
+}
+
 function Assert-QnxStorageOutput([string]$Output) {
     $blocks = [regex]::Match($Output, '(?m)^\S+\s+\d+\s+\d+\s+(\d+)\s+\S+\s+/data/?\s*$')
     $files = [regex]::Matches($Output, '(?m)^\s*Files\s*:\s*\d+\s+total\s+(\d+)\s+avail\s*$')

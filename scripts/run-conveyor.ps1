@@ -14,7 +14,7 @@ param(
     [string]$TargetDirectory = (Join-Path $env:USERPROFILE 'QNXProjects\targets\vmware-qnx800-x86_64'),
     [string]$KeyPath = (Join-Path $env:USERPROFILE '.ssh\faultlab_qnx_ed25519'),
     [string]$KnownHostsPath,
-    [string]$PythonPath = (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
+    [string]$PythonPath = '',
     [string]$FetchRunId,
     [string]$RunId,
     [switch]$NoBuild,
@@ -36,7 +36,7 @@ if (-not $FetchRunId) {
     if ($releaseMs -gt 14000) { throw 'The fault must end by 14 s so recovery is observable (FaultAtMs + FaultDurationMs <= 14000)' }
     if ($Hook -in @('none','cpu') -and ($FaultAtMs -ne 5000 -or $FaultDurationMs -ne 3000)) { throw "$Hook runs use the fixed 5 s schedule" }
 }
-if (-not (Test-Path -LiteralPath $PythonPath)) { throw "Python executable missing: $PythonPath" }
+$PythonPath = Resolve-FaultLabPython $PythonPath
 if (-not $NoBuild -and -not $FetchRunId) { & "$PSScriptRoot\build.ps1" -SdpPath $SdpPath -DiagnosticTrace:$DiagnosticTrace }
 Import-QnxEnvironment $SdpPath
 if (-not $TargetAddress) { $TargetAddress = Get-QnxAddress $TargetDirectory }

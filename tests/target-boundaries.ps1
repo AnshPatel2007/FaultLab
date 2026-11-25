@@ -3,9 +3,10 @@ param(
     [string]$TargetAddress = '192.168.209.128',
     [ValidateRange(1024,65535)][int]$Port = 8765,
     [string]$SdpPath = (Join-Path $env:USERPROFILE 'qnx800'),
-    [string]$PythonPath = (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe')
+    [string]$PythonPath = ''
 )
 . "$PSScriptRoot\..\scripts\common.ps1"
+$PythonPath = Resolve-FaultLabPython $PythonPath
 Import-QnxEnvironment $SdpPath
 $outputDirectory = Join-Path $ProjectRoot 'build\test-fixtures'
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null

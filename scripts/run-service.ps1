@@ -8,14 +8,14 @@ param(
     [string]$TargetDirectory = (Join-Path $env:USERPROFILE 'QNXProjects\targets\vmware-qnx800-x86_64'),
     [string]$KeyPath = (Join-Path $env:USERPROFILE '.ssh\faultlab_qnx_ed25519'),
     [string]$KnownHostsPath,
-    [string]$PythonPath = (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
+    [string]$PythonPath = '',
     [string]$RunId,
     [string]$FetchRunId,
     [switch]$NoBuild,
     [switch]$WorkbenchOwned
 )
 . "$PSScriptRoot\common.ps1"
-if (-not (Test-Path -LiteralPath $PythonPath)) { throw "Python executable missing: $PythonPath" }
+$PythonPath = Resolve-FaultLabPython $PythonPath
 $contractPath = Join-Path $ProjectRoot "contracts\services\$Service.json"
 if (-not (Test-Path -LiteralPath $contractPath)) { throw "Unknown service contract: $Service" }
 $serviceContract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json

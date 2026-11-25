@@ -3,11 +3,12 @@ param(
     [string]$TargetAddress = '192.168.209.128',
     [string]$KeyPath = (Join-Path $env:USERPROFILE '.ssh\faultlab_qnx_ed25519'),
     [string]$KnownHostsPath = (Join-Path $env:USERPROFILE 'QNXProjects\targets\vmware-qnx800-x86_64\local\ssh-ident'),
-    [string]$PythonPath = (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python313\python.exe'),
+    [string]$PythonPath = '',
     [string[]]$RunIds = @(),
     [switch]$Apply
 )
 . "$PSScriptRoot\common.ps1"
+$PythonPath = Resolve-FaultLabPython $PythonPath
 $options = Get-SshOptions $TargetAddress $KeyPath $KnownHostsPath
 $ssh = Join-Path $env:SystemRoot 'System32\OpenSSH\ssh.exe'
 $scp = Join-Path $env:SystemRoot 'System32\OpenSSH\scp.exe'
