@@ -187,14 +187,16 @@ scripts are tested against the x86_64 VM.
 
 All results below are on QNX 8.0.0 x86_64 in a 2-vCPU VMware guest, using one build, after the
 development PC was completely reinstalled and the setup was redone from [the documentation](docs/FRESH_SETUP.md).
+The batch reports behind every number are in [evidence/qualification](evidence/qualification/README.md).
 
-- **91 of 91 expected outcomes in one uninterrupted 31.5-minute session**: seven repeats of the
+- **91 of 91 expected outcomes in one uninterrupted 32-minute session**: seven repeats of the
   13-scenario matrix (`session-20261125T051736Z`). Every hardened scenario PASS (bounded brakes
-  4.9–14.3 ms); every deliberately unbounded baseline FAILs exactly its intended checks (198.6–207.9 ms).
+  4.9–14.3 ms). The deliberately unbounded baselines FAIL exactly their intended checks after a stalled
+  sensor (198.6–207.9 ms) or a 60 ms slow reply (63.3–70.2 ms), and pass with a 5 ms delay, as expected.
   The probe recorded 7,891 short platform stalls, the worst 16.2 ms; none affected a contract.
-- **39 of 39** in an earlier three-repeat qualification (`qual-20261125T011246Z`, source of the featured runs)
+- **39 of 39** in an earlier three-repeat qualification (`qual-20261125T011246Z`, source of the featured matrix runs)
   and **20 no-fault runs, 30,013 bounded sensor calls, zero false stops** (`gate2-20261125T010419Z`).
-  Across every session on this one build, **174 of 175 runs** met their expected outcome; the exception
+  Across all five sessions on this one build, **174 of 175 runs** met their expected outcome; the exception
   is the host-induced VM freeze described below.
 - **Services:** increment, temperature alarm v2 (20 cases including the `ERANGE` rejection) and the
   deliberate boundary defect, plus a workbench-launched run and native cleanup checks: 11 of 11.
@@ -203,7 +205,7 @@ development PC was completely reinstalled and the setup was redone from [the doc
   the controller stopped safely, the guest watchdog bounded the run, and its damaged evidence was
   refused as INCONCLUSIVE rather than counted ([details](docs/TESTBED.md)).
 - **History is re-checked.** `host/reevaluate.py` re-evaluates every saved report after each evaluator
-  change: 1,239 saved runs (620 with saved reports), zero verdict or check changes. Earlier failures stay in
+  change: 1,241 saved runs (622 with saved reports), zero verdict or check changes. Earlier failures stay in
   [docs/history](docs/history/README.md).
 
 ## Scope and limits
@@ -241,7 +243,8 @@ the codelab, the testbed probe, the hosted replay and the qualification tools, r
 documentation, and produced the demo video: it recorded the real workbench in a scripted browser,
 synthesized the narration offline with Kokoro TTS and assembled the video with Remotion. Ansh chose the direction, installed and operated the QNX environment, reviewed the
 behavior and shaped the visualization. Every reported result comes from a recorded QNX execution;
-AI plays no part in the runtime controller, its timing or any verdict.
+AI plays no part in the runtime controller, its timing or any verdict. Both tools' terms assign their
+output to the user: FaultLab belongs to Ansh and is released under the MIT license.
 
 ## License
 

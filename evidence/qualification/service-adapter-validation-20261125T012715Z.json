@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "idle_target_with_storage",
+      "verdict": "PASS",
+      "target": {
+        "state": "connected",
+        "address": "192.168.120.129",
+        "detail": "QNX 8.0.0 \u00b7 961.5 MiB free",
+        "free_kib": 984580,
+        "free_files": 29367,
+        "start_allowed": true,
+        "storage_warning": null,
+        "checked_at": "2026-11-25T01:27:09.123566+00:00"
+      }
+    },
+    {
+      "name": "warnings_as_errors_build",
+      "verdict": "PASS"
+    },
+    {
+      "name": "increment_native",
+      "verdict": "PASS",
+      "run_id": "adapter-increment-20261125T012715Z",
+      "metrics": {
+        "case_count": 5,
+        "iterations": 1,
+        "cases": {
+          "normal_reply": {
+            "samples": 1,
+            "min_ns": "6612",
+            "max_ns": "6612",
+            "p50_ns": "6612",
+            "p95_ns": "6612"
+          },
+          "send_blocked_timeout": {
+            "samples": 1,
+            "min_ns": "50960674",
+            "max_ns": "50960674",
+            "p50_ns": "50960674",
+            "p95_ns": "50960674"
+          },
+          "reply_blocked_timeout": {
+            "samples": 1,
+            "min_ns": "51408929",
+            "max_ns": "51408929",
+            "p50_ns": "51408929",
+            "p95_ns": "51408929"
+          },
+          "server_crash": {
+            "samples": 1,
+            "min_ns": "11673",
+            "max_ns": "11673",
+            "p50_ns": "11673",
+            "p95_ns": "11673"
+          },
+          "fresh_server_after_crash": {
+            "samples": 1,
+            "min_ns": "7795",
+            "max_ns": "7795",
+            "p50_ns": "7795",
+            "p95_ns": "7795"
+          }
+        },
+        "service_id": "increment-v1",
+        "service_title": "Increment service",
+        "request_vectors": [
+          "41"
+        ]
+      }
+    },
+    {
+      "name": "temperature_native",
+      "verdict": "PASS",
+      "run_id": "adapter-temperature-20261125T012715Z",
+      "metrics": {
+        "case_count": 20,
+        "iterations": 4,
+        "cases": {
+          "normal_reply": {
+            "samples": 4,
+            "min_ns": "5551",
+            "max_ns": "71573",
+            "p50_ns": "6042",
+            "p95_ns": "71573"
+          },
+          "send_blocked_timeout": {
+            "samples": 4,
+            "min_ns": "50752787",
+            "max_ns": "51561342",
+            "p50_ns": "50821835",
+            "p95_ns": "51561342"
+          },
+          "reply_blocked_timeout": {
+            "samples": 4,
+            "min_ns": "50719114",
+            "max_ns": "51142253",
+            "p50_ns": "50789205",
+            "p95_ns": "51142253"
+          },
+          "server_crash": {
+            "samples": 4,
+            "min_ns": "9016",
+            "max_ns": "59341",
+            "p50_ns": "46216",
+            "p95_ns": "59341"
+          },
+          "fresh_server_after_crash": {
+            "samples": 4,
+            "min_ns": "5931",
+            "max_ns": "50504",
+            "p50_ns": "5991",
+            "p95_ns": "50504"
+          }
+        },
+        "service_id": "temperature-alarm-v2",
+        "service_title": "Temperature alarm",
+        "request_vectors": [
+          "79000",
+          "80000",
+          "81000",
+          "151000"
+        ]
+      }
+    },
+    {
+      "name": "actual_boundary_bug_detected",
+      "verdict": "PASS",
+      "run_id": "adapter-boundary-bug-20261125T012715Z",
+      "failed_checks": [
+        "iteration_2/normal_reply/reply",
+        "iteration_2/fresh_server_after_crash/reply"
+      ]
+    },
+    {
+      "name": "negative_export_keeps_failures",
+      "verdict": "PASS"
+    },
+    {
+      "name": "workbench_launches_selected_service",
+      "verdict": "PASS",
+      "run_id": "web-service-20261125T012726Z-84fc795b",
+      "state": "FINISHED",
+      "error": null
+    },
+    {
+      "name": "history_distinguishes_service",
+      "verdict": "PASS"
+    },
+    {
+      "name": "saved_negative_remains_fail",
+      "verdict": "PASS"
+    },
+    {
+      "name": "legacy_service_verdicts_preserved",
+      "verdict": "PASS",
+      "runs": [
+        {
+          "run_id": "service-20261106T023645049Z-6fb5cdb0",
+          "before": "INCONCLUSIVE",
+          "after": "INCONCLUSIVE"
+        },
+        {
+          "run_id": "service-20261106T023733675Z-f769f9a3",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "service-20261106T024134727Z-06dadc7a",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "service-20261106T024800662Z-af34c94c",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "service-20261106T024823920Z-b1309a83",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "service-held-20261106T023859Z",
+          "before": "INCONCLUSIVE",
+          "after": "INCONCLUSIVE"
+        },
+        {
+          "run_id": "web-service-20261106T030052Z-176a6bb9",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T030059Z-5b416a55",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T030347Z-5be5f777",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T030355Z-f59ee4fd",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T030405Z-1a24c3d2",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T032618Z-38c74088",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T034032Z-b54b3a59",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T034407Z-266f6009",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T034741Z-19d5bd71",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T035119Z-c577754e",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T035459Z-cc579e20",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T035835Z-c0e327a1",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T040228Z-1e92ded5",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T040602Z-b567c64f",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T140039Z-2e2fc125",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T170507Z-73d2a3de",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T170855Z-fda5689c",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261106T200113Z-ab1651a8",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T013625Z-75590398",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T013950Z-c82ac476",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T014317Z-29d7355b",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T014645Z-6aed66b0",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T015013Z-0bc17df5",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T015342Z-2132bbe3",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T015709Z-2deb837e",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T020039Z-293845f8",
+          "before": "PASS",
+          "after": "PASS"
+        },
+        {
+          "run_id": "web-service-20261107T020405Z-8960c66b",
+          "before": "PASS",
+          "after": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "native_process_cleanup",
+      "verdict": "PASS",
+      "remaining": []
+    }
+  ],
+  "runs": {
+    "increment": "adapter-increment-20261125T012715Z",
+    "temperature": "adapter-temperature-20261125T012715Z",
+    "boundary_bug": "adapter-boundary-bug-20261125T012715Z",
+    "web_temperature": "web-service-20261125T012726Z-84fc795b"
+  }
+}

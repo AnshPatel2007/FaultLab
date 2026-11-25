@@ -41,7 +41,7 @@ What the rule never does:
   FAIL even with stalls in the window: a 17 ms stall cannot explain a 150 ms miss;
 - excuse a stop for any reason other than a bounded call that timed out or an overrun cycle;
 - change a historical run. Runs recorded before the probe existed are evaluated exactly as
-  before. `host/reevaluate.py` re-checks every saved report: 1,239 runs, 0 verdict or check changes.
+  before. `host/reevaluate.py` re-checks every saved report: 1,241 runs, 0 verdict or check changes.
 
 ## Proof on real evidence
 

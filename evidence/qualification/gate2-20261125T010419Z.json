@@ -1,0 +1,6178 @@
+{
+  "schema_version": 1,
+  "kind": "faultlab-qualification",
+  "matrix": "no-fault",
+  "repeat": 20,
+  "target": "192.168.120.129",
+  "summary": {
+    "runs": 20,
+    "matched": 20,
+    "unmatched": 0,
+    "cases": {
+      "normal": {
+        "runs": 20,
+        "matched": 20,
+        "verdicts": {
+          "PASS": 20
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "iteration": 1,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-01-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6290,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11309339",
+            "missed_periods": 0,
+            "p50_ns": "10001754",
+            "p95_ns": "10469695",
+            "p99_ns": "10682682"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10798948",
+            "missed_periods": 0,
+            "p50_ns": "10008076",
+            "p95_ns": "10469695",
+            "p99_ns": "10639021"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11309339",
+            "missed_periods": 0,
+            "p50_ns": "9992687",
+            "p95_ns": "10467682",
+            "p99_ns": "10709812"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "10931976",
+            "missed_periods": 0,
+            "p50_ns": "10008447",
+            "p95_ns": "10472691",
+            "p99_ns": "10659759"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10497678",
+            "missed_periods": 0,
+            "p50_ns": "9722124",
+            "p95_ns": "10497678",
+            "p99_ns": "10497678"
+          }
+        },
+        "controller_max_gap_ns": "11309339",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11130427",
+            "missed_periods": 0,
+            "p50_ns": "10005842",
+            "p95_ns": "10477109",
+            "p99_ns": "10656764"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10907911",
+            "missed_periods": 0,
+            "p50_ns": "10009107",
+            "p95_ns": "10416006",
+            "p99_ns": "10656764"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10900758",
+            "missed_periods": 0,
+            "p50_ns": "10003528",
+            "p95_ns": "10488190",
+            "p99_ns": "10635275"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11130427",
+            "missed_periods": 0,
+            "p50_ns": "10002686",
+            "p95_ns": "10481468",
+            "p99_ns": "10713961"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "9981536",
+            "missed_periods": 0,
+            "p50_ns": "9904022",
+            "p95_ns": "9981536",
+            "p99_ns": "9981536"
+          }
+        },
+        "plant_max_gap_ns": "11130427",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "3460052",
+          "stalls": 26,
+          "stall_time_ns": "26162971",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "3460052",
+              "stalls": 16,
+              "samples": 11983,
+              "lifetime_samples": 11983,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 50
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 12
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 8658
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 3189
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 57
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 17
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2327889",
+              "stalls": 10,
+              "samples": 13232,
+              "lifetime_samples": 13232,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 37
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 932
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10242
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 1978
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 32
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1336752784",
+              "lateness_ns": "2575245"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1429752784",
+              "lateness_ns": "2343109"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1429856086",
+              "lateness_ns": "2265565"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1938752784",
+              "lateness_ns": "2454107"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3090752784",
+              "lateness_ns": "2253108"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3707752784",
+              "lateness_ns": "2266712"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3707856086",
+              "lateness_ns": "2165364"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4365752784",
+              "lateness_ns": "2196827"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4683856086",
+              "lateness_ns": "2055704"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4683752784",
+              "lateness_ns": "2256909"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5041752784",
+              "lateness_ns": "2202000"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5041856086",
+              "lateness_ns": "2157467"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5457856086",
+              "lateness_ns": "2197177"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7459752784",
+              "lateness_ns": "2318718"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7459856086",
+              "lateness_ns": "2154422"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9469752784",
+              "lateness_ns": "2820974"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9471856086",
+              "lateness_ns": "2262810"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9532856086",
+              "lateness_ns": "2327889"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10577752784",
+              "lateness_ns": "2067754"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11287752784",
+              "lateness_ns": "2387846"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 2,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-02-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6306,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "17231337",
+            "missed_periods": 0,
+            "p50_ns": "10005271",
+            "p95_ns": "10473904",
+            "p99_ns": "10743726"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11387074",
+            "missed_periods": 0,
+            "p50_ns": "10006964",
+            "p95_ns": "10473533",
+            "p99_ns": "10693832"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "17231337",
+            "missed_periods": 0,
+            "p50_ns": "10015129",
+            "p95_ns": "10459446",
+            "p99_ns": "10983542"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11709654",
+            "missed_periods": 0,
+            "p50_ns": "9996765",
+            "p95_ns": "10532572",
+            "p99_ns": "10801093"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10245628",
+            "missed_periods": 0,
+            "p50_ns": "9788628",
+            "p95_ns": "10245628",
+            "p99_ns": "10245628"
+          }
+        },
+        "controller_max_gap_ns": "17231337",
+        "plant_timing": {
+          "all": {
+            "samples": 1499,
+            "max_ns": "20142668",
+            "missed_periods": 1,
+            "p50_ns": "10007124",
+            "p95_ns": "10451361",
+            "p99_ns": "10767550"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10964157",
+            "missed_periods": 0,
+            "p50_ns": "9996585",
+            "p95_ns": "10413521",
+            "p99_ns": "10634592"
+          },
+          "during": {
+            "samples": 497,
+            "max_ns": "20142668",
+            "missed_periods": 1,
+            "p50_ns": "10026871",
+            "p95_ns": "10478402",
+            "p99_ns": "10832120"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11361276",
+            "missed_periods": 0,
+            "p50_ns": "10000873",
+            "p95_ns": "10452924",
+            "p99_ns": "10691859"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10327561",
+            "missed_periods": 0,
+            "p50_ns": "9938547",
+            "p95_ns": "10327561",
+            "p99_ns": "10327561"
+          }
+        },
+        "plant_max_gap_ns": "20142668",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "11115381",
+          "stalls": 44,
+          "stall_time_ns": "50498599",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "11115381",
+              "stalls": 23,
+              "samples": 9364,
+              "lifetime_samples": 9364,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 32
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 3464
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5501
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 344
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 22
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "10812096",
+              "stalls": 21,
+              "samples": 12447,
+              "lifetime_samples": 12447,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 40
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 117
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 9502
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 2706
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 60
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 20
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "824843981",
+              "lateness_ns": "2171108"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2252102783",
+              "lateness_ns": "2075855"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2762102783",
+              "lateness_ns": "2118227"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2974843981",
+              "lateness_ns": "2238239"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4129102783",
+              "lateness_ns": "2019141"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4128843981",
+              "lateness_ns": "2367800"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5128843981",
+              "lateness_ns": "2310218"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5129102783",
+              "lateness_ns": "2046557"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5161843981",
+              "lateness_ns": "2135953"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5162102783",
+              "lateness_ns": "2072775"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5403843981",
+              "lateness_ns": "2294418"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5413843981",
+              "lateness_ns": "2172408"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5404102783",
+              "lateness_ns": "2078846"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6074843981",
+              "lateness_ns": "2351377"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6075102783",
+              "lateness_ns": "2129914"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6328843981",
+              "lateness_ns": "11115381"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6329102783",
+              "lateness_ns": "10812096"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7131843981",
+              "lateness_ns": "2641823"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7132102783",
+              "lateness_ns": "2306849"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7631843981",
+              "lateness_ns": "2224338"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 3,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-03-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6293,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "12626191",
+            "missed_periods": 0,
+            "p50_ns": "9995011",
+            "p95_ns": "10467101",
+            "p99_ns": "10681750"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10862137",
+            "missed_periods": 0,
+            "p50_ns": "9996253",
+            "p95_ns": "10443237",
+            "p99_ns": "10681750"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11798390",
+            "missed_periods": 0,
+            "p50_ns": "9986517",
+            "p95_ns": "10469686",
+            "p99_ns": "10701948"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "12626191",
+            "missed_periods": 0,
+            "p50_ns": "9999980",
+            "p95_ns": "10492098",
+            "p99_ns": "10745620"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10076173",
+            "missed_periods": 0,
+            "p50_ns": "9995172",
+            "p95_ns": "10076173",
+            "p99_ns": "10076173"
+          }
+        },
+        "controller_max_gap_ns": "12626191",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11294792",
+            "missed_periods": 0,
+            "p50_ns": "9998128",
+            "p95_ns": "10444448",
+            "p99_ns": "10667694"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11073389",
+            "missed_periods": 0,
+            "p50_ns": "9992096",
+            "p95_ns": "10432606",
+            "p99_ns": "10667694"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10805100",
+            "missed_periods": 0,
+            "p50_ns": "10004804",
+            "p95_ns": "10474475",
+            "p99_ns": "10671321"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11294792",
+            "missed_periods": 0,
+            "p50_ns": "9995834",
+            "p95_ns": "10452574",
+            "p99_ns": "10738309"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10303977",
+            "missed_periods": 0,
+            "p50_ns": "10178844",
+            "p95_ns": "10303977",
+            "p99_ns": "10303977"
+          }
+        },
+        "plant_max_gap_ns": "11294792",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "3556260",
+          "stalls": 34,
+          "stall_time_ns": "32920330",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "3556260",
+              "stalls": 20,
+              "samples": 8166,
+              "lifetime_samples": 8166,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 26
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 1072
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6229
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 819
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 20
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "3412211",
+              "stalls": 14,
+              "samples": 8427,
+              "lifetime_samples": 8427,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 38
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 1578
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6180
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 616
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "527472545",
+              "lateness_ns": "2370218"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "527493244",
+              "lateness_ns": "2392269"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1412472545",
+              "lateness_ns": "2020911"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1587472545",
+              "lateness_ns": "2053740"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1587493244",
+              "lateness_ns": "2060613"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1964472545",
+              "lateness_ns": "2132250"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2648472545",
+              "lateness_ns": "2126930"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2648493244",
+              "lateness_ns": "2374180"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4053472545",
+              "lateness_ns": "2367176"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4170472545",
+              "lateness_ns": "2076140"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5026472545",
+              "lateness_ns": "2282687"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7166472545",
+              "lateness_ns": "2058845"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7166493244",
+              "lateness_ns": "2062261"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7452472545",
+              "lateness_ns": "2856002"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7452493244",
+              "lateness_ns": "2865859"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8010472545",
+              "lateness_ns": "2603052"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8292493244",
+              "lateness_ns": "2006087"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8707472545",
+              "lateness_ns": "2236500"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8707493244",
+              "lateness_ns": "2221381"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9901493244",
+              "lateness_ns": "2347557"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 4,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-04-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6280,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11258194",
+            "missed_periods": 0,
+            "p50_ns": "9998818",
+            "p95_ns": "10472431",
+            "p99_ns": "10720883"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10828214",
+            "missed_periods": 0,
+            "p50_ns": "10001072",
+            "p95_ns": "10507837",
+            "p99_ns": "10745790"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11258194",
+            "missed_periods": 0,
+            "p50_ns": "10008677",
+            "p95_ns": "10446673",
+            "p99_ns": "10714643"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "10939520",
+            "missed_periods": 0,
+            "p50_ns": "9994040",
+            "p95_ns": "10504751",
+            "p99_ns": "10777609"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10110927",
+            "missed_periods": 0,
+            "p50_ns": "9986465",
+            "p95_ns": "10110927",
+            "p99_ns": "10110927"
+          }
+        },
+        "controller_max_gap_ns": "11258194",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11073941",
+            "missed_periods": 0,
+            "p50_ns": "10005331",
+            "p95_ns": "10513307",
+            "p99_ns": "10669518"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11073941",
+            "missed_periods": 0,
+            "p50_ns": "10003848",
+            "p95_ns": "10511934",
+            "p99_ns": "10721595"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10900037",
+            "missed_periods": 0,
+            "p50_ns": "10003708",
+            "p95_ns": "10526150",
+            "p99_ns": "10701748"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "10964257",
+            "missed_periods": 0,
+            "p50_ns": "10009779",
+            "p95_ns": "10510882",
+            "p99_ns": "10613253"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10485886",
+            "missed_periods": 0,
+            "p50_ns": "10312052",
+            "p95_ns": "10485886",
+            "p99_ns": "10485886"
+          }
+        },
+        "plant_max_gap_ns": "11073941",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2752588",
+          "stalls": 16,
+          "stall_time_ns": "15557886",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2439192",
+              "stalls": 11,
+              "samples": 14373,
+              "lifetime_samples": 14373,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 14
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 3
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 3021
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10455
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 835
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 34
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2752588",
+              "stalls": 5,
+              "samples": 15056,
+              "lifetime_samples": 15056,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 36
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1970
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 5708
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 7139
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 179
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 19
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 5
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1968521992",
+              "lateness_ns": "2085426"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2689521992",
+              "lateness_ns": "2057442"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6413691306",
+              "lateness_ns": "2752588"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6652691306",
+              "lateness_ns": "2095127"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6652521992",
+              "lateness_ns": "2323350"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8024521992",
+              "lateness_ns": "2328759"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8208521992",
+              "lateness_ns": "2439192"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10783521992",
+              "lateness_ns": "2135327"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11451521992",
+              "lateness_ns": "2253203"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "12055521992",
+              "lateness_ns": "2265117"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "13831521992",
+              "lateness_ns": "2380040"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "13831691306",
+              "lateness_ns": "2239069"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "13898521992",
+              "lateness_ns": "2154230"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "13898691306",
+              "lateness_ns": "2023638"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "14314521992",
+              "lateness_ns": "2316147"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "14314691306",
+              "lateness_ns": "2119623"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 5,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-05-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6301,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11627578",
+            "missed_periods": 0,
+            "p50_ns": "9993850",
+            "p95_ns": "10473162",
+            "p99_ns": "10715203"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11627578",
+            "missed_periods": 0,
+            "p50_ns": "9988500",
+            "p95_ns": "10493650",
+            "p99_ns": "10804720"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11392123",
+            "missed_periods": 0,
+            "p50_ns": "10000986",
+            "p95_ns": "10473162",
+            "p99_ns": "10745890"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "10890179",
+            "missed_periods": 0,
+            "p50_ns": "9989672",
+            "p95_ns": "10446892",
+            "p99_ns": "10693893"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "9928077",
+            "missed_periods": 0,
+            "p50_ns": "9890196",
+            "p95_ns": "9928077",
+            "p99_ns": "9928077"
+          }
+        },
+        "controller_max_gap_ns": "11627578",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11113374",
+            "missed_periods": 0,
+            "p50_ns": "10000763",
+            "p95_ns": "10476718",
+            "p99_ns": "10667555"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10913312",
+            "missed_periods": 0,
+            "p50_ns": "10009699",
+            "p95_ns": "10492838",
+            "p99_ns": "10688654"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11113374",
+            "missed_periods": 0,
+            "p50_ns": "9986155",
+            "p95_ns": "10455359",
+            "p99_ns": "10732926"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "10933609",
+            "missed_periods": 0,
+            "p50_ns": "10005571",
+            "p95_ns": "10491266",
+            "p99_ns": "10655689"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10493159",
+            "missed_periods": 0,
+            "p50_ns": "10163776",
+            "p95_ns": "10493159",
+            "p99_ns": "10493159"
+          }
+        },
+        "plant_max_gap_ns": "11113374",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2634432",
+          "stalls": 34,
+          "stall_time_ns": "28951579",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2522808",
+              "stalls": 16,
+              "samples": 9413,
+              "lifetime_samples": 9413,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 34
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 3532
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5548
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 282
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 17
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2634432",
+              "stalls": 18,
+              "samples": 10608,
+              "lifetime_samples": 10608,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 35
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 5922
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 4493
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 140
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 18
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1102802827",
+              "lateness_ns": "2197610"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1102899657",
+              "lateness_ns": "2048553"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1719899657",
+              "lateness_ns": "2088036"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1719802827",
+              "lateness_ns": "2193281"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1782899657",
+              "lateness_ns": "2634432"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2835802827",
+              "lateness_ns": "2082120"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2835899657",
+              "lateness_ns": "2097663"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2989899657",
+              "lateness_ns": "2344006"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5172802827",
+              "lateness_ns": "2487068"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5172899657",
+              "lateness_ns": "2382053"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5409899657",
+              "lateness_ns": "2069810"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6476899657",
+              "lateness_ns": "2143924"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6629802827",
+              "lateness_ns": "2107288"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7374802827",
+              "lateness_ns": "2034150"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8803802827",
+              "lateness_ns": "2363852"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8803899657",
+              "lateness_ns": "2174450"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9021802827",
+              "lateness_ns": "2119106"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9955802827",
+              "lateness_ns": "2219128"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10197802827",
+              "lateness_ns": "2423839"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10197899657",
+              "lateness_ns": "2332516"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 6,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-06-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6277,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11650073",
+            "missed_periods": 0,
+            "p50_ns": "10003888",
+            "p95_ns": "10436654",
+            "p99_ns": "10690357"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11185849",
+            "missed_periods": 0,
+            "p50_ns": "9996786",
+            "p95_ns": "10451862",
+            "p99_ns": "10728097"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11650073",
+            "missed_periods": 0,
+            "p50_ns": "10020449",
+            "p95_ns": "10408211",
+            "p99_ns": "10700485"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11339095",
+            "missed_periods": 0,
+            "p50_ns": "9996495",
+            "p95_ns": "10448988",
+            "p99_ns": "10664488"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "9755856",
+            "missed_periods": 0,
+            "p50_ns": "9742933",
+            "p95_ns": "9755856",
+            "p99_ns": "9755856"
+          }
+        },
+        "controller_max_gap_ns": "11650073",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11511495",
+            "missed_periods": 0,
+            "p50_ns": "9995702",
+            "p95_ns": "10475326",
+            "p99_ns": "10714031"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11093107",
+            "missed_periods": 0,
+            "p50_ns": "10000983",
+            "p95_ns": "10467601",
+            "p99_ns": "10616068"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11186270",
+            "missed_periods": 0,
+            "p50_ns": "9998609",
+            "p95_ns": "10457512",
+            "p99_ns": "10770896"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11511495",
+            "missed_periods": 0,
+            "p50_ns": "9990333",
+            "p95_ns": "10517204",
+            "p99_ns": "10772730"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10263842",
+            "missed_periods": 0,
+            "p50_ns": "10192369",
+            "p95_ns": "10263842",
+            "p99_ns": "10263842"
+          }
+        },
+        "plant_max_gap_ns": "11511495",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2274846",
+          "stalls": 13,
+          "stall_time_ns": "8711851",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2122456",
+              "stalls": 7,
+              "samples": 14603,
+              "lifetime_samples": 14603,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 10
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 56
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 3646
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10236
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 611
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 37
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 7
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2274846",
+              "stalls": 6,
+              "samples": 14686,
+              "lifetime_samples": 14686,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 7
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 74
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 3846
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10187
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 535
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 31
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 6
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "6233381755",
+              "lateness_ns": "2036992"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6233386864",
+              "lateness_ns": "2037533"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6541381755",
+              "lateness_ns": "2121567"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7272381755",
+              "lateness_ns": "2004047"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7789381755",
+              "lateness_ns": "2122456"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7789386864",
+              "lateness_ns": "2066683"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9150386864",
+              "lateness_ns": "2274846"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10047381755",
+              "lateness_ns": "2045296"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10047386864",
+              "lateness_ns": "2017736"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10656381755",
+              "lateness_ns": "2031934"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10656386864",
+              "lateness_ns": "2026394"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "14366381755",
+              "lateness_ns": "2045285"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "14366386864",
+              "lateness_ns": "2063954"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 7,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-07-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6304,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11441916",
+            "missed_periods": 0,
+            "p50_ns": "10004449",
+            "p95_ns": "10504918",
+            "p99_ns": "10763814"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11282509",
+            "missed_periods": 0,
+            "p50_ns": "10004779",
+            "p95_ns": "10514199",
+            "p99_ns": "10763814"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11441916",
+            "missed_periods": 0,
+            "p50_ns": "9993880",
+            "p95_ns": "10510308",
+            "p99_ns": "10752202"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11196860",
+            "missed_periods": 0,
+            "p50_ns": "10010221",
+            "p95_ns": "10504050",
+            "p99_ns": "10922429"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10074319",
+            "missed_periods": 0,
+            "p50_ns": "10033293",
+            "p95_ns": "10074319",
+            "p99_ns": "10074319"
+          }
+        },
+        "controller_max_gap_ns": "11441916",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11629134",
+            "missed_periods": 0,
+            "p50_ns": "9997606",
+            "p95_ns": "10482209",
+            "p99_ns": "10761530"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11629134",
+            "missed_periods": 0,
+            "p50_ns": "9999303",
+            "p95_ns": "10477790",
+            "p99_ns": "10693583"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10987450",
+            "missed_periods": 0,
+            "p50_ns": "9998709",
+            "p95_ns": "10469806",
+            "p99_ns": "10776006"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11331932",
+            "missed_periods": 0,
+            "p50_ns": "9992557",
+            "p95_ns": "10500032",
+            "p99_ns": "10764184"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10065162",
+            "missed_periods": 0,
+            "p50_ns": "9793527",
+            "p95_ns": "10065162",
+            "p99_ns": "10065162"
+          }
+        },
+        "plant_max_gap_ns": "11629134",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "3647718",
+          "stalls": 41,
+          "stall_time_ns": "42471565",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "3647718",
+              "stalls": 18,
+              "samples": 8289,
+              "lifetime_samples": 8289,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 38
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 1295
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6067
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 870
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 19
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2781318",
+              "stalls": 23,
+              "samples": 7969,
+              "lifetime_samples": 7969,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 28
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 668
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6235
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 1015
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 23
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1098256231",
+              "lateness_ns": "2087434"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1098219352",
+              "lateness_ns": "2112741"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1335219352",
+              "lateness_ns": "2281735"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1495219352",
+              "lateness_ns": "2316557"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2929219352",
+              "lateness_ns": "2480271"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3321256231",
+              "lateness_ns": "2014057"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3321219352",
+              "lateness_ns": "2018416"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3904256231",
+              "lateness_ns": "2658575"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3904219352",
+              "lateness_ns": "2659818"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4127256231",
+              "lateness_ns": "2188018"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4621219352",
+              "lateness_ns": "2136974"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4697256231",
+              "lateness_ns": "2229906"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4697219352",
+              "lateness_ns": "2290189"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4729256231",
+              "lateness_ns": "2433844"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4729219352",
+              "lateness_ns": "2469116"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4806256231",
+              "lateness_ns": "2033370"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4806219352",
+              "lateness_ns": "2069748"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4897256231",
+              "lateness_ns": "2059370"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5939219352",
+              "lateness_ns": "2196349"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6126256231",
+              "lateness_ns": "2063745"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 8,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-08-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6285,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11384539",
+            "missed_periods": 0,
+            "p50_ns": "10009559",
+            "p95_ns": "10473984",
+            "p99_ns": "10657195"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11226724",
+            "missed_periods": 0,
+            "p50_ns": "10004940",
+            "p95_ns": "10490674",
+            "p99_ns": "10657195"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11384539",
+            "missed_periods": 0,
+            "p50_ns": "10008637",
+            "p95_ns": "10476438",
+            "p99_ns": "10622681"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11088969",
+            "missed_periods": 0,
+            "p50_ns": "10013136",
+            "p95_ns": "10464627",
+            "p99_ns": "10711766"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10059237",
+            "missed_periods": 0,
+            "p50_ns": "10035888",
+            "p95_ns": "10059237",
+            "p99_ns": "10059237"
+          }
+        },
+        "controller_max_gap_ns": "11384539",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11160462",
+            "missed_periods": 0,
+            "p50_ns": "10004029",
+            "p95_ns": "10462813",
+            "p99_ns": "10657305"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10830447",
+            "missed_periods": 0,
+            "p50_ns": "10001794",
+            "p95_ns": "10474524",
+            "p99_ns": "10654861"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11160462",
+            "missed_periods": 0,
+            "p50_ns": "10015200",
+            "p95_ns": "10453054",
+            "p99_ns": "10736462"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11148310",
+            "missed_periods": 0,
+            "p50_ns": "10004029",
+            "p95_ns": "10484484",
+            "p99_ns": "10705065"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10444679",
+            "missed_periods": 0,
+            "p50_ns": "10143358",
+            "p95_ns": "10444679",
+            "p99_ns": "10444679"
+          }
+        },
+        "plant_max_gap_ns": "11160462",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "3507350",
+          "stalls": 23,
+          "stall_time_ns": "27231785",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "3507350",
+              "stalls": 22,
+              "samples": 10945,
+              "lifetime_samples": 10945,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 49
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 6599
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 4130
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 145
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 22
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2952267",
+              "stalls": 1,
+              "samples": 14992,
+              "lifetime_samples": 14992,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 5
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1606
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 5641
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 7469
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 238
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 32
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "464889984",
+              "lateness_ns": "2209875"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1624889984",
+              "lateness_ns": "2159213"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1893889984",
+              "lateness_ns": "2010162"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2745889984",
+              "lateness_ns": "2159213"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3671349980",
+              "lateness_ns": "2952267"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3670889984",
+              "lateness_ns": "3507350"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4463889984",
+              "lateness_ns": "2428721"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5769889984",
+              "lateness_ns": "2029347"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5957889984",
+              "lateness_ns": "2167270"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6915889984",
+              "lateness_ns": "2095503"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7068889984",
+              "lateness_ns": "2223734"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7372889984",
+              "lateness_ns": "2054960"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8816889984",
+              "lateness_ns": "2031275"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8883889984",
+              "lateness_ns": "2114442"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9035889984",
+              "lateness_ns": "2023442"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10290889984",
+              "lateness_ns": "2115716"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11167889984",
+              "lateness_ns": "2042286"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "12170889984",
+              "lateness_ns": "2456104"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "12339889984",
+              "lateness_ns": "2466429"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "12348889984",
+              "lateness_ns": "2277119"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 9,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-09-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6286,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "15365712",
+            "missed_periods": 0,
+            "p50_ns": "10002385",
+            "p95_ns": "10471750",
+            "p99_ns": "10666252"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11751041",
+            "missed_periods": 0,
+            "p50_ns": "9993389",
+            "p95_ns": "10470166",
+            "p99_ns": "10718980"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "15365712",
+            "missed_periods": 0,
+            "p50_ns": "10013947",
+            "p95_ns": "10475777",
+            "p99_ns": "10708200"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "10871965",
+            "missed_periods": 0,
+            "p50_ns": "10000803",
+            "p95_ns": "10470447",
+            "p99_ns": "10659891"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10207457",
+            "missed_periods": 0,
+            "p50_ns": "9979282",
+            "p95_ns": "10207457",
+            "p99_ns": "10207457"
+          }
+        },
+        "controller_max_gap_ns": "15365712",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "13546084",
+            "missed_periods": 0,
+            "p50_ns": "9988129",
+            "p95_ns": "10470597",
+            "p99_ns": "10864811"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11431948",
+            "missed_periods": 0,
+            "p50_ns": "9993138",
+            "p95_ns": "10436664",
+            "p99_ns": "11035990"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "13546084",
+            "missed_periods": 0,
+            "p50_ns": "9994081",
+            "p95_ns": "10497407",
+            "p99_ns": "10895489"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11565375",
+            "missed_periods": 0,
+            "p50_ns": "9986226",
+            "p95_ns": "10458906",
+            "p99_ns": "10871253"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10062938",
+            "missed_periods": 0,
+            "p50_ns": "9922667",
+            "p95_ns": "10062938",
+            "p99_ns": "10062938"
+          }
+        },
+        "plant_max_gap_ns": "13546084",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "11373809",
+          "stalls": 22,
+          "stall_time_ns": "31115172",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "11373809",
+              "stalls": 14,
+              "samples": 13782,
+              "lifetime_samples": 13782,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 21
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 1900
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10404
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 1371
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 71
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 14
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "3695648",
+              "stalls": 8,
+              "samples": 14850,
+              "lifetime_samples": 14850,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 9
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 833
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 4730
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 8875
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 350
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 44
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 9
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "453074437",
+              "lateness_ns": "2801793"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "453241819",
+              "lateness_ns": "2633920"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3974074437",
+              "lateness_ns": "2458746"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4861241819",
+              "lateness_ns": "2204901"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4927074437",
+              "lateness_ns": "2246087"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4927241819",
+              "lateness_ns": "2103601"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5625074437",
+              "lateness_ns": "2090787"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6026074437",
+              "lateness_ns": "2022514"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6184074437",
+              "lateness_ns": "2206850"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6184241819",
+              "lateness_ns": "2052222"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6725074437",
+              "lateness_ns": "2017186"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7924074437",
+              "lateness_ns": "2276483"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8896074437",
+              "lateness_ns": "11373809"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8898241819",
+              "lateness_ns": "3151362"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8907241819",
+              "lateness_ns": "2063616"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8918241819",
+              "lateness_ns": "3695648"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8969074437",
+              "lateness_ns": "2024754"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9863074437",
+              "lateness_ns": "2014006"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9989074437",
+              "lateness_ns": "2169060"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10705074437",
+              "lateness_ns": "2098427"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 10,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-10-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6290,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11459509",
+            "missed_periods": 0,
+            "p50_ns": "10006082",
+            "p95_ns": "10493286",
+            "p99_ns": "10764404"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11050147",
+            "missed_periods": 0,
+            "p50_ns": "10016932",
+            "p95_ns": "10485425",
+            "p99_ns": "10760798"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11165722",
+            "missed_periods": 0,
+            "p50_ns": "10006082",
+            "p95_ns": "10494903",
+            "p99_ns": "10764404"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11459509",
+            "missed_periods": 0,
+            "p50_ns": "9991616",
+            "p95_ns": "10502938",
+            "p99_ns": "10811161"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "11084250",
+            "missed_periods": 0,
+            "p50_ns": "10063809",
+            "p95_ns": "11084250",
+            "p99_ns": "11084250"
+          }
+        },
+        "controller_max_gap_ns": "11459509",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11554987",
+            "missed_periods": 0,
+            "p50_ns": "10009008",
+            "p95_ns": "10490855",
+            "p99_ns": "10823886"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11554987",
+            "missed_periods": 0,
+            "p50_ns": "10030398",
+            "p95_ns": "10474344",
+            "p99_ns": "10826429"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11266540",
+            "missed_periods": 0,
+            "p50_ns": "9997296",
+            "p95_ns": "10496956",
+            "p99_ns": "10888726"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11297568",
+            "missed_periods": 0,
+            "p50_ns": "10006513",
+            "p95_ns": "10489492",
+            "p99_ns": "10823886"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10268501",
+            "missed_periods": 0,
+            "p50_ns": "9942455",
+            "p95_ns": "10268501",
+            "p99_ns": "10268501"
+          }
+        },
+        "plant_max_gap_ns": "11554987",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2399603",
+          "stalls": 24,
+          "stall_time_ns": "19665664",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2399603",
+              "stalls": 15,
+              "samples": 14378,
+              "lifetime_samples": 14378,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 20
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 2919
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10568
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 785
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 71
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2261816",
+              "stalls": 9,
+              "samples": 14954,
+              "lifetime_samples": 14954,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 8
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1743
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 5504
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 7398
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 249
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 43
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 9
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "178032612",
+              "lateness_ns": "2001701"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1197032612",
+              "lateness_ns": "2044095"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3438032612",
+              "lateness_ns": "2232654"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5709032612",
+              "lateness_ns": "2226834"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5709195455",
+              "lateness_ns": "2113383"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5911032612",
+              "lateness_ns": "2171236"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6884032612",
+              "lateness_ns": "2262394"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6884195455",
+              "lateness_ns": "2081007"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6917032612",
+              "lateness_ns": "2186813"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6917195455",
+              "lateness_ns": "2006287"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7826032612",
+              "lateness_ns": "2399603"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7826195455",
+              "lateness_ns": "2261816"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9154032612",
+              "lateness_ns": "2003882"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9298032612",
+              "lateness_ns": "2094113"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9724195455",
+              "lateness_ns": "2061579"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10071032612",
+              "lateness_ns": "2082488"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10807032612",
+              "lateness_ns": "2133052"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10807195455",
+              "lateness_ns": "2018008"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11487032612",
+              "lateness_ns": "2135779"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "12061195455",
+              "lateness_ns": "2043977"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 11,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-11-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6298,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "12022668",
+            "missed_periods": 0,
+            "p50_ns": "9999010",
+            "p95_ns": "10452012",
+            "p99_ns": "10668606"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11248445",
+            "missed_periods": 0,
+            "p50_ns": "9999661",
+            "p95_ns": "10451863",
+            "p99_ns": "10678985"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11274244",
+            "missed_periods": 0,
+            "p50_ns": "9989371",
+            "p95_ns": "10446803",
+            "p99_ns": "10654820"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "12022668",
+            "missed_periods": 0,
+            "p50_ns": "10000813",
+            "p95_ns": "10469013",
+            "p99_ns": "10688463"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10052098",
+            "missed_periods": 0,
+            "p50_ns": "9842467",
+            "p95_ns": "10052098",
+            "p99_ns": "10052098"
+          }
+        },
+        "controller_max_gap_ns": "12022668",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "12119518",
+            "missed_periods": 0,
+            "p50_ns": "10002085",
+            "p95_ns": "10475576",
+            "p99_ns": "10702248"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11825281",
+            "missed_periods": 0,
+            "p50_ns": "9993589",
+            "p95_ns": "10473062",
+            "p99_ns": "10839234"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11113475",
+            "missed_periods": 0,
+            "p50_ns": "10006173",
+            "p95_ns": "10475576",
+            "p99_ns": "10719170"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "12119518",
+            "missed_periods": 0,
+            "p50_ns": "10002867",
+            "p95_ns": "10495574",
+            "p99_ns": "10693523"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10331898",
+            "missed_periods": 0,
+            "p50_ns": "10201004",
+            "p95_ns": "10331898",
+            "p99_ns": "10331898"
+          }
+        },
+        "plant_max_gap_ns": "12119518",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2838910",
+          "stalls": 31,
+          "stall_time_ns": "28861620",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2796819",
+              "stalls": 16,
+              "samples": 13705,
+              "lifetime_samples": 13705,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 27
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 1836
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10290
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 1485
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 50
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 17
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2838910",
+              "stalls": 15,
+              "samples": 14493,
+              "lifetime_samples": 14493,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 14
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 2
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 3340
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10370
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 710
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 42
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "38982078",
+              "lateness_ns": "2796819"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "39068790",
+              "lateness_ns": "2175111"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "357982078",
+              "lateness_ns": "2186043"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "358068790",
+              "lateness_ns": "2094532"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "546068790",
+              "lateness_ns": "2583475"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "579982078",
+              "lateness_ns": "2053674"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "705068790",
+              "lateness_ns": "2001179"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1656982078",
+              "lateness_ns": "2602393"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1900982078",
+              "lateness_ns": "2203614"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1901068790",
+              "lateness_ns": "2049827"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2006068790",
+              "lateness_ns": "2020694"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2787982078",
+              "lateness_ns": "2275817"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2788068790",
+              "lateness_ns": "2167754"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3001982078",
+              "lateness_ns": "2012396"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3175982078",
+              "lateness_ns": "2032580"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6480982078",
+              "lateness_ns": "2111936"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6481068790",
+              "lateness_ns": "2066070"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6778068790",
+              "lateness_ns": "2512957"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9887982078",
+              "lateness_ns": "2093103"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "11023068790",
+              "lateness_ns": "2005138"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 12,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-12-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6295,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "21454531",
+            "missed_periods": 1,
+            "p50_ns": "9992988",
+            "p95_ns": "10467602",
+            "p99_ns": "10691689"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11179157",
+            "missed_periods": 0,
+            "p50_ns": "9992417",
+            "p95_ns": "10476348",
+            "p99_ns": "10719942"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11533747",
+            "missed_periods": 0,
+            "p50_ns": "9984873",
+            "p95_ns": "10457764",
+            "p99_ns": "10691689"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "21454531",
+            "missed_periods": 1,
+            "p50_ns": "10007355",
+            "p95_ns": "10482720",
+            "p99_ns": "10777559"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10495213",
+            "missed_periods": 0,
+            "p50_ns": "10167343",
+            "p95_ns": "10495213",
+            "p99_ns": "10495213"
+          }
+        },
+        "controller_max_gap_ns": "21454531",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "15756617",
+            "missed_periods": 0,
+            "p50_ns": "9994691",
+            "p95_ns": "10451401",
+            "p99_ns": "10647276"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10970789",
+            "missed_periods": 0,
+            "p50_ns": "10004740",
+            "p95_ns": "10473833",
+            "p99_ns": "10653367"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11192642",
+            "missed_periods": 0,
+            "p50_ns": "9979433",
+            "p95_ns": "10442726",
+            "p99_ns": "10702239"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "15756617",
+            "missed_periods": 0,
+            "p50_ns": "9993719",
+            "p95_ns": "10455219",
+            "p99_ns": "10625216"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10069400",
+            "missed_periods": 0,
+            "p50_ns": "9879156",
+            "p95_ns": "10069400",
+            "p99_ns": "10069400"
+          }
+        },
+        "plant_max_gap_ns": "15756617",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "15348585",
+          "stalls": 35,
+          "stall_time_ns": "44035316",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "15348585",
+              "stalls": 18,
+              "samples": 12084,
+              "lifetime_samples": 12084,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 49
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 8873
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 3057
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 72
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 17
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "15238086",
+              "stalls": 17,
+              "samples": 13113,
+              "lifetime_samples": 13113,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 41
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 670
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10282
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 2043
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 59
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 16
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 1,
+              "offset_ns": "1099773502",
+              "lateness_ns": "2834790"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3481773502",
+              "lateness_ns": "2098284"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3655692642",
+              "lateness_ns": "2010907"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3870692642",
+              "lateness_ns": "2037359"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4151692642",
+              "lateness_ns": "2181108"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4151773502",
+              "lateness_ns": "2097813"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5842773502",
+              "lateness_ns": "2032251"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6539692642",
+              "lateness_ns": "2515117"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6539773502",
+              "lateness_ns": "2248661"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7065692642",
+              "lateness_ns": "2002009"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7518692642",
+              "lateness_ns": "2039122"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7620773502",
+              "lateness_ns": "2065045"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8224692642",
+              "lateness_ns": "2304282"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8224773502",
+              "lateness_ns": "2215944"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8334773502",
+              "lateness_ns": "2272615"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "8759692642",
+              "lateness_ns": "2058791"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9617692642",
+              "lateness_ns": "2351162"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9617773502",
+              "lateness_ns": "2088513"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9870692642",
+              "lateness_ns": "2112249"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9870773502",
+              "lateness_ns": "2057829"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 13,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-13-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6329,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11402162",
+            "missed_periods": 0,
+            "p50_ns": "9996195",
+            "p95_ns": "10448386",
+            "p99_ns": "10664147"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11103486",
+            "missed_periods": 0,
+            "p50_ns": "9985845",
+            "p95_ns": "10451952",
+            "p99_ns": "10716445"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11402162",
+            "missed_periods": 0,
+            "p50_ns": "10002045",
+            "p95_ns": "10448897",
+            "p99_ns": "10628131"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "10859421",
+            "missed_periods": 0,
+            "p50_ns": "10002986",
+            "p95_ns": "10446292",
+            "p99_ns": "10636306"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10439670",
+            "missed_periods": 0,
+            "p50_ns": "10087024",
+            "p95_ns": "10439670",
+            "p99_ns": "10439670"
+          }
+        },
+        "controller_max_gap_ns": "11402162",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11610390",
+            "missed_periods": 0,
+            "p50_ns": "10001324",
+            "p95_ns": "10418771",
+            "p99_ns": "10684595"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11022395",
+            "missed_periods": 0,
+            "p50_ns": "9998337",
+            "p95_ns": "10418771",
+            "p99_ns": "10710494"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11065665",
+            "missed_periods": 0,
+            "p50_ns": "10017333",
+            "p95_ns": "10442315",
+            "p99_ns": "10624344"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11610390",
+            "missed_periods": 0,
+            "p50_ns": "9990263",
+            "p95_ns": "10415826",
+            "p99_ns": "10642337"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10017383",
+            "missed_periods": 0,
+            "p50_ns": "9919150",
+            "p95_ns": "10017383",
+            "p99_ns": "10017383"
+          }
+        },
+        "plant_max_gap_ns": "11610390",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "3173298",
+          "stalls": 66,
+          "stall_time_ns": "72423590",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "3173298",
+              "stalls": 45,
+              "samples": 7698,
+              "lifetime_samples": 7698,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 168
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6143
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 1330
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 46
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "3051771",
+              "stalls": 21,
+              "samples": 8325,
+              "lifetime_samples": 8325,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 37
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 1371
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 6292
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 604
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 21
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "423570416",
+              "lateness_ns": "2003858"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "587570416",
+              "lateness_ns": "2043267"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1032661686",
+              "lateness_ns": "2237756"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1116570416",
+              "lateness_ns": "2632337"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1131570416",
+              "lateness_ns": "2659149"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1349570416",
+              "lateness_ns": "2251810"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1349661686",
+              "lateness_ns": "2221253"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1773570416",
+              "lateness_ns": "2012417"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2090661686",
+              "lateness_ns": "2269483"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2246570416",
+              "lateness_ns": "2219458"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2246661686",
+              "lateness_ns": "2002915"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2819570416",
+              "lateness_ns": "2238570"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2819661686",
+              "lateness_ns": "2116663"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3173570416",
+              "lateness_ns": "2037029"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3530570416",
+              "lateness_ns": "2494734"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3586661686",
+              "lateness_ns": "2449938"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3855570416",
+              "lateness_ns": "2178239"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3888570416",
+              "lateness_ns": "2061180"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3891570416",
+              "lateness_ns": "3111702"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3886661686",
+              "lateness_ns": "2101450"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 14,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-14-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6296,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11811704",
+            "missed_periods": 0,
+            "p50_ns": "9997496",
+            "p95_ns": "10512836",
+            "p99_ns": "10731473"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11811704",
+            "missed_periods": 0,
+            "p50_ns": "10000411",
+            "p95_ns": "10524778",
+            "p99_ns": "10776998"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11010062",
+            "missed_periods": 0,
+            "p50_ns": "9992798",
+            "p95_ns": "10522103",
+            "p99_ns": "10683424"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11301124",
+            "missed_periods": 0,
+            "p50_ns": "9996985",
+            "p95_ns": "10470778",
+            "p99_ns": "10785254"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10231081",
+            "missed_periods": 0,
+            "p50_ns": "9943917",
+            "p95_ns": "10231081",
+            "p99_ns": "10231081"
+          }
+        },
+        "controller_max_gap_ns": "11811704",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11960201",
+            "missed_periods": 0,
+            "p50_ns": "10000872",
+            "p95_ns": "10434200",
+            "p99_ns": "10691288"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10973033",
+            "missed_periods": 0,
+            "p50_ns": "10005511",
+            "p95_ns": "10425544",
+            "p99_ns": "10661172"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11960201",
+            "missed_periods": 0,
+            "p50_ns": "9990093",
+            "p95_ns": "10448035",
+            "p99_ns": "10697279"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11422700",
+            "missed_periods": 0,
+            "p50_ns": "10000372",
+            "p95_ns": "10436795",
+            "p99_ns": "10995795"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10191017",
+            "missed_periods": 0,
+            "p50_ns": "9930873",
+            "p95_ns": "10191017",
+            "p99_ns": "10191017"
+          }
+        },
+        "plant_max_gap_ns": "11960201",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2706613",
+          "stalls": 30,
+          "stall_time_ns": "28797681",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2706613",
+              "stalls": 19,
+              "samples": 12038,
+              "lifetime_samples": 12038,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 44
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 10
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 8765
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 3114
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 86
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 19
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2514848",
+              "stalls": 11,
+              "samples": 14280,
+              "lifetime_samples": 14280,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 18
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 2512
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10765
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 924
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 50
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "869848136",
+              "lateness_ns": "2254260"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2591040084",
+              "lateness_ns": "2514848"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3445848136",
+              "lateness_ns": "2194532"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3446040084",
+              "lateness_ns": "2014997"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3831848136",
+              "lateness_ns": "2080342"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3832040084",
+              "lateness_ns": "2137818"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4418848136",
+              "lateness_ns": "2332848"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4860040084",
+              "lateness_ns": "2288122"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5751848136",
+              "lateness_ns": "2001337"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5876848136",
+              "lateness_ns": "2137243"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7136848136",
+              "lateness_ns": "2381200"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7137040084",
+              "lateness_ns": "2164336"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7705848136",
+              "lateness_ns": "2551615"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7706040084",
+              "lateness_ns": "2338769"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7864848136",
+              "lateness_ns": "2103245"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8938040084",
+              "lateness_ns": "2252131"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10104848136",
+              "lateness_ns": "2093032"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10105040084",
+              "lateness_ns": "2161018"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10487848136",
+              "lateness_ns": "2148211"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11050848136",
+              "lateness_ns": "2051817"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 15,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-15-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6325,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "13094934",
+            "missed_periods": 0,
+            "p50_ns": "9990504",
+            "p95_ns": "10470377",
+            "p99_ns": "10699644"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10990396",
+            "missed_periods": 0,
+            "p50_ns": "9987698",
+            "p95_ns": "10424512",
+            "p99_ns": "10604173"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "13094934",
+            "missed_periods": 0,
+            "p50_ns": "9988539",
+            "p95_ns": "10482420",
+            "p99_ns": "10791765"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11242465",
+            "missed_periods": 0,
+            "p50_ns": "10002305",
+            "p95_ns": "10503718",
+            "p99_ns": "10746061"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10103865",
+            "missed_periods": 0,
+            "p50_ns": "9991535",
+            "p95_ns": "10103865",
+            "p99_ns": "10103865"
+          }
+        },
+        "controller_max_gap_ns": "13094934",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11602465",
+            "missed_periods": 0,
+            "p50_ns": "9998569",
+            "p95_ns": "10476869",
+            "p99_ns": "10723489"
+          },
+          "before": {
+            "samples": 498,
+            "max_ns": "11602465",
+            "missed_periods": 0,
+            "p50_ns": "9998569",
+            "p95_ns": "10495935",
+            "p99_ns": "10883416"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10985636",
+            "missed_periods": 0,
+            "p50_ns": "9998298",
+            "p95_ns": "10499642",
+            "p99_ns": "10723489"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "10914575",
+            "missed_periods": 0,
+            "p50_ns": "9998468",
+            "p95_ns": "10427467",
+            "p99_ns": "10587004"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10560365",
+            "missed_periods": 0,
+            "p50_ns": "10125225",
+            "p95_ns": "10560365",
+            "p99_ns": "10560365"
+          }
+        },
+        "plant_max_gap_ns": "11602465",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "7994463",
+          "stalls": 63,
+          "stall_time_ns": "68106173",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "4951452",
+              "stalls": 37,
+              "samples": 7637,
+              "lifetime_samples": 7637,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 7
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 44
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5889
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 1660
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 37
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "7994463",
+              "stalls": 26,
+              "samples": 9205,
+              "lifetime_samples": 9205,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 31
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 3146
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5612
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 390
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 25
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "64697794",
+              "lateness_ns": "2439302"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "483697794",
+              "lateness_ns": "2331043"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "650697794",
+              "lateness_ns": "2415262"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "650888899",
+              "lateness_ns": "2170717"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "907697794",
+              "lateness_ns": "2000160"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1156888899",
+              "lateness_ns": "2152138"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1560697794",
+              "lateness_ns": "2544077"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1560888899",
+              "lateness_ns": "2348223"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1688888899",
+              "lateness_ns": "2054245"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2404888899",
+              "lateness_ns": "2088687"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2433697794",
+              "lateness_ns": "2226363"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2862697794",
+              "lateness_ns": "2442018"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2862888899",
+              "lateness_ns": "2260401"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3239697794",
+              "lateness_ns": "2034443"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3593888899",
+              "lateness_ns": "2549117"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4153697794",
+              "lateness_ns": "2089710"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4212697794",
+              "lateness_ns": "3088714"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4213888899",
+              "lateness_ns": "2050103"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4242697794",
+              "lateness_ns": "2681199"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4242888899",
+              "lateness_ns": "2473884"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 16,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-16-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6270,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "11012777",
+            "missed_periods": 0,
+            "p50_ns": "10011632",
+            "p95_ns": "10459797",
+            "p99_ns": "10640474"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10971461",
+            "missed_periods": 0,
+            "p50_ns": "10006613",
+            "p95_ns": "10451873",
+            "p99_ns": "10596693"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10778321",
+            "missed_periods": 0,
+            "p50_ns": "10015259",
+            "p95_ns": "10470037",
+            "p99_ns": "10633490"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11012777",
+            "missed_periods": 0,
+            "p50_ns": "10014469",
+            "p95_ns": "10459797",
+            "p99_ns": "10696578"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10282537",
+            "missed_periods": 0,
+            "p50_ns": "10174566",
+            "p95_ns": "10282537",
+            "p99_ns": "10282537"
+          }
+        },
+        "controller_max_gap_ns": "11012777",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11076746",
+            "missed_periods": 0,
+            "p50_ns": "10004991",
+            "p95_ns": "10445140",
+            "p99_ns": "10651104"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "10900057",
+            "missed_periods": 0,
+            "p50_ns": "9999951",
+            "p95_ns": "10413511",
+            "p99_ns": "10576494"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11076746",
+            "missed_periods": 0,
+            "p50_ns": "10014368",
+            "p95_ns": "10482670",
+            "p99_ns": "11001587"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "10858871",
+            "missed_periods": 0,
+            "p50_ns": "9992537",
+            "p95_ns": "10475006",
+            "p99_ns": "10712207"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10159428",
+            "missed_periods": 0,
+            "p50_ns": "10084969",
+            "p95_ns": "10159428",
+            "p99_ns": "10159428"
+          }
+        },
+        "plant_max_gap_ns": "11076746",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2285965",
+          "stalls": 6,
+          "stall_time_ns": "5517017",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2285965",
+              "stalls": 5,
+              "samples": 14880,
+              "lifetime_samples": 14880,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 253
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 4590
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 9647
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 343
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 31
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 5
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2030886",
+              "stalls": 1,
+              "samples": 15094,
+              "lifetime_samples": 15094,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 2
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 1725
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 5508
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 7690
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 148
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 20
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1664133732",
+              "lateness_ns": "2033096"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4125133732",
+              "lateness_ns": "2056120"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4642133732",
+              "lateness_ns": "2001817"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5922133732",
+              "lateness_ns": "2140019"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5922214783",
+              "lateness_ns": "2030886"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7767133732",
+              "lateness_ns": "2285965"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 17,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-17-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6297,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "18521198",
+            "missed_periods": 0,
+            "p50_ns": "9999991",
+            "p95_ns": "10497538",
+            "p99_ns": "10762187"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "18521198",
+            "missed_periods": 0,
+            "p50_ns": "9984342",
+            "p95_ns": "10483041",
+            "p99_ns": "10922579"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11060475",
+            "missed_periods": 0,
+            "p50_ns": "10002676",
+            "p95_ns": "10510893",
+            "p99_ns": "10762187"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11459248",
+            "missed_periods": 0,
+            "p50_ns": "10006093",
+            "p95_ns": "10492708",
+            "p99_ns": "10724911"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10198140",
+            "missed_periods": 0,
+            "p50_ns": "10157574",
+            "p95_ns": "10198140",
+            "p99_ns": "10198140"
+          }
+        },
+        "controller_max_gap_ns": "18521198",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "12470431",
+            "missed_periods": 0,
+            "p50_ns": "9990894",
+            "p95_ns": "10445440",
+            "p99_ns": "10623322"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "12470431",
+            "missed_periods": 0,
+            "p50_ns": "10001995",
+            "p95_ns": "10471619",
+            "p99_ns": "10733056"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10702239",
+            "missed_periods": 0,
+            "p50_ns": "9996926",
+            "p95_ns": "10444359",
+            "p99_ns": "10569512"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11552432",
+            "missed_periods": 0,
+            "p50_ns": "9981136",
+            "p95_ns": "10422057",
+            "p99_ns": "10693793"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10347338",
+            "missed_periods": 0,
+            "p50_ns": "10083827",
+            "p95_ns": "10347338",
+            "p99_ns": "10347338"
+          }
+        },
+        "plant_max_gap_ns": "12470431",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "12121142",
+          "stalls": 29,
+          "stall_time_ns": "35566223",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "12121142",
+              "stalls": 15,
+              "samples": 11937,
+              "lifetime_samples": 11937,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 51
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 1
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 8576
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 3209
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 84
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "10997722",
+              "stalls": 14,
+              "samples": 13257,
+              "lifetime_samples": 13257,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 50
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 859
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 10355
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 1931
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 47
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 14
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "61954147",
+              "lateness_ns": "2243597"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "62060825",
+              "lateness_ns": "2156615"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1658954147",
+              "lateness_ns": "12121142"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1660060825",
+              "lateness_ns": "10997722"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2118954147",
+              "lateness_ns": "2403936"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2281954147",
+              "lateness_ns": "2410652"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2282060825",
+              "lateness_ns": "2304364"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2981954147",
+              "lateness_ns": "4256853"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2982060825",
+              "lateness_ns": "4150175"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3018954147",
+              "lateness_ns": "2128838"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3019060825",
+              "lateness_ns": "2034242"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3953954147",
+              "lateness_ns": "3051816"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "3954060825",
+              "lateness_ns": "2917175"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "3957954147",
+              "lateness_ns": "2185451"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4802954147",
+              "lateness_ns": "2377136"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4803060825",
+              "lateness_ns": "2151256"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4809954147",
+              "lateness_ns": "2665949"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4810060825",
+              "lateness_ns": "2739767"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "6573060825",
+              "lateness_ns": "2276406"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9134954147",
+              "lateness_ns": "2027265"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 18,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-18-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6398,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "15875652",
+            "missed_periods": 0,
+            "p50_ns": "10008557",
+            "p95_ns": "10472772",
+            "p99_ns": "10875501"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "15875652",
+            "missed_periods": 0,
+            "p50_ns": "10004199",
+            "p95_ns": "10452484",
+            "p99_ns": "11104137"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11240360",
+            "missed_periods": 0,
+            "p50_ns": "10009950",
+            "p95_ns": "10488571",
+            "p99_ns": "10782989"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11359049",
+            "missed_periods": 0,
+            "p50_ns": "10006213",
+            "p95_ns": "10474715",
+            "p99_ns": "10883186"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10080441",
+            "missed_periods": 0,
+            "p50_ns": "10054803",
+            "p95_ns": "10080441",
+            "p99_ns": "10080441"
+          }
+        },
+        "controller_max_gap_ns": "15875652",
+        "plant_timing": {
+          "all": {
+            "samples": 1499,
+            "max_ns": "21760020",
+            "missed_periods": 1,
+            "p50_ns": "10002245",
+            "p95_ns": "10460098",
+            "p99_ns": "10762311"
+          },
+          "before": {
+            "samples": 498,
+            "max_ns": "21760020",
+            "missed_periods": 1,
+            "p50_ns": "9997236",
+            "p95_ns": "10477180",
+            "p99_ns": "10815450"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11082126",
+            "missed_periods": 0,
+            "p50_ns": "10014388",
+            "p95_ns": "10411898",
+            "p99_ns": "10660501"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11100106",
+            "missed_periods": 0,
+            "p50_ns": "9996063",
+            "p95_ns": "10501906",
+            "p99_ns": "10782017"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10341808",
+            "missed_periods": 0,
+            "p50_ns": "10070352",
+            "p95_ns": "10341808",
+            "p99_ns": "10341808"
+          }
+        },
+        "plant_max_gap_ns": "21760020",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "15889779",
+          "stalls": 138,
+          "stall_time_ns": "123854581",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "14865444",
+              "stalls": 72,
+              "samples": 7585,
+              "lifetime_samples": 7585,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 2
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 4986
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 2525
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 71
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "15889779",
+              "stalls": 66,
+              "samples": 7587,
+              "lifetime_samples": 7587,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5176
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 2345
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 65
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 1,
+              "offset_ns": "31125967",
+              "lateness_ns": "3866884"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "31118363",
+              "lateness_ns": "4134738"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "36118363",
+              "lateness_ns": "14865444"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "35125967",
+              "lateness_ns": "15889779"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "219118363",
+              "lateness_ns": "2255939"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "219125967",
+              "lateness_ns": "2248135"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "752118363",
+              "lateness_ns": "2096654"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "752125967",
+              "lateness_ns": "2094380"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "853118363",
+              "lateness_ns": "2081439"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "853125967",
+              "lateness_ns": "2052946"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1282118363",
+              "lateness_ns": "2473883"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1282125967",
+              "lateness_ns": "2317602"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1389118363",
+              "lateness_ns": "2008521"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1561125967",
+              "lateness_ns": "2227221"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1692118363",
+              "lateness_ns": "2192812"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1692125967",
+              "lateness_ns": "2185509"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2337118363",
+              "lateness_ns": "2082465"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2337125967",
+              "lateness_ns": "2035257"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "2510125967",
+              "lateness_ns": "2110972"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "2510118363",
+              "lateness_ns": "2243319"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 19,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-19-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6284,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11037383",
+            "missed_periods": 0,
+            "p50_ns": "9992538",
+            "p95_ns": "10499912",
+            "p99_ns": "10672824"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11037383",
+            "missed_periods": 0,
+            "p50_ns": "10007645",
+            "p95_ns": "10510872",
+            "p99_ns": "10694906"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "10800922",
+            "missed_periods": 0,
+            "p50_ns": "9983771",
+            "p95_ns": "10514834",
+            "p99_ns": "10680629"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "10899496",
+            "missed_periods": 0,
+            "p50_ns": "9997507",
+            "p95_ns": "10474995",
+            "p99_ns": "10636526"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10524418",
+            "missed_periods": 0,
+            "p50_ns": "10055385",
+            "p95_ns": "10524418",
+            "p99_ns": "10524418"
+          }
+        },
+        "controller_max_gap_ns": "11037383",
+        "plant_timing": {
+          "all": {
+            "samples": 1500,
+            "max_ns": "11888218",
+            "missed_periods": 0,
+            "p50_ns": "9991124",
+            "p95_ns": "10488250",
+            "p99_ns": "10798377"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "11480608",
+            "missed_periods": 0,
+            "p50_ns": "9986055",
+            "p95_ns": "10497538",
+            "p99_ns": "10851998"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11888218",
+            "missed_periods": 0,
+            "p50_ns": "10003948",
+            "p95_ns": "10488250",
+            "p99_ns": "10694925"
+          },
+          "after": {
+            "samples": 499,
+            "max_ns": "11095401",
+            "missed_periods": 0,
+            "p50_ns": "9988780",
+            "p95_ns": "10490734",
+            "p99_ns": "10805100"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10266337",
+            "missed_periods": 0,
+            "p50_ns": "9926834",
+            "p95_ns": "10266337",
+            "p99_ns": "10266337"
+          }
+        },
+        "plant_max_gap_ns": "11888218",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "2528184",
+          "stalls": 22,
+          "stall_time_ns": "16845139",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "2528184",
+              "stalls": 13,
+              "samples": 13240,
+              "lifetime_samples": 13240,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 28
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 1203
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 9998
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 1952
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 46
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 13
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2320550",
+              "stalls": 9,
+              "samples": 14674,
+              "lifetime_samples": 14674,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 13
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 98
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 4167
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 9815
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 548
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 24
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 9
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "1560116425",
+              "lateness_ns": "2443616"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1560273487",
+              "lateness_ns": "2293477"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "1949116425",
+              "lateness_ns": "2273438"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1949273487",
+              "lateness_ns": "2136064"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5630116425",
+              "lateness_ns": "2072774"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5813116425",
+              "lateness_ns": "2172074"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "5949116425",
+              "lateness_ns": "2528184"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5949273487",
+              "lateness_ns": "2155511"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "6334116425",
+              "lateness_ns": "2140312"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "7616273487",
+              "lateness_ns": "2168073"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "7616116425",
+              "lateness_ns": "2358377"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9788116425",
+              "lateness_ns": "2067468"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9788273487",
+              "lateness_ns": "2112483"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11633116425",
+              "lateness_ns": "2132443"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "13419116425",
+              "lateness_ns": "2219856"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "13419273487",
+              "lateness_ns": "2155637"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "13635116425",
+              "lateness_ns": "2293925"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "13635273487",
+              "lateness_ns": "2243976"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "13727116425",
+              "lateness_ns": "2205628"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "13727273487",
+              "lateness_ns": "2079354"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    },
+    {
+      "iteration": 20,
+      "name": "normal",
+      "run_id": "gate2-20261125T010419Z-20-normal",
+      "expected": "PASS",
+      "expected_failures": [],
+      "exit_code": 0,
+      "verdict": "PASS",
+      "metrics": {
+        "event_count": 6291,
+        "profile": "hardened",
+        "hook": "none",
+        "controller_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "15624505",
+            "missed_periods": 0,
+            "p50_ns": "9998259",
+            "p95_ns": "10498328",
+            "p99_ns": "10737334"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "15624505",
+            "missed_periods": 0,
+            "p50_ns": "9982619",
+            "p95_ns": "10519265",
+            "p99_ns": "10770156"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11230331",
+            "missed_periods": 0,
+            "p50_ns": "10008877",
+            "p95_ns": "10491076",
+            "p99_ns": "10669418"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11400348",
+            "missed_periods": 0,
+            "p50_ns": "9998259",
+            "p95_ns": "10502998",
+            "p99_ns": "10737334"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10127729",
+            "missed_periods": 0,
+            "p50_ns": "9918078",
+            "p95_ns": "10127729",
+            "p99_ns": "10127729"
+          }
+        },
+        "controller_max_gap_ns": "15624505",
+        "plant_timing": {
+          "all": {
+            "samples": 1501,
+            "max_ns": "17556050",
+            "missed_periods": 0,
+            "p50_ns": "9998959",
+            "p95_ns": "10456972",
+            "p99_ns": "10640554"
+          },
+          "before": {
+            "samples": 499,
+            "max_ns": "17556050",
+            "missed_periods": 0,
+            "p50_ns": "10002035",
+            "p95_ns": "10458575",
+            "p99_ns": "10647486"
+          },
+          "during": {
+            "samples": 499,
+            "max_ns": "11212639",
+            "missed_periods": 0,
+            "p50_ns": "9988830",
+            "p95_ns": "10465397",
+            "p99_ns": "10640554"
+          },
+          "after": {
+            "samples": 500,
+            "max_ns": "11442207",
+            "missed_periods": 0,
+            "p50_ns": "10001393",
+            "p95_ns": "10446633",
+            "p99_ns": "10609656"
+          },
+          "boundary": {
+            "samples": 3,
+            "max_ns": "10219620",
+            "missed_periods": 0,
+            "p50_ns": "10091321",
+            "p95_ns": "10219620",
+            "p99_ns": "10219620"
+          }
+        },
+        "plant_max_gap_ns": "17556050",
+        "testbed": {
+          "observed": true,
+          "priority": 60,
+          "period_ns": "1000000",
+          "stall_threshold_ns": "2000000",
+          "max_lateness_ns": "11350881",
+          "stalls": 27,
+          "stall_time_ns": "39714538",
+          "per_cpu": [
+            {
+              "cpu": 0,
+              "max_lateness_ns": "11350881",
+              "stalls": 16,
+              "samples": 9253,
+              "lifetime_samples": 9253,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 33
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 3232
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 5548
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 424
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 15
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 1
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            },
+            {
+              "cpu": 1,
+              "max_lateness_ns": "2995540",
+              "stalls": 11,
+              "samples": 12470,
+              "lifetime_samples": 12470,
+              "histogram": [
+                {
+                  "below_ns": "100000",
+                  "count": 44
+                },
+                {
+                  "below_ns": "250000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "500000",
+                  "count": 66
+                },
+                {
+                  "below_ns": "1000000",
+                  "count": 9576
+                },
+                {
+                  "below_ns": "1500000",
+                  "count": 2694
+                },
+                {
+                  "below_ns": "2000000",
+                  "count": 79
+                },
+                {
+                  "below_ns": "5000000",
+                  "count": 11
+                },
+                {
+                  "below_ns": "10000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": "20000000",
+                  "count": 0
+                },
+                {
+                  "below_ns": null,
+                  "count": 0
+                }
+              ]
+            }
+          ],
+          "stall_list": [
+            {
+              "cpu": 0,
+              "offset_ns": "510498855",
+              "lateness_ns": "2475628"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "510764490",
+              "lateness_ns": "2095910"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "1373764490",
+              "lateness_ns": "2259051"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4009498855",
+              "lateness_ns": "2207796"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "4008764490",
+              "lateness_ns": "2995540"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4133498855",
+              "lateness_ns": "2120844"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "4593498855",
+              "lateness_ns": "11350881"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "5171764490",
+              "lateness_ns": "2362018"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8613764490",
+              "lateness_ns": "2107972"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "8849764490",
+              "lateness_ns": "2349638"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9252498855",
+              "lateness_ns": "2730637"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "9455764490",
+              "lateness_ns": "2312596"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "9828498855",
+              "lateness_ns": "2256867"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "10809498855",
+              "lateness_ns": "2270428"
+            },
+            {
+              "cpu": 1,
+              "offset_ns": "10923764490",
+              "lateness_ns": "2081977"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11042498855",
+              "lateness_ns": "2075215"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11206498855",
+              "lateness_ns": "2075681"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11635498855",
+              "lateness_ns": "2286687"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "11850498855",
+              "lateness_ns": "2079684"
+            },
+            {
+              "cpu": 0,
+              "offset_ns": "12198498855",
+              "lateness_ns": "2024344"
+            }
+          ]
+        }
+      },
+      "nonpassing_checks": [],
+      "matches_expected": true,
+      "reasons": []
+    }
+  ]
+}

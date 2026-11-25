@@ -1,0 +1,15 @@
+﻿QNX vmware-qnx800-x86_64 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+NAME=procnto-smp-instr
+DESCRIPTION=Microkernel and process manager for x86_64 processors
+DATE=2026/10/30-09:10:05-EDT
+STATE=lookup
+HOST=docker-n4
+USER=builder
+VERSION=8.0.0
+TAGID=qnxos_be-800-47
+PACKAGE=com.qnx.qnx800.target.microkernel.core/2.8.0.00047T202610300907L
+
+CPU:X86_64 Release:8.0.0  FreeMem:835MB/1023MB BootTime:Nov 25 00:38:18 UTC 2026
+Processes: 24, Threads: 119
+Processor1: 10946098 AMD I86 F25M117S2 3792MHz FPU 
+Processor2: 10946098 AMD I86 F25M117S2 3792MHz FPU 

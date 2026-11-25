@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "verdict": "INCONCLUSIVE",
+  "exit_code": 2,
+  "checks": [
+    {
+      "name": "evidence_complete",
+      "verdict": "INCONCLUSIVE",
+      "detail": "Unterminated string starting at: line 1 column 72 (char 71)"
+    }
+  ],
+  "metrics": {}
+}

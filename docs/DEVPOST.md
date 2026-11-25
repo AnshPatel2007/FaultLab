@@ -66,27 +66,33 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
 - **Host (Python standard library + plain JavaScript):** an evaluator that turns sequence-numbered
   events into contract verdicts, the testbed attribution rule, a loopback-only workbench, a static
   exporter for the hosted replay, and tools that qualify a build and re-evaluate every saved report.
-- **Build:** QNX SDP 8.0 `qcc` with CMake and Ninja, warnings as errors, for x86_64 and aarch64le
-  (Raspberry Pi 4/5).
+- **Build:** QNX SDP 8.0 `qcc` with CMake and Ninja, warnings as errors, for x86_64 (every result
+  here) and aarch64le (Raspberry Pi 4/5; build-tested only).
 - **Tested:** host and UI suites in CI on every push; native qualification on a QNX 8 VM.
 - **Build and run:** QNX SDP 8.0 (QNX 8.0.0 runtime) on an x86_64 VMware Workstation VM built with
   `mkqnximage`; toolchain `qcc` (GCC 12.2.0) with CMake 4.4.5 and Ninja 1.13.2 on Windows 11. Every step
   is in `docs/FRESH_SETUP.md`.
+- **When:** created for this hackathon. The first commit is November 8, 2026, inside the Submission
+  Period.
 
 ## Evidence of QNX use
 
-FaultLab is native QNX 8 code plus a host tool that builds, deploys, tests and evaluates it. Where
-to verify the QNX connection:
+FaultLab is native QNX 8 code plus a host tool that builds, deploys, tests and evaluates it. It uses
+four of the capabilities the Best use of QNX-specific Technologies prize names: native message
+passing, a resource manager, the microkernel's process isolation and real-time services. Where to
+verify the QNX connection:
 
 - `MsgSend` bounded by `TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, ...)`: `cv_rpc()` in `src/conveyor_common.c`.
 - Servers on `ChannelCreate(_NTO_CHF_FIXED_PRIORITY)` channels with `MsgReceive` / `MsgReply`: `src/sensor.c`, `src/plant.c`, `cv_receive()` in `src/conveyor_common.c`.
 - Faults at exact IPC states: the sensor raises `SIGSTOP` before `MsgReceive` (client SEND-blocked) or between `MsgReceive` and `MsgReply` (REPLY-blocked); the runner confirms it with `waitpid(WUNTRACED)` and releases it with `SIGCONT`: `src/sensor.c`, `drain()` in `src/runner.c`.
 - A resource manager serving `/dev/faultlab/status` and `/dev/faultlab/control`: `fl_resmgr_start()` in `src/runner_resmgr.c`.
+- Process isolation with a supervised restart: the runner `SIGKILL`s the sensor mid-request and starts a new process with bounded backoff (100/250/500 ms, at most three attempts): `queue_restart()` and `restart_tick()` in `src/runner.c`. The controller accepts only the newer generation's endpoint and reconnects with `ConnectAttach(..., _NTO_SIDE_CHANNEL)`: `src/controller.c`.
 - Testbed probe: one `SCHED_FIFO` 60 thread per CPU, pinned with `ThreadCtl(_NTO_TCTL_RUNMASK_GET_AND_SET)`, waking on absolute `clock_nanosleep`: `measure()` in `src/probe.c`.
 - Kernel trace markers with `TraceEvent`, joined to `tracelogger` output: `cv_trace_event()` in `src/conveyor_trace.c`, `host/trace_correlate.py`.
 - Your service in a native QNX server, driven through five IPC fault cases: `src/ipc_server.c`, `src/ipc_check.c`, `cmake/faultlab_services.cmake`.
 - Cross-compilation with QNX SDP 8.0 `qcc` for x86_64 and aarch64le: `cmake/qnx-x86_64.cmake`, `cmake/qnx-aarch64le.cmake`, `scripts/build.ps1`.
 - Output from the target: every run in `evidence/featured/` keeps `target.txt` (the target's own `uname`: QNX 8.0.0 x86_64) and `manifest.json` (SHA-256 of each deployed binary).
+- Qualification records: the batch reports for all 175 runs on the final build, the fetched VM-freeze run and the re-evaluation of every saved run: `evidence/qualification/`.
 - Demonstration: in the video, a live run on the QNX 8 VM (0:29) and `pidin` on the target showing the controller REPLY-blocked on the stopped sensor (1:15); 21 recorded QNX runs in the hosted replay.
 
 ## Challenges we ran into
@@ -104,9 +110,10 @@ to verify the QNX connection:
 
 ## Accomplishments that we're proud of
 
-- **91 of 91 expected outcomes in one uninterrupted 31.5-minute session** (seven repeats of the
-  13-scenario matrix), and **174 of 175 runs** across every session on one build; the exception is a
-  VM freeze caused by heavy work on the host, which FaultLab refused as INCONCLUSIVE.
+- **91 of 91 expected outcomes in one uninterrupted 32-minute session** (seven repeats of the
+  13-scenario matrix), and **174 of 175 runs** across all five sessions on one build; the exception is
+  a VM freeze caused by heavy work on the host, which FaultLab refused as INCONCLUSIVE. The batch
+  reports are in `evidence/qualification/`.
 - **30,013 bounded calls in 20 no-fault runs with zero false stops**, with every platform stall still
   measured.
 - **Faults that cannot be faked:** a baseline counts as an expected failure only when exactly its
@@ -137,7 +144,8 @@ run's report, and any reply containing its own digits, number words or verdict w
 cannot change a result. It is off by default, sends nothing without consent, and needs your own
 Anthropic API key, so we have tested it only with a stand-in client; no reported result uses it.
 
-Codex and Claude Code helped build FaultLab; the README lists who did what. Claude Code also
+Codex and Claude Code helped build FaultLab; the README lists who did what. Both tools' terms assign
+their output to the user, so FaultLab is wholly owned by its author and MIT licensed. Claude Code also
 produced the demo video: it recorded the real workbench in a scripted browser, synthesized the
 narration offline with Kokoro TTS and assembled the video with Remotion. Every number in the video
 comes from a recorded QNX run, and AI plays no part in the runtime controller, its timing or any
