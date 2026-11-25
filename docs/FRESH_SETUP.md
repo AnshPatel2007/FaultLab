@@ -22,7 +22,7 @@ for the source and SDK. Python/Node executable paths may contain spaces.
 | VMware Workstation | 26H1u1 / 26.0.1 | Running the development VM |
 | CMake | 4.4.5 (project requires at least 3.24) | Build configuration |
 | Ninja | 1.13.2 (setup check accepts at least 1.10) | Build execution |
-| Python | 3.13.9 (distribution tools require at least 3.12) | Workbench, evaluation, packaging and tests |
+| Python | 3.13.9 and 3.15.2 (at least 3.12; found automatically) | Workbench, evaluation, packaging and tests |
 | Windows PowerShell | 5.1 | Build/deployment scripts |
 | Windows OpenSSH | 9.5p2 | SSH and SCP |
 | Node.js | 24.11.0 (at least 18 for the test runner) | Frontend tests only |
@@ -48,70 +48,81 @@ passed explicitly:
 %USERPROFILE%\qnx800
 %USERPROFILE%\QNXProjects\tools\cmake-4.4.5-windows-x86_64\bin\cmake.exe
 %USERPROFILE%\QNXProjects\tools\ninja-1.13.2\ninja.exe
-%LOCALAPPDATA%\Programs\Python\Python313\python.exe
 C:\Program Files\nodejs\node.exe
 ```
 
+Python is found automatically: `-PythonPath` if given, then the `FAULTLAB_PYTHON`
+environment variable, then the newest python.org install of 3.12 or newer, then
+`python.exe` on `PATH`.
+
 ## 2. Prepare a QNX target and SSH access
 
-Create a separate QNX 8 x86_64 VMware image using the installed SDK's
-`mkqnximage` or QNX Toolkit. The [official image utility reference](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html)
-describes Windows/VMware support, image-directory ownership and address discovery.
-Start in a new directory, not an existing VM directory. A CLI example after
-extracting the FaultLab source is:
+This procedure was re-run end to end on November 24–25, 2026, after a complete
+reinstall of Windows, the QNX SDK and VMware, so it is the recorded path, not a sketch.
+
+**1. Create a dedicated login key** on the Windows host, outside the checkout. Do not
+overwrite an existing key:
+
+```powershell
+ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\faultlab_qnx_ed25519"
+```
+
+**2. Build a QNX 8 VMware image with the key already authorized.** `--ssh-ident` places
+the public key in the guest's `/data/home/root/.ssh/authorized_keys`, so nothing has
+to be typed into the VM console. A larger `/data` partition keeps evidence collection
+from running out of space or file entries. Use a new, empty directory:
 
 ```powershell
 . .\scripts\common.ps1
 Import-QnxEnvironment "$env:USERPROFILE\qnx800"
-$targetFolder = "$env:USERPROFILE\QNXProjects\targets\faultlab-new-vm"
+$targetFolder = "$env:USERPROFILE\QNXProjects\targets\vmware-qnx800-x86_64"
 New-Item -ItemType Directory -Path $targetFolder -ErrorAction Stop
 Push-Location $targetFolder
-mkqnximage --type=vmware --arch=x86_64 --policy=none --build
-mkqnximage --run
-mkqnximage --getip
+mkqnximage --type=vmware --arch=x86_64 --policy=none --hostname=vmware-qnx800-x86_64 `
+    --data-size=1024 --data-inodes=30000 `
+    --ssh-ident="C:/Users/<you>/.ssh/faultlab_qnx_ed25519.pub" --build
 Pop-Location
 ```
 
-This example targets the same policy-free development-image mode used in the
-recorded environment. FaultLab's native processes need root access for their
-FIFO scheduling, IPC and owned-process fault injection. It is a development
-fixture, not a production image configuration. Do not disable host security
-features or enable nested virtualization for FaultLab.
+This is the policy-free development image used for every recorded result. FaultLab's
+native processes need root for FIFO scheduling, IPC and owned-process fault injection;
+it is a development fixture, not a production configuration. The image keeps the
+defaults of **2 vCPUs, 1 GiB RAM and NAT**. See the
+[image utility reference](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html).
 
-Use **2 vCPUs, 1 GiB RAM and NAT**, matching the tested VM. The normal run path
-needs no guest graphical desktop. Wait for the QNX shell and an IPv4 address;
-the tested host sometimes needed several minutes after a cold power-on.
-Ensure `/data` has at least **8 MiB and 32 file entries free** before new runs.
-Check both `df -k /data` and `df -g /data`: QNX6 can exhaust file entries
-even while free bytes remain. More space is useful
-for repeated evidence collection; this project never silently discards evidence.
+**3. Trim the virtual hardware before the first boot.** The guest has no graphical
+desktop, so in `local\vmware_files\vmware.vmx` set `mks.enable3d = "FALSE"` and
+`sound.present = "FALSE"`, and delete the `vhv.enable = "TRUE"` line (nested
+virtualization is not used). The original development VM was configured the same way
+for virtualization; its graphics process crashed once, which this removes.
 
-Generate a dedicated ED25519 login key on the new host, outside the checkout:
+**4. Start it without a console window and find its address:**
 
 ```powershell
-ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\faultlab_qnx_ed25519"
-Get-Content "$env:USERPROFILE\.ssh\faultlab_qnx_ed25519.pub"
+$vmx = "$targetFolder\local\vmware_files\vmware.vmx"
+& "C:\Program Files\VMware\VMware Workstation\vmrun.exe" -T ws start $vmx nogui
 ```
 
-Do not overwrite an existing key. If you protect the key with a passphrase,
-load it into your SSH agent before using the noninteractive runner.
-Install only its public `.pub` line through the QNX VM console:
+The guest takes one to four minutes to boot. Its address is shown by `mkqnximage --getip`
+in the target folder, or `ifconfig` in the VM console. With no VMware Tools in the guest,
+`vmrun stop ... soft` waits forever; run `sync` over SSH and then `vmrun stop ... hard`.
 
-```sh
-umask 077
-mkdir -p /data/home/root/.ssh
-cat >> /data/home/root/.ssh/authorized_keys
-```
+**5. Trust the right host key.** `local\ssh-ident` in the target folder holds the new
+guest's public host keys and is used as the known-hosts file with
+`StrictHostKeyChecking=yes`. It belongs to your VM; never reuse another machine's file or
+disable host-key checking.
 
-Paste the single public-key line, press Enter, then Ctrl+D. Apply `chmod 700
-/data/home/root/.ssh` and `chmod 600 /data/home/root/.ssh/authorized_keys`.
-The private key stays on Windows.
+Ensure `/data` has at least **8 MiB and 32 file entries free** before new runs; the
+1 GiB image above starts with about 1 GB and 30,000 entries. Check both `df -k /data` and
+`df -g /data`: QNX6 can run out of file entries while free bytes remain.
 
-For the tested SDK-generated VM, `local/ssh-ident` contains the server's public
-host identities and is used as the known-hosts file. It is separate from the
-private login key above. Use the identity file generated with your own VM, or
-another known-hosts file whose fingerprint you verified through the VM console;
-do not reuse this developer's identity file or disable host-key checking.
+**Host settings that matter for timing.** On a Windows host with Hyper-V or Memory
+Integrity enabled, VMware runs the guest in its user-level monitor mode
+(`Monitor Mode: ULM` in `vmware.log`), which adds scheduling jitter. FaultLab does not ask
+you to change security settings: its [testbed probe](TESTBED.md) measures that jitter in
+every run instead. Plugging in a laptop and choosing the *Best performance* power mode,
+and keeping the host otherwise idle during runs, reduced platform stalls on the
+development machine.
 
 ## 3. Check the setup before building
 
@@ -119,13 +130,14 @@ Open PowerShell in the extracted source directory. Configure these variables
 for your own installation and VM:
 
 ```powershell
-$python = "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"
+. .\scripts\common.ps1
+$python = Resolve-FaultLabPython ''   # or the full path of your python.exe
 $sdp = "$env:USERPROFILE\qnx800"
 $cmake = "$env:USERPROFILE\QNXProjects\tools\cmake-4.4.5-windows-x86_64\bin\cmake.exe"
 $ninja = "$env:USERPROFILE\QNXProjects\tools\ninja-1.13.2\ninja.exe"
-$targetAddress = '192.168.209.128' # Replace with YOUR VM's address.
+$targetAddress = '192.168.120.129' # Replace with YOUR VM's address.
 $loginKey = "$env:USERPROFILE\.ssh\faultlab_qnx_ed25519"
-$trustedHosts = "$env:USERPROFILE\QNXProjects\targets\faultlab-new-vm\local\ssh-ident"
+$trustedHosts = "$env:USERPROFILE\QNXProjects\targets\vmware-qnx800-x86_64\local\ssh-ident"
 
 & $python .\host\setup_check.py --sdp $sdp --cmake $cmake --ninja $ninja `
     --with-tests --target $targetAddress --key $loginKey --known-hosts $trustedHosts

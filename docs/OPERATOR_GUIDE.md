@@ -35,7 +35,7 @@ saved-evidence replay and exports. Motion and rearm/abort controls apply
 to conveyor experiments. Both fixtures share one active-run slot.
 
 The workbench binds only to loopback and uses the existing dedicated SSH key.
-It defaults to target `192.168.209.128`; pass `-TargetAddress` if DHCP changes it.
+It discovers the VM address with `mkqnximage --getip` (pass `-TargetAddress` to choose one); saved runs replay even when the VM is off.
 Only one workbench can own the project. Closing a browser tab does not stop the
 guest experiment. Ctrl+C stops the host server; an unfinished run offers
 **Fetch final evidence** on the next launch. The guest watchdog remains bounded.
@@ -69,7 +69,7 @@ Optional commands:
 .\scripts\run-conveyor.ps1 -Hook crash -RearmAtMs 11000
 .\scripts\run-conveyor.ps1 -Hook cpu
 .\scripts\compare-cpu.ps1
-.\scripts\compare-stall.ps1 -Hook before -TargetAddress 192.168.209.128 -NoBuild
+.\scripts\compare-stall.ps1 -Hook before -NoBuild
 .\scripts\preflight.ps1
 .\scripts\run-service.ps1 -Iterations 5
 .\scripts\run-service.ps1 -Service temperature-alarm-v2 -Iterations 4
@@ -346,7 +346,7 @@ Completed executable copies can also be archived and retired explicitly after
 raw evidence retention:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" .\host\retain_deployments.py --apply --stop-free-kib 38000
+python .\host\retain_deployments.py --apply --stop-free-kib 38000
 ```
 
 This verifies the original manifest, raw archive, and every executable hash,
@@ -539,7 +539,7 @@ host archives have no automatic quota or expiration.
 ## Verification and next milestone
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 .\tests\target-lifecycle.ps1 -NoBuild
 .\tests\target-recovery.ps1 -NoBuild
 ```

@@ -11,8 +11,8 @@ Keep the workbench and target idle. From the project directory in PowerShell:
 ```powershell
 .\scripts\build.ps1
 .\scripts\retain-evidence.ps1 -Apply
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" .\host\retain_deployments.py
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" .\host\retain_deployments.py --apply --stop-free-kib 38000
+python .\host\retain_deployments.py
+python .\host\retain_deployments.py --apply --stop-free-kib 38000
 ```
 
 The evidence-retention command deploys the built storage helper and verifies raw

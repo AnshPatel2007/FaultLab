@@ -103,7 +103,7 @@ Keep the workbench running, leave live run/control buttons unused, and record th
 actual host-use condition. From the project directory in PowerShell:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" .\host\timing_study.py --rounds 4 --host-condition "Describe actual host use here"
+python .\host\timing_study.py --rounds 4 --host-condition "Describe actual host use here"
 ```
 
 The harness checks space and process ownership before each attempt, retains

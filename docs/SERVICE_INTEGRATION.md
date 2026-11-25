@@ -193,7 +193,7 @@ dashboard's selectable implementations.
 With the VM and workbench running and no active experiment:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" tests/target-service-adapter.py
+python tests/target-service-adapter.py
 ```
 
 The check builds the validation-only executable, runs the two correct services,
