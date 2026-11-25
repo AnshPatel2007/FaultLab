@@ -96,6 +96,14 @@ INCONCLUSIVE report you can replay, compare side by side, and export to HTML, JS
 - Running the same matrix on a Raspberry Pi 5 to compare bare-metal and virtualized timing.
 - Fault plans for multi-service chains.
 
+## AI assistance
+
+Codex and Claude Code helped build FaultLab; the README lists who did what. Claude Code also
+produced the demo video: it recorded the real workbench in a scripted browser, synthesized the
+narration offline with Kokoro TTS and assembled the video with Remotion. Every number in the video
+comes from a recorded QNX run, and AI plays no part in the runtime controller, its timing or any
+verdict.
+
 ## Built with
 
 `c` · `qnx` · `qnx-neutrino` · `python` · `javascript` · `cmake` · `ninja` · `powershell` · `vmware` ·

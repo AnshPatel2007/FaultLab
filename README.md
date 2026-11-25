@@ -231,8 +231,9 @@ development PC was completely reinstalled and the setup was redone from [the doc
 
 Codex helped with architecture proposals, implementation, testing, debugging and documentation.
 Claude Code reviewed the project, built the `/dev/faultlab` resource manager, the optional explainer,
-the codelab, the testbed probe, the hosted replay and the qualification tools, and rewrote the
-documentation. Ansh chose the direction, installed and operated the QNX environment, reviewed the
+the codelab, the testbed probe, the hosted replay and the qualification tools, rewrote the
+documentation, and produced the demo video: it recorded the real workbench in a scripted browser,
+synthesized the narration offline with Kokoro TTS and assembled the video with Remotion. Ansh chose the direction, installed and operated the QNX environment, reviewed the
 behavior and shaped the visualization. Every reported result comes from a recorded QNX execution;
 AI plays no part in the runtime controller, its timing or any verdict.
 
