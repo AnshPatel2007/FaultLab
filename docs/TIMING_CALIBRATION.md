@@ -28,11 +28,11 @@ for the bounded versus unbounded sensor RPC. Plant RPC remains bounded in both.
 
 Old results are not re-evaluated against the new limit. New runs record
 `timing_profile: qnx-vm-v2`, the limit, and build/source hashes. The
-[Milestone 2 validation record](MILESTONE_2.md) lists the new results and
+[Milestone 2 validation record](history/MILESTONE_2.md) lists the new results and
 remaining limitations.
 
 On November 5, further v2 validation observed a 48.217 ms plant gap in a recovery
 run and a 50.067 ms controller gap in a stall regression. The 40 ms limit was
 retained, and both runs/batches report failure. These observations supersede any
 assumption that the initial v2 sample established timing repeatability. See
-[Milestone 3](MILESTONE_3.md) for run identities and the exact experiment times.
+[Milestone 3](history/MILESTONE_3.md) for run identities and the exact experiment times.

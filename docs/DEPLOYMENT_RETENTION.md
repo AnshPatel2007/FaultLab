@@ -55,7 +55,7 @@ requires review; the tool does not silently retry a partially retired set.
 The first two batches verified and archived **140 deployments / 27,709,624 bytes**.
 The full subsequent reliability session passed without changing the measured
 application binaries. Native incorrect-hash/path refusal checks and host
-archive-integrity tests are recorded in [Milestone 8](MILESTONE_8.md).
+archive-integrity tests are recorded in [Milestone 8](history/MILESTONE_8.md).
 
 This is an explicit maintenance command. It does not impose a host archive quota,
 automatically expire evidence, or validate actual mid-run disk exhaustion.

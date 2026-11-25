@@ -176,7 +176,7 @@ error; the full run used subprocess log capture and passed. Both logs remain.
 
 ## Controlled timing follow-up
 
-The separate [timing collection study](TIMING_STUDY.md) completed 24 of 24
+The separate [timing collection study](../TIMING_STUDY.md) completed 24 of 24
 accepted experiments on a user-confirmed mostly idle host. Four rounds paired
 normal motion, a stall after receive with explicit rearm, and CPU pressure across
 final-only and live-preview CLI collection. The source hashes stayed fixed,
@@ -211,7 +211,7 @@ Two batches archived **140 deployments / 27,709,624 executable bytes**:
 `artifacts/deployment-retention-20261107T013203Z`. Each executable remains under
 `artifacts/retained-deployments/<run-id>/`, alongside its host receipt. Raw event
 archives and historical reports were not removed. This is explicit archival,
-not an automatic expiration policy. See [deployment retention](DEPLOYMENT_RETENTION.md).
+not an automatic expiration policy. See [deployment retention](../DEPLOYMENT_RETENTION.md).
 
 The helper build changed only `faultlab_storage`; all seven measured application
 executables retained their prior hashes. Native refusal checks verified an
@@ -296,7 +296,7 @@ Windows collector repair addresses the separately observed publication failure.
 Both browser discovery and the Windows Computer Use API reported an unavailable
 native pipe. The user confirmed that the dashboard opens and looks correct on
 their computer. Clicking through the full workflow, keyboard navigation, and
-responsive layout remain unverified. See [the browser checklist](BROWSER_CHECKLIST.md).
+responsive layout remain unverified. See [the browser checklist](../BROWSER_CHECKLIST.md).
 No API-only result substitutes for those remaining checks.
 
 The full matrix now passes under the recorded mostly idle host condition.

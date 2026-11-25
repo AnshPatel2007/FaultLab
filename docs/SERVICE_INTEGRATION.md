@@ -211,6 +211,6 @@ verdicts remain unchanged, and owned processes are cleaned up. Negative runs are
 labelled **Temperature alarm / deliberate bug** in saved evidence. Their
 reproduction command runs this validation, not the correct implementation.
 
-See [Milestone 9](MILESTONE_9.md) for the original native outcomes and
-[Milestone 14](MILESTONE_14.md) for the error-path contracts and their validation. These finite VM observations are not a physical control
+See [Milestone 9](history/MILESTONE_9.md) for the original native outcomes and
+[Milestone 14](history/MILESTONE_14.md) for the error-path contracts and their validation. These finite VM observations are not a physical control
 system, a safety certification, or a worst-case timing guarantee.

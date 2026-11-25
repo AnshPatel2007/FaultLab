@@ -14,7 +14,7 @@ AI explainer that cannot change a result, and a [QNX codelab](docs/codelab/qnx-b
 
 **Current audit, November 13:** host and saved-replay checks pass, but live-demo reliability
 is unresolved. The fresh native matrix achieved 9 of 13 expected outcomes; subsequent
-normal-motion and CPU-load checks still failed. See the [final audit](docs/FINAL_AUDIT.md)
+normal-motion and CPU-load checks still failed. See the [final audit](docs/history/FINAL_AUDIT.md)
 before interpreting the historical results below as current qualification.
 
 ![Baseline and hardened runs replayed side by side from the same recorded fault](docs/images/matched-comparison.png)
@@ -94,7 +94,7 @@ with the VM offline, clearly labelled **REPLAY**.
 QNX resource manager. `cat /dev/faultlab/status` shows the phase, fault plan, controller
 state and sensor generation. `echo rearm > /dev/faultlab/control` (or `abort`) goes through
 the same authorization path as the workbench. Each request is recorded as evidence,
-naming the device as its source ([Milestone 15](docs/MILESTONE_15.md)).
+naming the device as its source ([Milestone 15](docs/history/MILESTONE_15.md)).
 
 **Explain a run, without trusting the AI with numbers (optional).** In the workbench, **Explain
 with Claude** sends one saved report to `claude-opus-5-5`: its checks, metrics and fault plan,
@@ -182,18 +182,18 @@ Every command, option and evidence format is documented in the
 - **Historical: 90 of 90 expected outcomes** in a 31.22-minute repeated-run session: 72 hardened
   passes, 9 baselines failing exactly as intended, and 9 service runs covering 900 IPC
   cases. Worst hardened controller/plant gaps were 32.812 / 33.183 ms against the
-  40 ms budget. This qualifies that session and its recorded binaries only. See [Milestone 8](docs/MILESTONE_8.md).
+  40 ms budget. This qualifies that session and its recorded binaries only. See [Milestone 8](docs/history/MILESTONE_8.md).
 - **Earlier failures are kept, not hidden.** Under different host load, earlier sessions
   showed intermittent cycle-budget violations; those records stay FAIL, and their cause
   is documented as not yet isolated.
 - **Clean-source rebuild.** A source ZIP extracted to a fresh path rebuilt and ran both
-  fixtures ([Milestone 10](docs/MILESTONE_10.md)).
+  fixtures ([Milestone 10](docs/history/MILESTONE_10.md)).
 - **Browser rehearsal.** Thirteen saved-evidence checks passed in real Chrome, at desktop and narrow
-  widths and with reduced motion ([Milestone 13](docs/MILESTONE_13.md)).
+  widths and with reduced motion ([Milestone 13](docs/history/MILESTONE_13.md)).
 - **Slow reply and error paths on QNX.** A 60 ms slow reply makes the unbounded baseline overrun its
   cycle (71.8 ms) and brake late (71.5 ms, FAIL); the hardened timeout stops in 11.6 ms. At 5 ms the
   baseline tolerates the delay while the strict timeout stops the line. Temperature v2 passes 20/20,
-  including its ERANGE rejection ([Milestone 14](docs/MILESTONE_14.md)). CPU-pressure runs currently fail
+  including its ERANGE rejection ([Milestone 14](docs/history/MILESTONE_14.md)). CPU-pressure runs currently fail
   on this host. The latest polling change improved activity to about 40% and 43% per worker,
   still below the unchanged 50% requirement; the cause remains unresolved.
 
@@ -215,8 +215,8 @@ Every command, option and evidence format is documented in the
 | Learn bounded QNX message passing from scratch (codelab) | [Bound QNX Message Passing with TimerTimeout](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md) |
 | Run every scenario and understand the evidence | [Operator guide](docs/OPERATOR_GUIDE.md) |
 | Understand the replay and scenario visuals | [Scenario visuals](docs/SCENARIO_VISUALS.md), [conveyor playback](docs/CONVEYOR_PLAYBACK.md) |
-| Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/MILESTONE_8.md) |
-| Follow the development history | [Milestones 1–17](docs/MILESTONE_1.md), latest: [`/dev/faultlab`](docs/MILESTONE_15.md), [explainer, codelab, Arm build](docs/MILESTONE_16.md), [final verification](docs/MILESTONE_17.md) |
+| Inspect timing calibration and the long session | [Timing calibration](docs/TIMING_CALIBRATION.md), [timing study](docs/TIMING_STUDY.md), [Milestone 8](docs/history/MILESTONE_8.md) |
+| Follow the development history | [Milestones 1–17](docs/history/MILESTONE_1.md), latest: [`/dev/faultlab`](docs/history/MILESTONE_15.md), [explainer, codelab, Arm build](docs/history/MILESTONE_16.md), [final verification](docs/history/MILESTONE_17.md) |
 
 <img src="docs/images/kernel-trace.png" width="70%" alt="Kernel trace report: application events joined to tracelogger records; controller observed in THREPLY state">
 

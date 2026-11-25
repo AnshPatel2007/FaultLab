@@ -131,7 +131,7 @@ a{{color:#246048}}code{{font-size:12px;overflow-wrap:anywhere}}.PASS{{color:#116
 <h1>FaultLab for QNX</h1><p>Inject a failure. Measure the response. Keep the proof.</p>
 <aside><strong>Recorded evidence. No live target is controlled by this page.</strong><br>
 The plant is simulated on QNX. Deliberate FAIL results are preserved. Source, raw evidence and review instructions are included; video and public submission are still pending.</aside>
-<p><strong>Current readiness:</strong> the <a href="docs/FINAL_AUDIT.md">final audit</a> records unresolved
+<p><strong>Current readiness:</strong> the <a href="docs/history/FINAL_AUDIT.md">November 13 audit</a> records unresolved
 normal-motion and CPU-load failures. Review those findings before relying on the historical qualification below.
 Packet integrity checks do not certify current live-demo reliability.</p>
 <p><a href="FaultLab-source.zip">Source ZIP</a> · <a href="docs/JUDGE_GUIDE.md">Reviewer guide</a> ·

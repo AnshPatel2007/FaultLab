@@ -1,5 +1,10 @@
 # FaultLab final project audit
 
+> **Historical record.** This audit describes FaultLab on November 13, 2026, on the original
+> VM. Its open reliability findings were traced on November 24–25 to the test platform (a
+> virtual CPU stalled inside a 2 ms bounded call); see the [development history](README.md)
+> and the current results in the [README](../../README.md).
+
 Reviewed through **November 13, 2026 (America/Chicago)**. Native evidence below uses UTC run IDs.
 
 **Overall project rating: 8.2/10. Current live-demo readiness: unresolved. Submission: incomplete.**
@@ -166,7 +171,7 @@ scroll horizontally. A 960 px layout check is not certification of actual browse
 Remaining: real 200% zoom, full keyboard/accessibility traversal, other browser engines, live
 manual UI controls, connection-loss/recovery interaction and a complete human-reviewed video.
 No frame-rate guarantee or universal animation smoothness claim is supported. See the detailed
-[browser checklist](BROWSER_CHECKLIST.md).
+[browser checklist](../BROWSER_CHECKLIST.md).
 
 ## Hackathon fit and submission status
 

@@ -5,7 +5,7 @@ headless Chrome 157.0.8103.79, using Playwright Core 1.64.0. Desktop (1920 px),
 narrow (390 px), and half-width desktop (960 px) captures were saved and inspected.
 Coverage includes single-parcel replay, before/after IPC boundaries, crash/rearm,
 CPU pressure, service filters and downloads, comparison, reduced motion, selected
-keyboard controls and the current storage gate. See [Milestone 13](MILESTONE_13.md)
+keyboard controls and the current storage gate. See [Milestone 13](history/MILESTONE_13.md)
 for reproduction. Latest evidence in the development checkout:
 `artifacts/final-browser-audit-20261113-offline/report.json`; it lists exact run IDs,
 asset hashes and screenshots. No native experiment was launched. The initial November 13
@@ -75,7 +75,7 @@ entire interaction checklist.
 `tests/browser-live.cjs` now provides an opt-in live manual-rearm/abort regression
 with retained samples and exports. It is syntax-checked but has not completed a
 native run: the VM is offline following a VMware graphics crash. Do not mark its
-planned checks passed. See [the final audit](FINAL_AUDIT.md).
+planned checks passed. See [the final audit](history/FINAL_AUDIT.md).
 
 ## Service adapter follow-up (Milestone 9)
 

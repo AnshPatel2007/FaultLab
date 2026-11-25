@@ -1,7 +1,7 @@
 # Milestone 10: fresh-source reproduction and setup diagnostics
 
 Completed November 7, 2026 (America/Chicago; November 8 UTC artifact timestamps).
-The [fresh setup guide](FRESH_SETUP.md) now covers external tools, VM/SSH access,
+The [fresh setup guide](../FRESH_SETUP.md) now covers external tools, VM/SSH access,
 diagnostics, building, native smoke tests, the dashboard and source packaging.
 
 ## What changed

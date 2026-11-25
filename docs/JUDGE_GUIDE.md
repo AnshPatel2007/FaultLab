@@ -3,7 +3,7 @@
 By Ansh Patel, solo developer. FaultLab is a QNX fault-testing workbench; the
 conveyor is a simulated plant that makes measured consequences visible.
 
-Read the [November 13 final audit](FINAL_AUDIT.md) alongside the selected examples.
+Read the [November 13 final audit](history/FINAL_AUDIT.md) alongside the selected examples.
 The fresh native matrix met 9 of 13 expected outcomes, and a later no-fault run and
 CPU-load run still failed. Historical examples demonstrate implemented capabilities;
 consistent current live-demo operation remains unresolved. Public submission is pending.
@@ -47,7 +47,7 @@ from native evidence; the SDK and VM image are not redistributed.
 3. Run a no-fault control and the matched stall comparison with the documented CLI.
 4. Follow [service integration](SERVICE_INTEGRATION.md) to exercise the correct
    temperature adapter and the deliberately incorrect boundary fixture.
-5. Run the bounded kernel diagnostic in [Milestone 11](MILESTONE_11.md) if desired.
+5. Run the bounded kernel diagnostic in [Milestone 11](history/MILESTONE_11.md) if desired.
 
 For saved replay on a fresh host, copy the packet's **evidence/runs/** directories
 into the extracted source's **artifacts/** directory, preserving each run ID.

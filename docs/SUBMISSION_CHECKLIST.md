@@ -34,7 +34,7 @@ Source: [official rules](https://qnx.devpost.com/rules). Recheck before submissi
 
 ## Before recording
 
-- [ ] Resolve the nominal-motion and CPU-load failures in [the final audit](FINAL_AUDIT.md),
+- [ ] Resolve the nominal-motion and CPU-load failures in [the final audit](history/FINAL_AUDIT.md),
   restore the QNX VM, and complete the pending live controls on the final build.
 - [ ] Complete the relevant human browser checks in `BROWSER_CHECKLIST.md`.
 - [ ] Rehearse the matched comparison, crash/rearm, temperature defect and trace views.

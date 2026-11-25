@@ -46,7 +46,7 @@ The named profile is **qnx-vm-v2**: 10 ms updates, 40 ms cycle-gap limit,
 deadline, and 250 ms stationary deadline. The earlier 30 ms profile produced
 two real timing overruns; those results remain intact. The new profile was
 declared before collecting the following comparison. See
-[TIMING_CALIBRATION.md](TIMING_CALIBRATION.md) for the observations and rationale.
+[TIMING_CALIBRATION.md](../TIMING_CALIBRATION.md) for the observations and rationale.
 
 Comparison ID: `comparison-20261105T043836170Z`.
 

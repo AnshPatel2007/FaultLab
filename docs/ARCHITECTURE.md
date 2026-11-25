@@ -156,7 +156,7 @@ flowchart LR
 
 The paths live and die with the experiment process. Status reads inherit the reader's
 priority, so a shell `cat` at priority 10 cannot preempt the runner or the conveyor.
-See [Milestone 15](MILESTONE_15.md).
+See [Milestone 15](history/MILESTONE_15.md).
 
 ## 8. Optional AI explanation
 

@@ -10,7 +10,7 @@ For a new host or source ZIP, start with [fresh setup and reproduction](FRESH_SE
 It covers external tools, VM/SSH provisioning, diagnostics, the first native runs,
 and verified source packaging. The commands below use the original development defaults.
 The fresh-source validation passed both native fixtures and both test suites;
-[Milestone 10](MILESTONE_10.md) records the results and independent-machine limits.
+[Milestone 10](history/MILESTONE_10.md) records the results and independent-machine limits.
 
 Start `vmware-qnx800-x86_64` in VMware and wait for the QNX shell/startup-complete
 screen, then run in Windows PowerShell:
@@ -39,7 +39,7 @@ It defaults to target `192.168.209.128`; pass `-TargetAddress` if DHCP changes i
 Only one workbench can own the project. Closing a browser tab does not stop the
 guest experiment. Ctrl+C stops the host server; an unfinished run offers
 **Fetch final evidence** on the next launch. The guest watchdog remains bounded.
-See [the workbench guide and validation record](MILESTONE_5.md).
+See [the workbench guide and validation record](history/MILESTONE_5.md).
 
 For the CLI stall comparison:
 
@@ -117,7 +117,7 @@ gap**. The initial 30 ms profile had two observed overruns; its failed evidence
 is retained. See [timing calibration](TIMING_CALIBRATION.md). This VM profile
 is empirical; these runs do not establish worst-case scheduling bounds. Later
 recovery/stall trials observed gaps up to 50.1 ms and correctly failed that budget; see
-[Milestone 3](MILESTONE_3.md) for the retained result.
+[Milestone 3](history/MILESTONE_3.md) for the retained result.
 
 After a fault, ten fresh samples permit `RECOVERING`, which still commands zero
 motion. A new explicit rearm is required for `RUNNING`. Early rearm is rejected,
@@ -247,7 +247,7 @@ accepts two outcomes:
 
 Braking late or overrunning the cycle budget fails. For a slow-reply pair,
 `compare-stall.ps1` accepts matched evidence when the hardened run passes; the
-baseline may pass (tolerated) or fail (late). See [Milestone 14](MILESTONE_14.md)
+baseline may pass (tolerated) or fail (late). See [Milestone 14](history/MILESTONE_14.md)
 for the recorded 5 ms and 60 ms pairs.
 
 ## Sensor crash and recovery
@@ -285,7 +285,7 @@ Failed-start fixtures exercise the policy deliberately:
 default is zero. `exit` returns fixture code 75 before readiness; `hang` blocks
 before readiness so the supervisor must enforce its timeout. An early rearm
 at 5.05 seconds is rejected and never queued. See
-[the implementation and evidence record](MILESTONE_3.md).
+[the implementation and evidence record](history/MILESTONE_3.md).
 
 ## CPU pressure and timing diagnostics
 
@@ -307,7 +307,7 @@ binaries/configuration except load, and preserves every run's verdict. It prints
 the 5–10 s timing window and saves full before/during/after statistics: p50, p95,
 p99, maximum gap, sample count, and conservative additional whole periods per
 gap. These are observations, not worst-case bounds or proof of causation.
-See [Milestone 4](MILESTONE_4.md) for actual results and definitions.
+See [Milestone 4](history/MILESTONE_4.md) for actual results and definitions.
 
 ## Verified guest evidence retention
 
@@ -405,7 +405,7 @@ Export its printed artifact directory to HTML with
 `host/reliability_report.py artifacts/reliability-<timestamp>`. After the session
 is idle, `tests/target-boundaries.ps1` tests storage startup guards using explicit
 API fault injection and recovery after terminating an owned host collector.
-See [Milestone 8](MILESTONE_8.md) for acceptance rules and limits.
+See [Milestone 8](history/MILESTONE_8.md) for acceptance rules and limits.
 
 ## AI explanation (optional)
 
@@ -506,7 +506,7 @@ missing final records invalidate evidence. The runner formats JSON at priority 2
 The separate `trace-smoke.ps1` command saves a bounded `.kev` file, decoded text,
 and a manifest. This smoke capture is limited to one second and 2 MiB.
 Conveyor `-DiagnosticTrace` runs additionally correlate kernel states and
-application event identities; see [Milestone 11](MILESTONE_11.md).
+application event identities; see [Milestone 11](history/MILESTONE_11.md).
 
 | Path | Purpose |
 | --- | --- |
@@ -553,7 +553,7 @@ the recorded owned process IDs are gone.
 The earlier 31.75-minute repeated-run session and separate completion batch recorded
 90 experiments: 76 matched expectations, 14 did not, and all 900 IPC cases passed.
 The interrupted original record remains FAIL. Eight storage-guard/collector-loss
-checks passed. See [Milestone 8](MILESTONE_8.md) for durations and limits.
+checks passed. See [Milestone 8](history/MILESTONE_8.md) for durations and limits.
 
 The conveyor display now uses buffered animation between measured positions,
 preserves recorded stops, and holds on stale evidence. Smooth motion is user-confirmed.
@@ -577,12 +577,12 @@ totalled 20.61 minutes. Maximum hardened controller/plant gaps were
 five Windows publication checks passed. Source hashes stayed fixed during the
 session; all 90 raw archives were verified. The guest ended clean with 17,920 KiB
 free. Both earlier failed session reports remain unchanged. See
-[the full qualification record](MILESTONE_8.md).
+[the full qualification record](history/MILESTONE_8.md).
 
 Kernel trace correlation now verifies SEND/REPLY blocking alongside the recorded
 fault-to-stop response. The two diagnostic captures passed all application and
 correlation checks; the normal build keeps tracing disabled. See
-[Milestone 11](MILESTONE_11.md) for the dashboard report, commands and limits.
+[Milestone 11](history/MILESTONE_11.md) for the dashboard report, commands and limits.
 
 Fresh-source reproduction on this computer is complete (Milestone 10), and automated
 saved-evidence browser rehearsal is complete (Milestone 13). Human/live browser
@@ -593,7 +593,7 @@ Use verified retention before longer target batches.
 The local review packet now contains fourteen selected native runs, source, reports,
 kernel diagnostics, the solo-entry draft and a timed recording script. It is
 ready for review; a finished video and public submission are still pending.
-See [Milestone 12](MILESTONE_12.md). On the development checkout with the
+See [Milestone 12](history/MILESTONE_12.md). On the development checkout with the
 recorded artifacts present, regenerate it with `python host/prepare_submission.py`.
 The builder never launches experiments or publishes files. A fresh source-only
 checkout can build and run new experiments without these historical artifacts.
@@ -615,15 +615,15 @@ A second fixture evaluates a native request/reply service: valid replies, both
 IPC timeout states, a server crash, and a fresh endpoint. It shares evidence-aware
 timing contracts and HTML/JSON/JUnit exports with the conveyor. Select **IPC
 request/reply service** in the workbench's Application menu, or run
-`.\scripts\run-service.ps1`. See [the integrated workbench guide](MILESTONE_7.md)
-and [the native service contracts](MILESTONE_6.md).
+`.\scripts\run-service.ps1`. See [the integrated workbench guide](history/MILESTONE_7.md)
+and [the native service contracts](history/MILESTONE_6.md).
 
 The service harness now accepts a small C application adapter. A temperature
 alarm example tests 79, 80 and 81 C against an explicit threshold contract, using
 the same five native fault cases. Its deliberately incorrect boundary variant
 is caught as FAIL. Follow the [service integration tutorial](SERVICE_INTEGRATION.md)
 to run the example and connect your application logic; see
-[Milestone 9](MILESTONE_9.md) for the recorded validation.
+[Milestone 9](history/MILESTONE_9.md) for the recorded validation.
 
 The local browser workbench adds live QNX telemetry, measured conveyor replay,
 process/timing views, explicit controls, matched run comparison, service case
@@ -631,7 +631,7 @@ tables and timing summaries, and offline HTML/JSON/JUnit downloads. The CLI rema
 An isolated real Chrome browser passed 13 saved-evidence checks, including replay,
 scenario boundaries, comparison, downloads, reduced motion and narrow layouts.
 Screenshots were inspected; the full human/live-interaction checklist remains
-pending. See [the browser rehearsal](MILESTONE_13.md).
+pending. See [the browser rehearsal](history/MILESTONE_13.md).
 
 Scenario visuals now distinguish SEND/REPLY stalls, lost and replacement sensors,
 CPU workers, and recovery/rearm stages at the conveyor's displayed guest time.
@@ -643,9 +643,9 @@ The historical November 7 repeatability session passed all 90 expected outcomes 
 31.22 minutes on a mostly idle host, with unchanged timing limits. Earlier tests
 exposed intermittent conveyor cycle-budget violations under different host
 conditions; their cause remains unisolated and their evidence is preserved.
-See [Milestone 8](MILESTONE_8.md) for the complete session records
+See [Milestone 8](history/MILESTONE_8.md) for the complete session records
 and [the browser checklist](BROWSER_CHECKLIST.md) for pending visual review.
-The subsequent [final audit](FINAL_AUDIT.md) found only 9 of 13 expected native
+The subsequent [final audit](history/FINAL_AUDIT.md) found only 9 of 13 expected native
 outcomes; nominal-motion and CPU-load failures remain unresolved. Use that audit
 for current readiness, rather than treating the historical session as qualification
 of the current revision.

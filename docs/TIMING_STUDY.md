@@ -5,7 +5,7 @@ It did not reproduce the earlier 40 ms cycle-budget failures. This is a passing
 diagnostic sample, not completion of Milestone 8's full reliability acceptance.
 The original failed session remains unchanged. A subsequent complete 31.22-minute
 matrix also passed under recorded mostly idle host conditions; see
-[Milestone 8](MILESTONE_8.md) for that separate qualification and collector repair.
+[Milestone 8](history/MILESTONE_8.md) for that separate qualification and collector repair.
 
 ## Fixed comparison
 

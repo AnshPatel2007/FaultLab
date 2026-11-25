@@ -3,7 +3,7 @@
 Completed on November 7, 2026 (America/Chicago); artifact timestamps below are
 November 8 UTC. This milestone makes the existing QNX IPC fault harness reusable
 for a small application function and supplies a worked temperature-alarm example.
-The [integration tutorial](SERVICE_INTEGRATION.md) covers setup, implementation,
+The [integration tutorial](../SERVICE_INTEGRATION.md) covers setup, implementation,
 contracts, evidence and the deliberately defective validation example.
 
 ## Working implementation
@@ -78,7 +78,7 @@ are recorded in `artifacts/service-adapter-host-verification-20261108/report.jso
 Browser discovery was retried. It returned no browsers or apps and an unavailable
 native pipe. Frontend wiring was exercised with a minimal DOM double, not an
 actual browser. Visual layout, mouse/keyboard interaction and responsive review
-remain pending in the [browser checklist](BROWSER_CHECKLIST.md).
+remain pending in the [browser checklist](../BROWSER_CHECKLIST.md).
 
 ## Scope and remaining work
 
