@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -153,6 +154,10 @@ class RunnerNotStartedTests(unittest.TestCase):
     def test_retrieval_after_lock_refusal_is_not_left_recoverable(self):
         process=MagicMock();process.pid=123;process.wait.return_value=2
         (self.path/'report.json').write_text('{"verdict":"INCONCLUSIVE"}')
+        # The workbench detects a fresh report by its modification time; two writes within one
+        # file-system clock tick can share a time, so date the earlier report clearly in the past.
+        old=(self.path/'report.json').stat().st_mtime_ns-10_000_000_000
+        os.utime(self.path/'report.json',ns=(old,old))
         def fetched(*args,**kwargs):
             (self.path/'report.json').write_text('{"verdict":"INCONCLUSIVE","checks":[]}');return process
         with self.guest('NOT_STARTED'), patch.object(self.app,'known_runner_not_started',side_effect=[False,True]) as check, \

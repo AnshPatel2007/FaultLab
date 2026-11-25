@@ -119,3 +119,20 @@ test('slow-reply lanes may keep moving: no recorded stop is not a missed deadlin
   assert.equal(one.text,'Hardened stopped at +8.2 ms · Baseline still moving');
   assert.equal(M.raceSummary([{brakeMs:null,state:'missed'},{brakeMs:8.2,state:'met'}],['Baseline','Hardened']),null);
 });
+test('testbed summary states the measured platform service and any attribution',()=>{
+  const testbed={observed:true,max_lateness_ns:'2229618',stalls:7,stall_time_ns:'6423001',per_cpu:[{cpu:0},{cpu:1}],
+    stall_list:[{cpu:0,offset_ns:'2697160420',lateness_ns:'2027913'}]};
+  const clean={metrics:{testbed},checks:[{name:'normal_motion',verdict:'PASS'}]};
+  assert.match(M.testbedSummary(clean),/priority-60 probe on 2 CPUs saw a worst wake-up of 2\.2 ms, 7 wake-ups 2 ms or more late \(6\.4 ms/);
+  assert.match(M.testbedSummary(clean),/No contract result depends on a testbed stall\.$/);
+  const attributed={metrics:{testbed},checks:[{name:'normal_motion',verdict:'INCONCLUSIVE',attribution:'testbed'}]};
+  assert.match(M.testbedSummary(attributed),/Attributed to the testbed, not the code: normal motion\.$/);
+  assert.deepEqual(M.testbedStalls(clean),[{cpu:0,offsetMs:2697.16042,latenessMs:2.027913}]);
+});
+test('runs recorded before the probe say so and draw no stall markers',()=>{
+  assert.match(M.testbedSummary({metrics:{},checks:[]}),/not recorded for this run/);
+  assert.equal(M.testbedSummary(null),'');
+  assert.deepEqual(M.testbedStalls({metrics:{}}),[]);
+  const quiet={metrics:{testbed:{observed:true,max_lateness_ns:'900000',stalls:0,stall_time_ns:'0',per_cpu:[{cpu:0}],stall_list:[]}},checks:[]};
+  assert.match(M.testbedSummary(quiet),/1 CPU saw a worst wake-up of 0\.9 ms, no wake-up 2 ms or more late\./);
+});

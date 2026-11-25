@@ -185,3 +185,8 @@ tr.replaying td{background:#f6f4ec}.replay-row{display:inline-block;margin-top:4
 @media(max-width:1100px){.service-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.service-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.service-scene-wrap{margin:4px 10px 0}.service-scene{min-width:560px}}
 @media(prefers-reduced-motion:reduce){.svc-box,.svc-door{transition:none}}
+
+/* Testbed probe: attributed checks, stall markers on the cycle chart, summary line. */
+.attribution-tag{font:9px monospace;letter-spacing:.6px;font-weight:600;color:#7a5a1c;background:#faf0dc;border:1px solid #e3cda6;border-radius:3px;padding:1px 5px;margin-left:4px;white-space:nowrap}.testbed-stall{stroke:#b63b36;stroke-width:1.6;stroke-linecap:round}.testbed-hint{color:#5f6f63;margin-top:-6px}
+/* Hosted replay (data-static): explain the page and hide everything that launches or controls a run. */
+.static-banner{display:none}[data-static="1"] .static-banner{display:block;margin:4px 0 22px;padding:14px 15px;background:#f9fbf6;border:1px solid #cddbc9;border-left:3px solid var(--green);border-radius:6px;font-size:12px;line-height:1.6}[data-static="1"] .static-banner p{margin:6px 0;color:#5d6f62}[data-static="1"] .static-banner a{font-weight:600;color:var(--green)}[data-static="1"] #run-form,[data-static="1"] .local-tag,[data-static="1"] #live-controls,[data-static="1"] #fetch-bar{display:none!important}

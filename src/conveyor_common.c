@@ -142,7 +142,9 @@ int cv_sleep_until(uint64_t deadline)
 
 const char *cv_role_name(unsigned role)
 {
-    static const char *names[] = {"runner", "sensor", "controller", "plant", "load_0", "load_1", "load_2", "load_3"};
+    static const char *names[] = {"runner", "sensor", "controller", "plant", "load_0", "load_1", "load_2", "load_3",
+                                  "probe"};
+    _Static_assert(sizeof(names) / sizeof(names[0]) == CV_ROLE_COUNT, "Every role has a name");
     return role < sizeof(names) / sizeof(names[0]) ? names[role] : "invalid";
 }
 
@@ -157,6 +159,8 @@ const char *cv_event_name(unsigned type)
         "restart_failed", "restart_exhausted", "sensor_endpoint", "sensor_connected",
         "sensor_disconnected", "sensor_validated", "start_failed", "endpoint_rejected",
         "start_blocked", "sensor_connect_failed", "load_requested", "load_begin", "load_sample", "load_end",
-        "hook_delay", "delay_end"};
+        "hook_delay", "delay_end", "probe_window", "probe_stall", "probe_summary", "probe_histogram",
+        "probe_dropped", "load_continuity"};
+    _Static_assert(sizeof(names) / sizeof(names[0]) == CV_LAST_EVENT + 1, "Every event type has a name");
     return type < sizeof(names) / sizeof(names[0]) ? names[type] : "invalid";
 }

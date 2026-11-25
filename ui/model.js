@@ -289,7 +289,23 @@
   }
   // Labels must stay distinguishable in a <select>; repeat labels get " (2)", " (3)"…
   function uniqueLabels(labels){const seen=new Map();return labels.map(l=>{const n=(seen.get(l)||0)+1;seen.set(l,n);return n>1?`${l} (${n})`:l;});}
+  /* Testbed probe evidence (report.metrics.testbed): did the QNX target itself deliver
+     real-time service? Runs recorded before the probe existed say so plainly. */
+  function testbedSummary(report){
+    const testbed=report?.metrics?.testbed;
+    if(!report)return '';
+    if(!testbed?.observed)return 'Testbed timing was not recorded for this run (recorded before the FaultLab probe existed).';
+    const attributed=(report.checks||[]).filter(c=>c.attribution==='testbed').map(c=>label(c.name));
+    const cpus=(testbed.per_cpu||[]).length;
+    const stalls=testbed.stalls===0?'no wake-up 2 ms or more late':
+      `${testbed.stalls} wake-up${testbed.stalls===1?'':'s'} 2 ms or more late (${metricText(testbed.stall_time_ns)} of lost service in total)`;
+    return `Testbed: a priority-60 probe on ${cpus} CPU${cpus===1?'':'s'} saw a worst wake-up of ${metricText(testbed.max_lateness_ns)}, ${stalls}. `+
+      (attributed.length?`Attributed to the testbed, not the code: ${attributed.join(', ')}.`:'No contract result depends on a testbed stall.');
+  }
+  function testbedStalls(report){
+    return (report?.metrics?.testbed?.stall_list||[]).map(s=>({cpu:s.cpu,offsetMs:nsMs(s.offset_ns),latenessMs:nsMs(s.lateness_ns)}));
+  }
   const api={label,nsMs,relativeMs,prepare,frame,journey,JOURNEY_UM,LivePlayback,LIVE_BUFFER_MS,observation,metricText,scenario,faultAnchor,comparisonWindow,
-    deadlineState,raceSummary,stoppingDistance,ipcToken,compareRunLabel,comparePairLabel,compareMatches,uniqueLabels};
+    deadlineState,raceSummary,stoppingDistance,ipcToken,compareRunLabel,comparePairLabel,compareMatches,uniqueLabels,testbedSummary,testbedStalls};
   if (typeof module==='object' && module.exports) module.exports=api; else root.FaultLabModel=api;
 })(globalThis);

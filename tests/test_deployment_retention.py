@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).parents[1]/'host'))
-from retain_deployments import inventory, verify, verify_manifest, CONVEYOR, SERVICE, REMOTE
+from retain_deployments import inventory, verify, verify_manifest, CONVEYOR, CONVEYOR_PROBE, SERVICE, REMOTE
 
 
 class DeploymentRetentionTests(unittest.TestCase):
@@ -13,6 +13,12 @@ class DeploymentRetentionTests(unittest.TestCase):
         self.assertEqual(tuple(inventory('\n'.join(lines))),CONVEYOR)
         self.assertEqual(tuple(inventory('\n'.join(f'{n} 3 '+('a'*64) for n in SERVICE))),SERVICE)
         for bad in (lines[:-1],lines+lines[:1],list(reversed(lines)),lines+['../outside 3 '+('a'*64)]):
+            with self.assertRaises(ValueError): inventory('\n'.join(bad))
+
+    def test_probe_deployments_are_a_separate_exact_set(self):
+        lines=[f'{name} 3 '+('a'*64) for name in CONVEYOR_PROBE]
+        self.assertEqual(tuple(inventory('\n'.join(lines))),CONVEYOR_PROBE)
+        for bad in (lines[:4]+lines[5:], [lines[-1]]+lines[:-1], lines+['faultlab_probe 3 '+('b'*64)]):
             with self.assertRaises(ValueError): inventory('\n'.join(bad))
 
     def test_archive_corruption_or_missing_file_prevents_acknowledgement(self):

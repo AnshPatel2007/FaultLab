@@ -126,14 +126,14 @@ static int launch(struct run *run, enum cv_role role)
         (void)fcntl(commands[i], F_SETFD, FD_CLOEXEC);
     }
     char executable[PATH_MAX];
-    if (snprintf(executable, sizeof(executable), "./faultlab_%s", role >= CV_LOAD0 ? "load" : cv_role_name(role)) < 0) { return -1; }
+    if (snprintf(executable, sizeof(executable), "./faultlab_%s", CV_IS_LOAD(role) ? "load" : cv_role_name(role)) < 0) { return -1; }
     const pid_t pid = fork();
     if (pid == -1) { close(events[0]); close(events[1]); close(commands[0]); close(commands[1]); return -1; }
     if (pid == 0) {
         if (dup2(events[1], STDOUT_FILENO) == -1 || dup2(commands[0], STDIN_FILENO) == -1) { _exit(126); }
         close(events[0]); close(events[1]); close(commands[0]); close(commands[1]);
         char cpu[2] = {(char)('0' + role - CV_LOAD0), '\0'};
-        if (role >= CV_LOAD0) { execl(executable, executable, cpu, (char *)NULL); }
+        if (CV_IS_LOAD(role)) { execl(executable, executable, cpu, (char *)NULL); }
         else { execl(executable, executable, (char *)NULL); }
         _exit(127);
     }
@@ -170,21 +170,22 @@ static void drain(struct run *run, int cleaning)
             if (size == -1 && (errno == EAGAIN || errno == EINTR)) { break; }
             if (size != (ssize_t)sizeof(event) || event.magic != CV_MAGIC || event.version != CV_VERSION ||
                 event.bytes != sizeof(event) || event.role != role || event.token != run->ctx.boot.token ||
-                event.generation != child->generation || event.type < CV_READY || event.type > CV_DELAY_END) {
+                event.generation != child->generation || event.type < CV_READY || event.type > CV_LAST_EVENT) {
                 run->failed = 1; emit(run, CV_ERROR, EPROTO, role, 0, 0); break;
             }
             if (event.sequence != child->sequence + 1 || event.dropped != 0) { run->failed = 1; }
             child->sequence = event.sequence;
             store_event(run, &event);
             if (event.type == CV_READY) {
-                const int expected = role >= CV_LOAD0 ? 5 : (role == CV_PLANT ? 50 : (role == CV_CONTROLLER ? 40 : 30));
+                const int expected = CV_IS_LOAD(role) ? 5 : role == CV_PROBE ? CV_PROBE_PRIORITY :
+                                     (role == CV_PLANT ? 50 : (role == CV_CONTROLLER ? 40 : 30));
                 if (child->ready || event.a != child->pid || event.c != expected) { run->failed = 1; }
                 child->ready = 1;
                 child->endpoint = (struct cv_endpoint){child->pid, (int32_t)event.b, child->generation, 0};
             } else if (event.type == CV_FINAL) {
                 if (child->final || event.a != 0 || event.b != 0) { run->failed = 1; }
                 child->final = 1;
-            } else if (event.type == CV_LOAD_END && role >= CV_LOAD0) {
+            } else if (event.type == CV_LOAD_END && CV_IS_LOAD(role)) {
                 child->load_ended = event.d == 0;
             } else if (event.type == CV_ERROR) { run->failed = 1; }
             else if (role == CV_CONTROLLER && event.type == CV_STATE) {
@@ -242,7 +243,7 @@ static void drain(struct run *run, int cleaning)
                     run->endpoint_sent = 0;
                     run->recovery_ok = 0;
                     if (!run->restart_exhausted) { queue_restart(run); }
-                } else if ((!cleaning && !(role >= CV_LOAD0 && child->load_ended && child->final)) ||
+                } else if ((!cleaning && !(CV_IS_LOAD(role) && child->load_ended && child->final)) ||
                            !WIFEXITED(status) || code != 0) { run->failed = 1; }
             } else if (observed == -1) { run->failed = 1; }
         }
@@ -390,14 +391,18 @@ static int run_experiment(const char *directory, const struct plan *plan)
     }
     publish_status(&run, plan, "preparing", 0);
     const uint64_t ready_deadline = cv_now() + 3000 * CV_MS;
+    /* The testbed probe starts first so it observes the platform for the whole experiment. */
+    if (launch(&run, CV_PROBE) == -1) { run.failed = 1; }
     for (unsigned cpu = 0; cpu < run.load_count; ++cpu) {
         if (launch(&run, (enum cv_role)(CV_LOAD0 + cpu)) == -1) { run.failed = 1; }
     }
     if (launch(&run, CV_PLANT) == -1 || launch(&run, CV_SENSOR) == -1) { run.failed = 1; }
-    while (!run.failed && (!run.children[CV_PLANT].ready || !run.children[CV_SENSOR].ready) && cv_now() < ready_deadline) {
+    while (!run.failed && (!run.children[CV_PLANT].ready || !run.children[CV_SENSOR].ready ||
+                           !run.children[CV_PROBE].ready) && cv_now() < ready_deadline) {
         drain(&run, 0); (void)cv_sleep_until(cv_now() + CV_PERIOD);
     }
-    if (run.failed || !run.children[CV_PLANT].ready || !run.children[CV_SENSOR].ready || launch(&run, CV_CONTROLLER) == -1) { run.failed = 1; }
+    if (run.failed || !run.children[CV_PLANT].ready || !run.children[CV_SENSOR].ready ||
+        !run.children[CV_PROBE].ready || launch(&run, CV_CONTROLLER) == -1) { run.failed = 1; }
     while (!run.failed && !run.children[CV_CONTROLLER].ready && cv_now() < ready_deadline) {
         drain(&run, 0); (void)cv_sleep_until(cv_now() + CV_PERIOD);
     }
@@ -570,14 +575,17 @@ static int write_config(const char *directory, const struct plan *plan)
         "\"restart_backoff_ms\":[100,250,500],\"restart_failures\":%u,\"kill_signal\":%d,\"start_failure_code\":%d,"
         "\"restart_failure_mode\":\"%s\",\"configured_cpus\":%ld,\"load_workers\":%ld,"
         "\"load_start_ms\":%d,\"load_end_ms\":%d,\"load_priority\":5,\"load_min_cpu_ns\":\"2500000000\","
-        "\"delay_ns\":\"%" PRId64 "\"}\n",
+        "\"delay_ns\":\"%" PRId64 "\",\"platform_probe\":{\"priority\":%d,\"period_ns\":\"%" PRIu64 "\","
+        "\"stall_ns\":\"%" PRIu64 "\",\"window_ns\":\"%" PRIu64 "\",\"buckets\":%u,\"stall_events\":%u}}\n",
         hardened ? "hardened" : "baseline",
         hook == 1 ? "before" : (hook == 2 ? "after" : (hook == 3 ? "crash" : (hook == 4 ? "cpu" : (hook == 5 ? "delay" : "none")))),
         CV_DURATION_MS, (int)plan->fault_ms, (int)plan->release_ms, rearm_ms, CV_PERIOD, CV_RPC_TIMEOUT,
         CV_FRESHNESS, CV_LEASE, CV_CYCLE_LIMIT, CV_DISCONTINUITY, CV_SPEED, CV_DECEL, CV_VALID_SAMPLES,
         CV_RESTART_LIMIT, CV_RESTART_DEADLINE, CV_RESTART_READY, restart_failures, SIGKILL, CV_START_FAILURE,
         restart_failure_mode == 2 ? "hang" : "exit", sysconf(_SC_NPROCESSORS_ONLN),
-        hook == 4 ? sysconf(_SC_NPROCESSORS_ONLN) : 0L, CV_FAULT_MS, CV_LOAD_END_MS, plan->delay_ns) < 0;
+        hook == 4 ? sysconf(_SC_NPROCESSORS_ONLN) : 0L, CV_FAULT_MS, CV_LOAD_END_MS, plan->delay_ns,
+        CV_PROBE_PRIORITY, CV_PROBE_PERIOD_NS, CV_PROBE_STALL_NS, CV_PROBE_WINDOW_NS, CV_PROBE_BUCKETS,
+        CV_PROBE_STALL_EVENTS) < 0;
     return fclose(file) != 0 || failed ? -1 : 0;
 }
 

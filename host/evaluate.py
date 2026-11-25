@@ -11,8 +11,9 @@ import sys
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contracts import Contracts
+import testbed
 
-ROLES = {"runner", "sensor", "controller", "plant", "load_0", "load_1", "load_2", "load_3"}
+ROLES = {"runner", "sensor", "controller", "plant", "load_0", "load_1", "load_2", "load_3", "probe"}
 EVENTS = {
     "ready", "tick", "sample", "state", "armed", "fault_detected", "brake_applied",
     "stationary", "plant_state", "lease_expired", "hook_before", "hook_after", "final",
@@ -23,8 +24,12 @@ EVENTS = {
     "restart_failed", "restart_exhausted", "sensor_endpoint", "sensor_connected",
     "sensor_disconnected", "sensor_validated", "start_failed", "endpoint_rejected",
     "start_blocked", "sensor_connect_failed", "load_requested", "load_begin", "load_sample", "load_end",
-    "hook_delay", "delay_end",
+    "hook_delay", "delay_end", "probe_window", "probe_stall", "probe_summary", "probe_histogram",
+    "probe_dropped", "load_continuity",
 }
+# Controller fault_detected reasons (src/conveyor.h cv_reason) that a testbed stall can explain.
+REASON_TIMEOUT, REASON_GAP, REASON_PLANT = 1, 3, 4
+QNX_ETIMEDOUT = 260
 MS = 1_000_000
 DEFAULT_FAULT_MS, DEFAULT_RELEASE_MS = 5000, 8000
 
@@ -63,6 +68,29 @@ def delay_contract(config, select, check, metrics, complete, fault, faults, star
     check("deterministic_fault", "PASS" if injected and complete else "INCONCLUSIVE",
           "Requested delay, sensor hook, every delayed reply held at least the requested time, release and delay end must agree")
     return injected
+
+
+def motion_loss(config, select, start, end):
+    """Where the controller latched its first stop before the fault, as a violation window.
+
+    Only a bounded RPC that timed out (ETIMEDOUT) or an overrun control cycle can be
+    weighed against testbed stalls; any other cause stays the code's responsibility."""
+    detections = select("controller", "fault_detected", start, end)
+    if not detections:
+        return None
+    first = detections[0]
+    ticks = select("controller", "tick", before=first["t"])
+    if not ticks:
+        return None
+    tick = ticks[-1]
+    if first["a"] in (REASON_TIMEOUT, REASON_PLANT) and first["b"] == QNX_ETIMEDOUT:
+        # The bounded call began after this cycle's tick; a stall must cover all of it
+        # except the time an answer takes on an idle target.
+        return {"begin": tick["t"], "end": first["t"],
+                "excess": int(config["rpc_timeout_ns"]) - testbed.RPC_SERVICE_ALLOWANCE_NS}
+    if first["a"] == REASON_GAP:
+        return {"begin": tick["t"] - tick["a"], "end": tick["t"], "excess": tick["a"] - int(config["cycle_limit_ns"])}
+    return None
 
 
 def timing_statistics(ticks, period):
@@ -117,29 +145,45 @@ def load_evidence(config, select, sequences, problems):
 
 
 def load_contracts(config, select, check, metrics, complete, start, finish):
+    """Returns CPU-time shortfalls only when they are the sole reason the stimulus failed."""
     requested = select("runner", "load_requested", start, finish)
     scheduled_begin = start + config["load_start_ms"] * 1_000_000
     scheduled_end = start + config["load_end_ms"] * 1_000_000
-    valid = (len(requested) == 1 and requested[0]["a"] == config["load_workers"] and
-             requested[0]["b"] == scheduled_begin and requested[0]["c"] == scheduled_end and
-             requested[0]["d"] == 5 and requested[0]["t"] < scheduled_begin)
-    workers = []
+    schedule_ok = (len(requested) == 1 and requested[0]["a"] == config["load_workers"] and
+                   requested[0]["b"] == scheduled_begin and requested[0]["c"] == scheduled_end and
+                   requested[0]["d"] == 5 and requested[0]["t"] < scheduled_begin)
+    windows_ok = True
+    workers, shortfalls = [], []
+    minimum = int(config["load_min_cpu_ns"])
     for cpu in range(config["load_workers"]):
         begins, ends = select(f"load_{cpu}", "load_begin"), select(f"load_{cpu}", "load_end")
         if len(begins) != 1 or len(ends) != 1:
-            valid = False
+            windows_ok = False
             continue
         begin, end = begins[0], ends[0]
-        valid = valid and (scheduled_begin <= begin["t"] <= scheduled_begin + 100_000_000 and
-                           begin["c"] == scheduled_end and scheduled_end <= end["t"] <= scheduled_end + 100_000_000 and
-                           end["b"] >= int(config["load_min_cpu_ns"]) and end["c"] >= 4_900_000_000)
-        workers.append({"cpu": cpu, "cpu_time_ns": str(end["b"]), "wall_time_ns": str(end["c"]),
-                        "cpu_fraction": round(end["b"] / end["c"], 6) if end["c"] > 0 else None,
-                        "start_offset_ns": str(begin["t"]-start), "end_offset_ns": str(end["t"]-start)})
+        bounded = (scheduled_begin <= begin["t"] <= scheduled_begin + 100_000_000 and
+                   begin["c"] == scheduled_end and scheduled_end <= end["t"] <= scheduled_end + 100_000_000 and
+                   end["c"] >= 4_900_000_000)
+        windows_ok = windows_ok and bounded
+        if bounded and end["b"] < minimum:
+            # Only a CPU-time shortfall inside a correct window can be weighed against testbed stalls.
+            shortfalls.append({"begin": begin["t"], "end": end["t"], "excess": minimum - end["b"], "cpu": cpu})
+        worker = {"cpu": cpu, "cpu_time_ns": str(end["b"]), "wall_time_ns": str(end["c"]),
+                  "cpu_fraction": round(end["b"] / end["c"], 6) if end["c"] > 0 else None,
+                  "start_offset_ns": str(begin["t"]-start), "end_offset_ns": str(end["t"]-start)}
+        continuity = select(f"load_{cpu}", "load_continuity")
+        if continuity and continuity[-1]["c"] > 0:
+            # Time the worker was demonstrably not executing (cycle-counter gaps over 50 us).
+            worker["not_executing_ns"] = str(continuity[-1]["b"])
+            worker["executing_fraction"] = round(1 - continuity[-1]["b"] / continuity[-1]["c"], 6)
+            worker["execution_gaps"] = continuity[-1]["d"]
+        workers.append(worker)
     metrics["load_workers"] = workers
+    valid = schedule_ok and windows_ok and not shortfalls
     check("cpu_pressure", ("PASS" if valid else "FAIL") if complete else "INCONCLUSIVE",
           "One priority-5 worker per configured CPU, verified affinity, 5–10 s window (100 ms boundary allowance), "
           "and at least 2.5 s measured thread CPU time each; CPU time is guest-accounted, not host utilization")
+    return shortfalls if schedule_ok and windows_ok else []
 
 
 def crash_evidence(config, events, select, sequences, problems):
@@ -334,7 +378,14 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
                        config["load_end_ms"] != 10000 or config["load_priority"] != 5 or
                        config["load_min_cpu_ns"] != "2500000000" or config.get("rearm_ms", 0) != 0):
             raise ValueError("Unsupported CPU pressure policy")
-        allowed_roles = {"runner", "sensor", "controller", "plant"} | ({f"load_{i}" for i in range(config["load_workers"])} if loaded else set())
+        probe = config.get("platform_probe")
+        if probe is not None:
+            testbed.validate_config(probe)
+            if type(config.get("configured_cpus")) is not int or not 1 <= config["configured_cpus"] <= 4:
+                raise ValueError("Testbed probe requires the configured CPU count")
+        allowed_roles = ({"runner", "sensor", "controller", "plant"} |
+                         ({f"load_{i}" for i in range(config["load_workers"])} if loaded else set()) |
+                         ({"probe"} if probe is not None else set()))
         if crash and (config["restart_limit"] != 3 or config["restart_backoff_ms"] != [100, 250, 500] or
                       config["restart_deadline_ns"] != "2000000000" or config["restart_ready_ns"] != "250000000" or
                       not isinstance(config["restart_failures"], int) or not 0 <= config["restart_failures"] <= 3 or
@@ -395,6 +446,7 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
             elif final[0]["sequence"] != sequences.get((role, 1)):
                 problems.append(f"Events after {role} final record")
         exits = select("runner", "child_exit")
+        probe_exit = {testbed.PROBE_ROLE_NUMBER} if probe is not None else set()
         if crash:
             crash_evidence(config, events, select, sequences, problems)
             for role, number in (("controller", 2), ("plant", 3)):
@@ -403,12 +455,13 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
                 if (len(child_exits) != 1 or child_exits[0]["c"] != 0 or child_exits[0]["d"] != 1 or
                     len(readiness) != 1 or child_exits[0]["b"] != readiness[0]["a"]):
                     problems.append(f"{role} did not retain its original process identity through cleanup")
-            if any(e["a"] not in {1, 2, 3} for e in exits):
+            if any(e["a"] not in {1, 2, 3} | probe_exit for e in exits):
                 problems.append("Unknown child exit")
-        elif (len(exits) != 3 + (config["load_workers"] if loaded else 0) or
-              {e["a"] for e in exits} != set(range(1, 4 + (config["load_workers"] if loaded else 0))) or
-              any(e["c"] != 0 for e in exits)):
-            problems.append("Child cleanup was not complete and clean")
+        else:
+            expected_exits = set(range(1, 4 + (config["load_workers"] if loaded else 0))) | probe_exit
+            if (len(exits) != len(expected_exits) or {e["a"] for e in exits} != expected_exits or
+                    any(e["c"] != 0 for e in exits)):
+                problems.append("Child cleanup was not complete and clean")
         if loaded:
             load_evidence(config, select, sequences, problems)
             for role, number in (("sensor", 1), ("controller", 2), ("plant", 3)):
@@ -417,6 +470,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
                 if (len(child_exits) != 1 or len(readiness) != 1 or child_exits[0]["b"] != readiness[0]["a"] or
                         child_exits[0]["d"] != 1):
                     problems.append(f"{role} did not retain its owned process identity")
+        if probe is not None:
+            testbed.probe_evidence(config, select, sequences, problems)
         ends = select("runner", "run_end")
         if len(ends) != 1 or ends[0]["a"] != 0 or ends[0]["sequence"] != sequences.get(("runner", 1)):
             problems.append("Missing/failed final runner record")
@@ -450,10 +505,25 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
     initial_arms = [e for e in select("controller", "armed", before=start) if e["b"] == 0]
     moving = bool(before) and all(e["a"] == config["speed_um_s"] and e["c"] == 0 for e in before)
     stable = moving and len(initial_arms) == 1 and initial_arms[0]["c"] >= config["valid_samples"]
-    check("motion_before_fault" if has_fault else "normal_motion",
+    motion_check = "motion_before_fault" if has_fault else "normal_motion"
+    check(motion_check,
           ("PASS" if complete else "INCONCLUSIVE") if stable else ("FAIL" if before else "INCONCLUSIVE"),
           "Conveyor reached the declared speed and remained moving before the fault" if has_fault
           else "Conveyor remained moving through the no-fault observation window")
+    # Where each timing violation happened, so testbed stalls can be weighed against it.
+    violations: dict[str, list[dict]] = {}
+    if before and not stable:
+        cause = motion_loss(config, select, start, pre_end)
+        if cause:
+            violations[motion_check] = [cause]
+
+    def finalize():
+        if probe is not None and select("probe", "ready"):
+            intervals = testbed.stall_intervals(select, start, finish)
+            metrics["testbed"] = testbed.summarize(config, select, start, finish, intervals)
+            if complete:
+                testbed.attribute(check.checks, violations, intervals, start)
+        return check.report(run_id=events[0]["run_id"], metrics=metrics)
 
     for role in ("controller", "plant"):
         ticks = select(role, "tick", start, finish)
@@ -473,9 +543,13 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
         limit = int(config["cycle_limit_ns"])
         check.bound(f"{role}_cycle_budget", max_gap, limit,
                     f"Maximum observed cycle gap; {len(ticks)} ticks", complete=complete)
+        violations[f"{role}_cycle_budget"] = [{"begin": e["t"] - e["a"], "end": e["t"], "excess": e["a"] - limit}
+                                             for e in ticks if e["a"] > limit]
 
     if loaded:
-        load_contracts(config, select, check, metrics, complete, start, finish)
+        shortfalls = load_contracts(config, select, check, metrics, complete, start, finish)
+        if shortfalls:
+            violations["cpu_pressure"] = shortfalls
     if has_fault:
         validated = []
         if crash:
@@ -507,7 +581,7 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
             check("delay_tolerated", ("PASS" if complete else "INCONCLUSIVE") if injected and stable and moving and not detections
                   else ("FAIL" if injected and stable else "INCONCLUSIVE"),
                   "No brake was recorded, so the conveyor must keep its declared speed with no controller fault response")
-            return check.report(run_id=events[0]["run_id"], metrics=metrics)
+            return finalize()
         if config["hook"] == "delay":
             metrics["delay_outcome"] = "stopped"
         for name, candidates, limit_key in (("fault_to_brake", brakes, "brake_limit_ns"),
@@ -515,6 +589,8 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
             limit = int(config[limit_key])
             latency = candidates[0]["t"] - fault if candidates and fault is not None else None
             metrics[name + "_ns"] = str(latency) if latency is not None else None
+            if latency is not None and latency > limit:
+                violations[name] = [{"begin": fault, "end": fault + latency, "excess": latency - limit}]
             if not injected or not stable:
                 verdict = "INCONCLUSIVE"
             elif latency is not None and latency > limit:
@@ -564,7 +640,7 @@ def evaluate(config: dict, status: dict, events: list[dict]) -> dict:
     elif faults:
         check("no_injected_fault", "FAIL", "No-fault scenario unexpectedly injected a fault")
 
-    return check.report(run_id=events[0]["run_id"], metrics=metrics)
+    return finalize()
 
 
 def evaluate_directory(directory: Path) -> dict:

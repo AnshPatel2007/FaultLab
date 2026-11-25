@@ -6,7 +6,7 @@
 #include <sys/types.h>
 
 #define CV_MAGIC UINT32_C(0x43564C42)
-#define CV_VERSION 3U
+#define CV_VERSION 4U
 #define CV_MS UINT64_C(1000000)
 #define CV_PERIOD (10 * CV_MS)
 #define CV_RPC_TIMEOUT (2 * CV_MS)
@@ -34,9 +34,22 @@
 #define CV_START_FAILURE 75
 #define CV_LOAD_END_MS 10000
 #define CV_MAX_CPUS 4
-#define CV_ROLE_COUNT (4 + CV_MAX_CPUS)
+/* Testbed probe: one FIFO-60 thread per CPU wakes every millisecond; lateness at or
+ * above CV_PROBE_STALL_NS is recorded as a stall with its scheduled time. */
+#define CV_PROBE_PRIORITY 60
+#define CV_PROBE_PERIOD_NS (1 * CV_MS)
+#define CV_PROBE_STALL_NS (2 * CV_MS)
+#define CV_PROBE_WINDOW_NS (250 * CV_MS)
+#define CV_PROBE_BUCKETS 10U
+#define CV_PROBE_PENDING 32U
+#define CV_PROBE_STALL_EVENTS 256U
 
-enum cv_role { CV_RUNNER = 0, CV_SENSOR = 1, CV_CONTROLLER = 2, CV_PLANT = 3, CV_LOAD0 = 4 };
+/* Role numbers appear in runner child_exit records; append, never renumber. */
+enum cv_role { CV_RUNNER = 0, CV_SENSOR = 1, CV_CONTROLLER = 2, CV_PLANT = 3, CV_LOAD0 = 4,
+               CV_PROBE = 8 };
+#define CV_ROLE_COUNT (CV_PROBE + 1)
+#define CV_IS_LOAD(role) ((unsigned)(role) >= CV_LOAD0 && (unsigned)(role) < CV_LOAD0 + CV_MAX_CPUS)
+_Static_assert(CV_PROBE == CV_LOAD0 + CV_MAX_CPUS, "Probe follows the load roles");
 enum cv_type {
     CV_READY = 1, CV_TICK, CV_SAMPLE, CV_STATE, CV_ARMED, CV_FAULT_DETECTED,
     CV_BRAKE_APPLIED, CV_STATIONARY, CV_PLANT_STATE, CV_LEASE_EXPIRED,
@@ -49,8 +62,15 @@ enum cv_type {
     CV_SENSOR_DISCONNECTED, CV_SENSOR_VALIDATED, CV_START_FAILED,
     CV_ENDPOINT_REJECTED, CV_START_BLOCKED, CV_SENSOR_CONNECT_FAILED,
     CV_LOAD_REQUESTED, CV_LOAD_BEGIN, CV_LOAD_SAMPLE, CV_LOAD_END,
-    CV_HOOK_DELAY, CV_DELAY_END  /* slow-reply fault: enabled (a=requested ns) / cleared (a=delayed replies) */
+    CV_HOOK_DELAY, CV_DELAY_END,  /* slow-reply fault: enabled (a=requested ns) / cleared (a=delayed replies) */
+    /* Testbed probe (a=cpu): window b=max lateness c=samples d=stalls; stall b=scheduled ns c=lateness;
+     * summary b=max lateness c=samples d=stalls; histogram b=bucket c=count d=upper bound ns or -1;
+     * dropped b=stalls not published individually. */
+    CV_PROBE_WINDOW, CV_PROBE_STALL, CV_PROBE_SUMMARY, CV_PROBE_HISTOGRAM, CV_PROBE_DROPPED,
+    /* CPU worker execution continuity (a=cpu): b=time not executing ns c=wall ns d=gaps */
+    CV_LOAD_CONTINUITY
 };
+#define CV_LAST_EVENT CV_LOAD_CONTINUITY
 enum cv_state { CV_DISARMED = 0, CV_RUNNING, CV_STOP_LATCHED, CV_RECOVERING };
 enum cv_command { CV_ARM = 1, CV_HOOK, CV_REARM, CV_SHUTDOWN, CV_SENSOR_DOWN, CV_SENSOR_UP, CV_LOAD,
     CV_DELAY /* value: reply delay in ns; 0 clears */ };

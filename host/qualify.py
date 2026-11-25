@@ -88,6 +88,21 @@ def powershell() -> Path:
     return Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
 
 
+def install_storage_helper(target: str, key: Path, known_hosts: Path) -> None:
+    """Copy the guest retention helper from this build, as scripts/retain-evidence.ps1 does."""
+    openssh = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32/OpenSSH"
+    options = ["-o", "MACs=hmac-sha2-256-etm@openssh.com", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+               "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes",
+               "-o", f"UserKnownHostsFile={known_hosts}", "-i", str(key)]
+    tools = "/data/home/root/faultlab/tools"
+    flags = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0), "timeout": 60, "check": True,
+             "capture_output": True}
+    subprocess.run([str(openssh / "ssh.exe"), *options, f"root@{target}", f"umask 077; mkdir -p {tools}"], **flags)
+    subprocess.run([str(openssh / "scp.exe"), *options, str(ROOT / "build/qnx-x86_64/faultlab_storage"),
+                    f"root@{target}:{tools}/"], **flags)
+    subprocess.run([str(openssh / "ssh.exe"), *options, f"root@{target}", f"chmod 700 {tools}/faultlab_storage"], **flags)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--target", required=True, help="QNX target IPv4 address")
@@ -112,6 +127,8 @@ def main(argv=None) -> int:
         (batch / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     print("Evidence: " + str(batch), flush=True)
+    if not args.no_retain:
+        install_storage_helper(args.target, args.key, args.known_hosts)
     cases = MATRICES[args.matrix]
     stopped = False
     for iteration in range(1, args.repeat + 1):

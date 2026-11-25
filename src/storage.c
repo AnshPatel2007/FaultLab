@@ -87,7 +87,10 @@ static int digest(int fd, char hash[65])
     return 0;
 }
 
-static const char *conveyor_bins[] = {"faultlab_runner", "faultlab_sensor", "faultlab_controller", "faultlab_plant", "faultlab_load"};
+/* Conveyor deployments include faultlab_probe from protocol version 4; older ones hold the first five. */
+static const char *conveyor_bins[] = {"faultlab_runner", "faultlab_sensor", "faultlab_controller", "faultlab_plant", "faultlab_load",
+                                      "faultlab_probe"};
+#define MAX_DEPLOYED 6U
 static const char *service_bins[] = {"faultlab_ipc_check", "faultlab_ipc_server"};
 
 /* Deployment retirement is separate from raw evidence retention. It requires a
@@ -109,8 +112,9 @@ static int deployment_open(const char *id, int *run, const char ***names, unsign
     int deploy = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
     if (deploy < 0) { return -1; }
     int service = fstatat(deploy, "faultlab_ipc_check", &st, AT_SYMLINK_NOFOLLOW) == 0;
+    int probe = !service && fstatat(deploy, "faultlab_probe", &st, AT_SYMLINK_NOFOLLOW) == 0;
     *names = service ? service_bins : conveyor_bins;
-    *count = service ? 2U : 5U;
+    *count = service ? 2U : (probe ? 6U : 5U);
     DIR *entries = fdopendir(dup(deploy));
     if (!entries) { close(deploy); return -1; }
     unsigned seen = 0;
@@ -157,8 +161,8 @@ static int deployments(int argc, char **argv)
     unsigned count;
     int deploy = deployment_open(argv[2], &run, &names, &count);
     if (deploy < 0 || (retire && argc != (int)count+3)) { return 2; }
-    char hashes[5][65];
-    struct stat identities[5];
+    char hashes[MAX_DEPLOYED][65];
+    struct stat identities[MAX_DEPLOYED];
     for (unsigned i=0; i<count; ++i) {
         int fd = open_file(deploy, names[i], &identities[i]);
         if (fd < 0 || digest(fd, hashes[i]) != 0) { return 2; }

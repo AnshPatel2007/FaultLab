@@ -13,6 +13,7 @@ from retain import ROOT, REMOTE, verify as verify_evidence
 from reliability import free_kib, save
 
 CONVEYOR = ('faultlab_runner','faultlab_sensor','faultlab_controller','faultlab_plant','faultlab_load')
+CONVEYOR_PROBE = CONVEYOR + ('faultlab_probe',)  # protocol version 4 deploys the testbed probe
 SERVICE = ('faultlab_ipc_check','faultlab_ipc_server')
 
 
@@ -23,7 +24,7 @@ def inventory(text):
         if name in result or not size.isdigit() or int(size)<=0 or not re.fullmatch('[0-9a-f]{64}',digest):
             raise ValueError('Invalid deployment inventory')
         result[name]={'bytes':int(size),'sha256':digest}
-    if tuple(result) not in (CONVEYOR,SERVICE):
+    if tuple(result) not in (CONVEYOR,CONVEYOR_PROBE,SERVICE):
         raise ValueError('Unexpected or incomplete deployment file set/order')
     return result
 
