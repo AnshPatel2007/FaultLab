@@ -15,9 +15,9 @@ run into a **PASS / FAIL / INCONCLUSIVE** report you can replay, compare and exp
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)
 ![License MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)
 
-<!-- PUBLISH: replace the video link with the YouTube URL, and check the GitHub username in every link below. -->
+<!-- PUBLISH: replace the video link with the YouTube URL, and the Pages link below works once Pages is enabled. -->
 **[▶&nbsp;Watch the demo](https://www.youtube.com/)** &nbsp;•&nbsp;
-**[🌐&nbsp;Open the recorded replay (no install)](https://anshpatel021.github.io/FaultLab/)** &nbsp;•&nbsp;
+**[🌐&nbsp;Open the recorded replay (no install)](https://anshpatel2007.github.io/FaultLab/)** &nbsp;•&nbsp;
 [⚡&nbsp;Install](#-installation) &nbsp;•&nbsp;
 [🧭&nbsp;Five-minute judge guide](docs/JUDGE_GUIDE.md) &nbsp;•&nbsp;
 [📘&nbsp;Codelab](docs/codelab/qnx-bounded-msgsend/qnx-bounded-msgsend.md)
@@ -242,7 +242,7 @@ Pick the path that matches what you want to do:
 ### 🌐 Path A — Hosted replay (nothing to install)
 
 <!-- PUBLISH: Pages URL -->
-Open **[the recorded replay](https://anshpatel021.github.io/FaultLab/)**. It is the real workbench UI
+Open **[the recorded replay](https://anshpatel2007.github.io/FaultLab/)**. It is the real workbench UI
 serving the 21 featured runs in [`evidence/featured`](evidence/featured), built by
 `host/export_static.py` in CI. Four **Start here** steps walk through the headline results, every run
 states what happened in one sentence built from its own report, and every view has a shareable link
@@ -276,7 +276,7 @@ git --version; python --version; node --version
 **2. Get the source** (use a path **without spaces**):
 
 ```powershell
-git clone https://github.com/anshpatel021/FaultLab.git "$env:USERPROFILE\QNXProjects\FaultLab"
+git clone https://github.com/AnshPatel2007/FaultLab.git "$env:USERPROFILE\QNXProjects\FaultLab"
 cd "$env:USERPROFILE\QNXProjects\FaultLab"
 ```
 
@@ -327,7 +327,7 @@ git --version && python3 --version && node --version
 **2. Get the source:**
 
 ```bash
-git clone https://github.com/anshpatel021/FaultLab.git ~/FaultLab
+git clone https://github.com/AnshPatel2007/FaultLab.git ~/FaultLab
 cd ~/FaultLab
 ```
 
@@ -377,7 +377,7 @@ is below 3.12, install a newer Python first (for example with `pyenv`).
 **2. Get the source:**
 
 ```bash
-git clone https://github.com/anshpatel021/FaultLab.git ~/FaultLab
+git clone https://github.com/AnshPatel2007/FaultLab.git ~/FaultLab
 cd ~/FaultLab
 ```
 
@@ -473,7 +473,7 @@ and compare with [`docs/environment.json`](docs/environment.json). Somewhere els
 #### Step 5 — Get the source and allow the scripts to run
 
 ```powershell
-git clone https://github.com/anshpatel021/FaultLab.git "$env:USERPROFILE\QNXProjects\FaultLab"
+git clone https://github.com/AnshPatel2007/FaultLab.git "$env:USERPROFILE\QNXProjects\FaultLab"
 cd "$env:USERPROFILE\QNXProjects\FaultLab"
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
