@@ -159,10 +159,20 @@ int faultlab_service_handle(uint64_t request, uint64_t *reply)
 both at 80 °C: the normal reply and the reply after a fresh endpoint. The timeout and crash cases still
 pass, which isolates the bug to application logic rather than IPC handling.
 
-<p align="center">
-<img src="docs/images/crash-recovery.png" width="49%" alt="Crash scenario: replacement sensor generation 2 validated, belt held stopped awaiting explicit rearm">
-<img src="docs/images/temperature-bug.png" width="49%" alt="Deliberate temperature-alarm boundary bug caught: normal reply and fresh endpoint FAIL at 80 C">
-</p>
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><b>💥 Sensor crash and recovery</b></td>
+<td width="50%" align="center" valign="top"><b>🐞 Off-by-one bug caught at 80 °C</b></td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/images/crash-recovery.png" width="100%" alt="Crash scenario: replacement sensor generation 2 validated, belt held stopped awaiting explicit rearm"></td>
+<td valign="top"><img src="docs/images/temperature-bug.png" width="100%" alt="Deliberate temperature-alarm boundary bug caught: normal reply and fresh endpoint FAIL at 80 C"></td>
+</tr>
+<tr>
+<td valign="top"><sub>The replacement sensor (new PID, generation 2) is validated, but the belt stays stopped until an explicit rearm.</sub></td>
+<td valign="top"><sub>Exactly two cases fail, both at 80 °C; the timeout and crash cases still pass.</sub></td>
+</tr>
+</table>
 
 ### It knows when the platform failed
 
@@ -200,7 +210,7 @@ Every experiment runs as **native QNX processes**. The host only builds, deploys
 | `CLOCK_MONOTONIC` | everywhere | Deadlines are measured on the guest clock, never the host |
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Host["Windows host"]
     UI["Browser workbench (loopback only)"] <--> WB["host/workbench.py"]
     WB --> BUILD["scripts/*.ps1: qcc, CMake, Ninja"]

@@ -691,4 +691,4 @@ The historical November 7 repeatability session passed all 90 expected outcomes 
 then recorded a no-fault stop and weak CPU pressure on the original VM. Both were traced to the
 test platform: a virtual CPU that stalled inside a 2 ms bounded call. Every run now measures its
 platform with the [testbed probe](TESTBED.md). The current build's qualification (39 of 39
-matrix outcomes, 20 of 20 no-fault runs) is summarized in the [README](../README.md#qualification).
+matrix outcomes, 20 of 20 no-fault runs) is summarized in the [README](../README.md#-qualification).

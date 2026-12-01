@@ -1,6 +1,6 @@
 # Qualification records
 
-The batch reports behind the [Qualification](../../README.md#qualification) numbers, copied byte for
+The batch reports behind the [Qualification](../../README.md#-qualification) numbers, copied byte for
 byte from the development machine. `host/qualify.py` wrote each one; for every run it lists the
 scenario, the expected outcome, the verdict, the checks that did not pass and the measured metrics.
 
