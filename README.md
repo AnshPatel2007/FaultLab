@@ -15,8 +15,7 @@ run into a **PASS / FAIL / INCONCLUSIVE** report you can replay, compare and exp
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)
 ![License MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)
 
-<!-- PUBLISH: replace the video link with the YouTube URL, and the Pages link below works once Pages is enabled. -->
-**[▶&nbsp;Watch the demo](https://www.youtube.com/)** &nbsp;•&nbsp;
+**[▶&nbsp;Watch the demo](https://www.youtube.com/watch?v=CxXM-Bp-Hjg)** &nbsp;•&nbsp;
 **[🌐&nbsp;Open the recorded replay (no install)](https://anshpatel2007.github.io/FaultLab/)** &nbsp;•&nbsp;
 [⚡&nbsp;Install](#-installation) &nbsp;•&nbsp;
 [🧭&nbsp;Five-minute judge guide](docs/JUDGE_GUIDE.md) &nbsp;•&nbsp;
@@ -251,7 +250,6 @@ Pick the path that matches what you want to do:
 
 ### 🌐 Path A — Hosted replay (nothing to install)
 
-<!-- PUBLISH: Pages URL -->
 Open **[the recorded replay](https://anshpatel2007.github.io/FaultLab/)**. It is the real workbench UI
 serving the 21 featured runs in [`evidence/featured`](evidence/featured), built by
 `host/export_static.py` in CI. Four **Start here** steps walk through the headline results, every run
